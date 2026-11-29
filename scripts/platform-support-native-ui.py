@@ -27,7 +27,11 @@ def tree(allow_blocked=False):
     layout_sequence+=1
     layout_path='/data/local/tmp/mlivre-support-layout-'+str(layout_sequence)+'.xml'
     try:
-        dump=adb('shell','uiautomator','dump',layout_path)
+        dump=adb('shell','uiautomator','dump',layout_path,timeout=60)
+    except subprocess.TimeoutExpired as error:
+        # Preserve partial output and fail closed; never read XML after timeout.
+        record_dump_failure(error.output or b'',layout_path,OUT,None)
+        raise
     except subprocess.CalledProcessError as error:
         record_dump_failure(error.output or '',layout_path,OUT,error.returncode)
         raise
