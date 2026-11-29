@@ -124,7 +124,9 @@ def input_text(accessible,value,replace=False):
         swipe(bool(nodes and bounds(nodes[0])[1]<APP_TOP))
     raise AssertionError('native_input_missing')
 def open_route(route):
-    adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','mlivre-support-fixture:///'+route,'-p',PACKAGE)
+    # Bound cold activity startup separately from ordinary ADB operations.
+    # Keep a single launch attempt and all subsequent UI assertions.
+    adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','mlivre-support-fixture:///'+route,'-p',PACKAGE,timeout=90)
     time.sleep(.5)
 def screenshot(name,preview=True,hierarchy=None):
     t=hierarchy if hierarchy is not None else tree(allow_blocked=True);xml=ET.tostring(t,encoding='utf-8');png=adb('exec-out','screencap','-p',binary=True)
