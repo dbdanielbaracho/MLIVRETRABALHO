@@ -3272,7 +3272,7 @@
         },
         {
           "path": "scripts/android-standalone-smoke.sh",
-          "sha": "2102de8d521fed098d7ff945244e5966c34ee43b",
+          "sha": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
           "mode": "100644"
         }
       ],
@@ -4226,7 +4226,7 @@
     },
     {
       "path": "scripts/android-standalone-smoke.sh",
-      "sha": "2102de8d521fed098d7ff945244e5966c34ee43b",
+      "sha": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
       "mode": "100644"
     },
     {
