@@ -1248,7 +1248,7 @@
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+          "sha": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
           "mode": "100644"
         }
       ],
@@ -3279,7 +3279,7 @@
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+          "sha": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
           "mode": "100644"
         }
       ],
@@ -4236,7 +4236,7 @@
     },
     {
       "path": "scripts/tests/android-standalone-smoke.test.mjs",
-      "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+      "sha": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
       "mode": "100644"
     },
     {
