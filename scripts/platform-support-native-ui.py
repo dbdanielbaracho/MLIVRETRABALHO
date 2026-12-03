@@ -27,7 +27,11 @@ def tree(allow_blocked=False):
     layout_sequence+=1
     layout_path='/data/local/tmp/mlivre-support-layout-'+str(layout_sequence)+'.xml'
     try:
-        dump=adb('shell','uiautomator','dump',layout_path)
+        dump=adb('shell','uiautomator','dump',layout_path,timeout=60)
+    except subprocess.TimeoutExpired as error:
+        # Preserve partial output and fail closed; never read XML after timeout.
+        record_dump_failure(error.output or b'',layout_path,OUT,None)
+        raise
     except subprocess.CalledProcessError as error:
         record_dump_failure(error.output or '',layout_path,OUT,error.returncode)
         raise
@@ -124,7 +128,9 @@ def input_text(accessible,value,replace=False):
         swipe(bool(nodes and bounds(nodes[0])[1]<APP_TOP))
     raise AssertionError('native_input_missing')
 def open_route(route):
-    adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','mlivre-support-fixture:///'+route,'-p',PACKAGE)
+    # Bound cold activity startup separately from ordinary ADB operations.
+    # Keep a single launch attempt and all subsequent UI assertions.
+    adb('shell','am','start','-W','-a','android.intent.action.VIEW','-d','mlivre-support-fixture:///'+route,'-p',PACKAGE,timeout=90)
     time.sleep(.5)
 def screenshot(name,preview=True,hierarchy=None):
     t=hierarchy if hierarchy is not None else tree(allow_blocked=True);xml=ET.tostring(t,encoding='utf-8');png=adb('exec-out','screencap','-p',binary=True)
@@ -257,6 +263,17 @@ except BaseException as error:
         # Preserve the original failure and its exact captured output, then fail closed.
         print('NATIVE_PRE_UI_FAILURE_NO_FOLLOWUP_PROBE '+json.dumps({'stage':stage,'retry':False,'primaryFailurePreserved':True}),flush=True)
         raise
+    # Capture independent diagnostics before attempting another UI hierarchy dump.
+    # A failed UIAutomator probe must not suppress the original system evidence.
+    try:
+        logs=adb('logcat','-d')
+        (OUT/'native-logcat.txt').write_text(logs)
+    except Exception as diagnostic_error:
+        print('NATIVE_LOG_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
+    try:
+        rows=traffic();(OUT/'traffic.json').write_text(json.dumps(rows,indent=2))
+    except Exception as diagnostic_error:
+        print('NATIVE_TRAFFIC_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
     try:
         screenshot('failure-'+stage,True)
         rows=traffic();(OUT/'traffic.json').write_text(json.dumps(rows,indent=2));print('NATIVE_TRAFFIC_DIAGNOSTIC '+json.dumps(rows[-25:]),flush=True)

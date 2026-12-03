@@ -1248,7 +1248,7 @@
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+          "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
           "mode": "100644"
         }
       ],
@@ -3272,14 +3272,14 @@
         },
         {
           "path": "scripts/android-standalone-smoke.sh",
-          "sha": "2102de8d521fed098d7ff945244e5966c34ee43b",
+          "sha": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
           "mode": "100644"
         }
       ],
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+          "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
           "mode": "100644"
         }
       ],
@@ -3326,7 +3326,7 @@
     },
     {
       "path": ".github/workflows/standalone-pilot-apk.yml",
-      "sha": "1dadf3cc859f9ff720ef807b0f84a3f6eeea8fc6",
+      "sha": "b740c8d37525b3120d270b0d5803cfc5e92bbda0",
       "mode": "100644"
     },
     {
@@ -4226,7 +4226,7 @@
     },
     {
       "path": "scripts/android-standalone-smoke.sh",
-      "sha": "2102de8d521fed098d7ff945244e5966c34ee43b",
+      "sha": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
       "mode": "100644"
     },
     {
@@ -4236,7 +4236,7 @@
     },
     {
       "path": "scripts/tests/android-standalone-smoke.test.mjs",
-      "sha": "65ef2fe460925368596d513e14ecc6355d8f5c92",
+      "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
       "mode": "100644"
     },
     {
@@ -4762,6 +4762,36 @@
         "path": "scripts/tests/android-standalone-smoke.test.mjs",
         "old": "08bea767e50b8a3d5059bae9ffb0cbb4cbab75b4",
         "new": "65ef2fe460925368596d513e14ecc6355d8f5c92"
+      },
+      {
+        "at": "requirements/39/tests/0",
+        "path": "scripts/tests/android-standalone-smoke.test.mjs",
+        "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+        "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+      },
+      {
+        "at": "proofs/8/implementation/1",
+        "path": "scripts/android-standalone-smoke.sh",
+        "old": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
+        "new": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd"
+      },
+      {
+        "at": "proofs/8/tests/0",
+        "path": "scripts/tests/android-standalone-smoke.test.mjs",
+        "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+        "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+      },
+      {
+        "at": "protectedInputs/181",
+        "path": "scripts/android-standalone-smoke.sh",
+        "old": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
+        "new": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd"
+      },
+      {
+        "at": "protectedInputs/183",
+        "path": "scripts/tests/android-standalone-smoke.test.mjs",
+        "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+        "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
       }
     ],
     "ownFullCIAndApplicableAndroidRequired": true,
@@ -8449,6 +8479,45 @@
       "localValidation": "Two focused Node regressions passed locally: transient window Broken pipe then real 1080x2400 response; unrelated settings-service error fails without retry; 24 matching failures exhaust and fail closed with an explicit diagnostic. Node syntax check and Python bytecode compilation passed.",
       "ownCI": "pending on the new PR head; no same-SHA rerun or borrowed result.",
       "scope": "Real software-emulator journey, fixture APK install/launch, captures, existing fail-closed behavior and all RLS/tenant/product controls remain required; no runner/SDK/permissions/workflow changes."
+    },
+    "androidForegroundPinReconciliation": {
+      "at": "2026-12-01",
+      "baselineHead": "6d31d67e8d13477252564e565de3966cff7a4260",
+      "observedFailure": "DOCUMENT_TRUTH_RECONCILIATION_FAIL source drift scripts/android-standalone-smoke.sh",
+      "change": "Reconcile five active source references only; preserve historical run receipts and acceptance states. Foreground regression and native fixture require fresh CI.",
+      "ownCI": "pending",
+      "sources": [
+        {
+          "at": "requirements/39/tests/0",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+          "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+        },
+        {
+          "at": "proofs/8/implementation/1",
+          "path": "scripts/android-standalone-smoke.sh",
+          "old": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
+          "new": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd"
+        },
+        {
+          "at": "proofs/8/tests/0",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+          "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+        },
+        {
+          "at": "protectedInputs/181",
+          "path": "scripts/android-standalone-smoke.sh",
+          "old": "6185da4f844d3b216b924136ffc01c2e2b3a02bc",
+          "new": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd"
+        },
+        {
+          "at": "protectedInputs/183",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
+          "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+        }
+      ]
     }
   }
 }
