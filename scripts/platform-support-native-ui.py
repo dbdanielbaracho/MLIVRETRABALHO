@@ -263,6 +263,17 @@ except BaseException as error:
         # Preserve the original failure and its exact captured output, then fail closed.
         print('NATIVE_PRE_UI_FAILURE_NO_FOLLOWUP_PROBE '+json.dumps({'stage':stage,'retry':False,'primaryFailurePreserved':True}),flush=True)
         raise
+    # Capture independent diagnostics before attempting another UI hierarchy dump.
+    # A failed UIAutomator probe must not suppress the original system evidence.
+    try:
+        logs=adb('logcat','-d')
+        (OUT/'native-logcat.txt').write_text(logs)
+    except Exception as diagnostic_error:
+        print('NATIVE_LOG_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
+    try:
+        rows=traffic();(OUT/'traffic.json').write_text(json.dumps(rows,indent=2))
+    except Exception as diagnostic_error:
+        print('NATIVE_TRAFFIC_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
     try:
         screenshot('failure-'+stage,True)
         rows=traffic();(OUT/'traffic.json').write_text(json.dumps(rows,indent=2));print('NATIVE_TRAFFIC_DIAGNOSTIC '+json.dumps(rows[-25:]),flush=True)
