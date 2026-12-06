@@ -95,10 +95,14 @@ test('pre-install native failure preserves the first cause without a second UI/d
  const ui=readFileSync(new URL('../platform-support-native-ui.py',import.meta.url),'utf8');
  const handler=ui.slice(ui.indexOf('except BaseException as error:'),ui.indexOf('finally:'));
  const deviceGuard=handler.indexOf("if stage=='device':");
- const screenshotProbe=handler.indexOf("screenshot('failure-'+stage,True)");
+ const screenshotProbe=handler.indexOf("adb('exec-out','screencap','-p',binary=True)");
+ const logProbe=handler.indexOf("adb('logcat','-d')");
+ const trafficProbe=handler.indexOf("rows=traffic()");
  const bareRaise=handler.indexOf("        raise",deviceGuard);
- assert.ok(deviceGuard>=0&&deviceGuard<screenshotProbe);
- assert.ok(bareRaise>deviceGuard&&bareRaise<screenshotProbe);
+ assert.ok(deviceGuard>=0&&bareRaise>deviceGuard);
+ for(const probe of [screenshotProbe,logProbe,trafficProbe]) assert.ok(probe>bareRaise);
+ assert.doesNotMatch(handler,/\b(?:screenshot|tree)\s*\(/);
+ assert.match(handler,/-unpaired\.png/);
  assert.match(handler,/NATIVE_PRE_UI_FAILURE_NO_FOLLOWUP_PROBE/);
  assert.match(handler,/primaryFailurePreserved':True/);
 });
@@ -251,7 +255,7 @@ test('boot unlock retries observed exit 20 only for exact missing input service 
  let calls=0;const sleeps=[],messages=[];
  const module={exec:async(_command,_args,options)=>{
   calls++;
-  if(calls===1){options.listeners.stderr(Buffer.from("cmd: Can't find service: input\\n"));return 20;}
+  if(calls===1){options.listeners.stderr(Buffer.from("cmd: Can't find service: input\n"));return 20;}
   return 0;
  }};
  installBoundedBootUnlockRetry(module,{sleep:async ms=>sleeps.push(ms),log:line=>messages.push(line)});
@@ -263,12 +267,12 @@ test('boot unlock retries observed exit 20 only for exact missing input service 
 test('missing input service retries are bounded; unrelated exit 20 is not retried',async()=>{
  let calls=0;const sleeps=[];
  const missing={exec:async(_command,_args,options)=>{
-  calls++;options.listeners.stderr(Buffer.from("cmd: Can't find service: input\\n"));return 20;
+  calls++;options.listeners.stderr(Buffer.from("cmd: Can't find service: input\n"));return 20;
  }};
  installBoundedBootUnlockRetry(missing,{sleep:async ms=>sleeps.push(ms),log:()=>{}});
  await assert.rejects(missing.exec(BOOT_UNLOCK_COMMAND),new RegExp('stayed unavailable after '+MAX_ATTEMPTS+' bounded attempts'));
  assert.equal(calls,MAX_ATTEMPTS);assert.equal(sleeps.length,MAX_ATTEMPTS-1);
- for(const message of ["cmd: Can't find service: package\\n","cmd: Can't find service: input\\n"]){
+ for(const message of ["cmd: Can't find service: package\\n","cmd: Can't find service: input\n"]){
   calls=0;
   const unrelated={exec:async(_command,_args,options)=>{
    calls++;options.listeners.stderr(Buffer.from(message));return message.includes('package')?20:21;

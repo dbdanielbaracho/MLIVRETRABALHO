@@ -88,7 +88,10 @@ for i in $(seq 1 60); do
   sleep 2
 done
 test "$launch_ready" = true
-adb shell dumpsys activity activities | grep -F "com.predibeacon.mlivretrabalho.pilot"
+if ! timeout 10s adb shell dumpsys activity activities | grep -E '^[[:space:]]*topResumedActivity[=:][[:space:]]*ActivityRecord\{[^}]*[[:space:]]com[.]predibeacon[.]mlivretrabalho[.]pilot/'; then
+  echo "DEVICE_SMOKE_FAILED app_not_top_resumed" >&2
+  exit 1
+fi
 adb logcat -d > "$smoke_logcat_path"
 if grep -E "FATAL EXCEPTION|AndroidRuntime.*FATAL|ReactNativeJS:.*(Error|TypeError|ReferenceError)|Unable to load script" "$smoke_logcat_path"; then
   echo "DEVICE_SMOKE_FAILED fatal runtime output" >&2
