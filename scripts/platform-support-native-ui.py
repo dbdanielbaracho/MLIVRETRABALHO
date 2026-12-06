@@ -263,7 +263,7 @@ except BaseException as error:
         # Preserve the original failure and its exact captured output, then fail closed.
         print('NATIVE_PRE_UI_FAILURE_NO_FOLLOWUP_PROBE '+json.dumps({'stage':stage,'retry':False,'primaryFailurePreserved':True}),flush=True)
         raise
-    # Capture independent diagnostics before attempting another UI hierarchy dump.
+    # Capture independent diagnostics without another UI hierarchy dump.
     # A failed UIAutomator probe must not suppress the original system evidence.
     try:
         logs=adb('logcat','-d')
@@ -275,12 +275,12 @@ except BaseException as error:
     except Exception as diagnostic_error:
         print('NATIVE_TRAFFIC_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
     try:
-        screenshot('failure-'+stage,True)
-        rows=traffic();(OUT/'traffic.json').write_text(json.dumps(rows,indent=2));print('NATIVE_TRAFFIC_DIAGNOSTIC '+json.dumps(rows[-25:]),flush=True)
-        logs=adb('logcat','-d');(OUT/'native-logcat.txt').write_text(logs)
-        for line in logs.splitlines():
-            if re.search(r'ReactNativeJS|CLEARTEXT|SSLHandshakeException|FATAL EXCEPTION',line):print('NATIVE_LOG_DIAGNOSTIC '+line,flush=True)
-    except BaseException:pass
+        # Failure-only image: never invoke UIAutomator again or add acceptance evidence.
+        png=adb('exec-out','screencap','-p',binary=True)
+        assert png.startswith(b'\x89PNG\r\n\x1a\n')
+        (OUT/('failure-'+stage+'-unpaired.png')).write_bytes(png)
+    except Exception as diagnostic_error:
+        print('NATIVE_FAILURE_IMAGE_CAPTURE_FAIL '+type(diagnostic_error).__name__,flush=True)
     raise
 finally:
     try:adb('shell','settings','put','system','font_scale','1.0')
