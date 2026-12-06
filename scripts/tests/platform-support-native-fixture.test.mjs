@@ -95,10 +95,14 @@ test('pre-install native failure preserves the first cause without a second UI/d
  const ui=readFileSync(new URL('../platform-support-native-ui.py',import.meta.url),'utf8');
  const handler=ui.slice(ui.indexOf('except BaseException as error:'),ui.indexOf('finally:'));
  const deviceGuard=handler.indexOf("if stage=='device':");
- const screenshotProbe=handler.indexOf("screenshot('failure-'+stage,True)");
+ const screenshotProbe=handler.indexOf("adb('exec-out','screencap','-p',binary=True)");
+ const logProbe=handler.indexOf("adb('logcat','-d')");
+ const trafficProbe=handler.indexOf("rows=traffic()");
  const bareRaise=handler.indexOf("        raise",deviceGuard);
- assert.ok(deviceGuard>=0&&deviceGuard<screenshotProbe);
- assert.ok(bareRaise>deviceGuard&&bareRaise<screenshotProbe);
+ assert.ok(deviceGuard>=0&&bareRaise>deviceGuard);
+ for(const probe of [screenshotProbe,logProbe,trafficProbe]) assert.ok(probe>bareRaise);
+ assert.doesNotMatch(handler,/\b(?:screenshot|tree)\s*\(/);
+ assert.match(handler,/-unpaired\.png/);
  assert.match(handler,/NATIVE_PRE_UI_FAILURE_NO_FOLLOWUP_PROBE/);
  assert.match(handler,/primaryFailurePreserved':True/);
 });
