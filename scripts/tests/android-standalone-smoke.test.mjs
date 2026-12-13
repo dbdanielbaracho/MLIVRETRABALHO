@@ -16,7 +16,9 @@ case "$*" in
   'shell service check package') echo 'Service package: found' ;;
   'shell cmd package list packages') echo 'package:com.predibeacon.mlivretrabalho.pilot' ;;
   'shell settings get global device_provisioned') echo 1 ;;
-  install*) echo Success ;;
+  'shell service check activity') if [ "$SMOKE_CASE" = noactivityservice ]; then echo 'Service activity: not found'; else echo 'Service activity: found'; fi ;;
+  'shell am get-current-user') if [ "$SMOKE_CASE" = activityunresponsive ]; then echo 'Error: service unavailable'; else echo 0; fi ;;
+  install*) touch "$GITHUB_WORKSPACE/install-attempted"; echo Success ;;
   'shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.predibeacon.mlivretrabalho.pilot') if [ "$SMOKE_CASE" = noactivity ]; then echo 'No activity found'; else echo 'com.predibeacon.mlivretrabalho.pilot/.MainActivity'; fi ;;
   'shell am start -W -n com.predibeacon.mlivretrabalho.pilot/.MainActivity') if [ "$SMOKE_CASE" = launchfail ]; then echo 'Error: Activity not started' >&2; exit 7; fi; echo 'Status: ok' ;;
   'shell pidof '*) if [ "$SMOKE_CASE" = missingpid ]; then exit 1; fi; if [ "$SMOKE_CASE" = latepid ] && [ ! -f "$GITHUB_WORKSPACE/late-pid-polled" ]; then touch "$GITHUB_WORKSPACE/late-pid-polled"; exit 1; fi; echo 1234 ;;
@@ -74,3 +76,14 @@ test('launcher resolution script parses and has exactly one complete launch gate
 });
 
 test('background app with live PID must not satisfy foreground smoke gate',t=>{const f=fixture(t,'background'),r=f.run();assert.notEqual(r.status,0);assert.doesNotMatch(r.stdout,/DEVICE_SMOKE_OK/);assert.match(f.manifest(),/app-pid_exit=0/);});
+
+test('ActivityManager must be registered and responsive before installation',t=>{
+ for(const mode of ['noactivityservice','activityunresponsive']){
+  const f=fixture(t,mode),r=f.run();
+  assert.notEqual(r.status,0);
+  assert.match(r.stderr,/activity_manager_not_ready/);
+  assert.doesNotMatch(r.stdout,/DEVICE_SMOKE_OK/);
+  assert.equal(existsSync(join(f.dir,'install-attempted')),false);
+  assert.match(f.manifest(),/activity-service_exit=/);
+ }
+});
