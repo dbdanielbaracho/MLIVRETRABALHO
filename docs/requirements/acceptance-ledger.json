@@ -1248,7 +1248,7 @@
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+          "sha": "3fefc848109dcd103d6ec71affbd55862357d642",
           "mode": "100644"
         }
       ],
@@ -3272,14 +3272,14 @@
         },
         {
           "path": "scripts/android-standalone-smoke.sh",
-          "sha": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
+          "sha": "beaef640e86c4bd3b1a2cb587f4436c0e37d8229",
           "mode": "100644"
         }
       ],
       "tests": [
         {
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
-          "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+          "sha": "3fefc848109dcd103d6ec71affbd55862357d642",
           "mode": "100644"
         }
       ],
@@ -4226,7 +4226,7 @@
     },
     {
       "path": "scripts/android-standalone-smoke.sh",
-      "sha": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
+      "sha": "beaef640e86c4bd3b1a2cb587f4436c0e37d8229",
       "mode": "100644"
     },
     {
@@ -4236,7 +4236,7 @@
     },
     {
       "path": "scripts/tests/android-standalone-smoke.test.mjs",
-      "sha": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+      "sha": "3fefc848109dcd103d6ec71affbd55862357d642",
       "mode": "100644"
     },
     {
@@ -8516,6 +8516,43 @@
           "path": "scripts/tests/android-standalone-smoke.test.mjs",
           "old": "c3f8f4c8fc76ae88816fca7d786c2d4eb97f3d6c",
           "new": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a"
+        }
+      ]
+    },
+    "androidActivityManagerPinReconciliation": {
+      "at": "2026-12-13",
+      "change": "Reconcile active source references with current branch blobs; historical receipts and acceptance states unchanged.",
+      "ownCI": "pending",
+      "sources": [
+        {
+          "at": "requirements/39/tests/0",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+          "new": "3fefc848109dcd103d6ec71affbd55862357d642"
+        },
+        {
+          "at": "proofs/8/implementation/1",
+          "path": "scripts/android-standalone-smoke.sh",
+          "old": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
+          "new": "beaef640e86c4bd3b1a2cb587f4436c0e37d8229"
+        },
+        {
+          "at": "proofs/8/tests/0",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+          "new": "3fefc848109dcd103d6ec71affbd55862357d642"
+        },
+        {
+          "at": "protectedInputs/181",
+          "path": "scripts/android-standalone-smoke.sh",
+          "old": "34026e3d98cc47092efa3eeb1b705b0b8fee63cd",
+          "new": "beaef640e86c4bd3b1a2cb587f4436c0e37d8229"
+        },
+        {
+          "at": "protectedInputs/183",
+          "path": "scripts/tests/android-standalone-smoke.test.mjs",
+          "old": "ca1c94197f13cfb3333a5315d9f5cc4bbcfd625a",
+          "new": "3fefc848109dcd103d6ec71affbd55862357d642"
         }
       ]
     }
