@@ -54,7 +54,7 @@ def visible(n):
 def safe_tap(n):
     x,y,r,b=bounds(n);cx,cy=(x+r)//2,(y+b)//2
     return n.attrib.get('package')==PACKAGE and 0<cx<SCREEN_W and APP_TOP<cy<APP_BOTTOM
-def matching(t,text):return [n for n in t.iter('node') if text in label(n) and visible(n)]
+def matching(t,text):return [n for n in t.iter('node') if n.attrib.get('package')==PACKAGE and text in label(n) and visible(n)]
 def wait(text,timeout=35,scroll=False):
     end=time.monotonic()+timeout
     while time.monotonic()<end:
