@@ -282,3 +282,22 @@ test('missing input service retries are bounded; unrelated exit 20 is not retrie
   assert.equal(calls,1);
  }
 });
+
+
+test('native text evidence excludes matching labels from other packages',()=>{
+ const py=String.raw`
+import ast,xml.etree.ElementTree as ET
+from pathlib import Path
+source=ast.parse(Path('scripts/platform-support-native-ui.py').read_text())
+ns={'PACKAGE':'fixture','visible':lambda n:n.attrib.get('visible-to-user')!='false'}
+for name in ('label','matching'):
+ node=next(n for n in source.body if isinstance(n,ast.FunctionDef) and n.name==name)
+ exec(compile(ast.Module(body=[node],type_ignores=[]),'native-ui','exec'),ns)
+tree=ET.fromstring('<hierarchy><node package="android" text="Mensagem"/><node package="fixture" text="Mensagem" visible-to-user="false"/><node package="fixture" content-desc="Mensagem"/></hierarchy>')
+matches=ns['matching'](tree,'Mensagem')
+assert len(matches)==1 and matches[0].attrib.get('content-desc')=='Mensagem'
+assert not ns['matching'](ET.fromstring('<hierarchy><node package="android" text="Mensagem"/></hierarchy>'),'Mensagem')
+`;
+ const result=spawnSync('python3',['-c',py],{encoding:'utf8',timeout:5000});
+ assert.equal(result.status,0,result.stderr);
+});
