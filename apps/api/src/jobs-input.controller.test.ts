@@ -30,7 +30,7 @@ test('marketplace valid interest retains real owner ACK confirmed status guard s
 });
 test('marketplace database failure rejects without fake interest ACK and valid list remains authenticated',async()=>{
  const error=new Error('database unavailable');for(const method of ['expressInterest','getInterest'] as const){const h=setup({error});await assert.rejects(h.controller[method](JOB,'Bearer fixture'),e=>e===error);}
- const h=setup();assert.deepEqual(await h.controller.list('Bearer fixture'),[]);assert.deepEqual(h.calls[0]?.params,['open']);assert.deepEqual(h.identityCalls,['auth']);
+ const h=setup();assert.deepEqual(await h.controller.list('Bearer fixture'),[]);assert.match(h.calls[0]?.sql??'',/FROM professional_preferences WHERE identity_id=\$1/);assert.deepEqual(h.calls[0]?.params,['trusted-identity']);assert.deepEqual(h.calls[1]?.params,['open']);assert.equal(h.calls.length,2);assert.deepEqual(h.identityCalls,['auth']);
 });
 
 const interestFailureBoundaries=[
