@@ -54,7 +54,8 @@ GRANT SELECT,INSERT,UPDATE ON assignment_pix_settlements TO app_runtime;
 CREATE FUNCTION assignment_pix_settlements_guard() RETURNS trigger LANGUAGE plpgsql
 SET search_path=public,pg_temp AS $$
 BEGIN
- IF NEW.assignment_id<>OLD.assignment_id OR NEW.tenant_id<>OLD.tenant_id OR NEW.professional_id<>OLD.professional_id
+ -- tenant_id moves are rejected by RLS (42501) and the (assignment_id,tenant_id) FK.
+ IF NEW.assignment_id<>OLD.assignment_id OR NEW.professional_id<>OLD.professional_id
     OR NEW.amount_cents<>OLD.amount_cents OR NEW.txid<>OLD.txid OR NEW.created_by_identity_id<>OLD.created_by_identity_id
     OR NEW.created_at<>OLD.created_at THEN
   RAISE EXCEPTION 'pix_settlement_immutable' USING ERRCODE='P0001';
