@@ -89,7 +89,7 @@ const RUNNER_INPUTS = Object.freeze({
   EMULATOR_OPTIONS: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save',
   DISABLE_ANIMATIONS: 'false',
   DISABLE_SPELLCHECKER: 'false',
-  DISABLE_LINUX_HW_ACCEL: 'true',
+  DISABLE_LINUX_HW_ACCEL: 'false',
   ENABLE_HW_KEYBOARD: 'false',
   EMULATOR_BUILD: '',
   WORKING_DIRECTORY: '',

@@ -251,6 +251,9 @@ test('Android emulator jobs enable KVM before boot and never fall back to softwa
   assert.doesNotMatch(job,/ANDROID_I_WANT_MY_TCG/);
   assert.match(job,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
  }
+ const adapter=readFileSync('scripts/android-emulator-adb-readiness.cjs','utf8');
+ assert.match(adapter,/DISABLE_LINUX_HW_ACCEL: 'false'/);
+ assert.doesNotMatch(adapter,/DISABLE_LINUX_HW_ACCEL: 'true'/);
 });
 
 test('boot unlock retries observed exit 20 only for exact missing input service and then succeeds',async()=>{
