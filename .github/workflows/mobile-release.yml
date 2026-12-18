@@ -1,0 +1,167 @@
+name: Mobile Release
+
+# Builds the production app with EAS (Expo) and publishes the Android APK on a
+# GitHub Release so it can be installed directly on phones.
+# Requires the repository secret EXPO_TOKEN (expo.dev > Settings > Access tokens).
+# iOS additionally requires an Apple Developer account and the App Store Connect
+# API key secrets EXPO_ASC_API_KEY_P8_BASE64, EXPO_ASC_KEY_ID, EXPO_ASC_ISSUER_ID
+# and EXPO_APPLE_TEAM_ID; without them the iOS job is skipped.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: 'Also build iOS and submit to TestFlight'
+        type: boolean
+        default: true
+  push:
+    tags:
+      - 'mobile-v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Require EXPO_TOKEN
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::EXPO_TOKEN não configurado — crie em expo.dev e adicione como secret do repositório. Nada foi publicado."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Checkout
+        if: env.SKIP != '1'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: env.SKIP != '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        if: env.SKIP != '1'
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.15.1 --activate
+
+      - name: Install dependencies
+        if: env.SKIP != '1'
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS CLI
+        if: env.SKIP != '1'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Link EAS project
+        if: env.SKIP != '1'
+        working-directory: apps/mobile
+        run: |
+          mv app.config.js /tmp/app.config.js
+          eas init --non-interactive --force
+          PROJECT_ID=$(node -p "require('./app.json').expo.extra.eas.projectId")
+          OWNER=$(node -p "require('./app.json').expo.owner || ''")
+          git checkout -- app.json
+          mv /tmp/app.config.js app.config.js
+          test -n "$PROJECT_ID"
+          echo "EAS_PROJECT_ID=$PROJECT_ID" >> "$GITHUB_ENV"
+          echo "EAS_PROJECT_OWNER=$OWNER" >> "$GITHUB_ENV"
+          echo "EAS project: $PROJECT_ID (owner: ${OWNER:-token account})"
+
+      - name: Build production APK on EAS
+        if: env.SKIP != '1'
+        working-directory: apps/mobile
+        run: |
+          eas build --platform android --profile production-apk --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          node -e "const b=require(process.argv[1])[0];if(b.status!=='FINISHED')throw new Error('EAS build '+b.status);console.log(b.artifacts.buildUrl)" "$RUNNER_TEMP/build.json"
+
+      - name: Publish APK on a GitHub Release
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          URL=$(node -p "require(process.argv[1])[0].artifacts.buildUrl" "$RUNNER_TEMP/build.json")
+          VERSION=$(node -p "const b=require(process.argv[1])[0];b.appVersion+'-'+b.appBuildVersion" "$RUNNER_TEMP/build.json")
+          mkdir -p dist && curl -fsSL "$URL" -o dist/MLivreTrabalho.apk
+          (cd dist && sha256sum MLivreTrabalho.apk > SHA256SUMS.txt)
+          TAG="mobile-android-${VERSION}"
+          gh release create "$TAG" dist/MLivreTrabalho.apk dist/SHA256SUMS.txt \
+            --title "MLivreTrabalho Android ${VERSION}" \
+            --notes "App Android de produção (API https://mlivretrabalho.predibeacon.com). Baixe MLivreTrabalho.apk no celular e toque para instalar (permita instalar apps desta fonte quando o Android pedir). Commit ${GITHUB_SHA}." \
+            --target "${GITHUB_SHA}" --latest
+
+  ios:
+    if: github.event_name == 'push' || inputs.ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ASC_KEY_P8: ${{ secrets.EXPO_ASC_API_KEY_P8_BASE64 }}
+      EXPO_ASC_KEY_ID: ${{ secrets.EXPO_ASC_KEY_ID }}
+      EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+    steps:
+      - name: Require Expo and Apple credentials
+        run: |
+          if [ -z "$EXPO_TOKEN" ] || [ -z "$ASC_KEY_P8" ] || [ -z "$EXPO_ASC_KEY_ID" ] || [ -z "$EXPO_ASC_ISSUER_ID" ] || [ -z "$EXPO_APPLE_TEAM_ID" ]; then
+            echo "::warning::iOS ignorado: faltam EXPO_TOKEN e/ou as credenciais da Apple (conta Apple Developer + chave da App Store Connect)."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Checkout
+        if: env.SKIP != '1'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: env.SKIP != '1'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        if: env.SKIP != '1'
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.15.1 --activate
+
+      - name: Install dependencies
+        if: env.SKIP != '1'
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS CLI
+        if: env.SKIP != '1'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Link EAS project and App Store Connect key
+        if: env.SKIP != '1'
+        working-directory: apps/mobile
+        run: |
+          mv app.config.js /tmp/app.config.js
+          eas init --non-interactive --force
+          echo "EAS_PROJECT_ID=$(node -p "require('./app.json').expo.extra.eas.projectId")" >> "$GITHUB_ENV"
+          echo "EAS_PROJECT_OWNER=$(node -p "require('./app.json').expo.owner || ''")" >> "$GITHUB_ENV"
+          git checkout -- app.json
+          mv /tmp/app.config.js app.config.js
+          echo "$ASC_KEY_P8" | base64 -d > "$RUNNER_TEMP/asc.p8"
+          echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+
+      - name: Build iOS on EAS and submit to TestFlight
+        if: env.SKIP != '1'
+        working-directory: apps/mobile
+        run: eas build --platform ios --profile production --non-interactive --wait --auto-submit
