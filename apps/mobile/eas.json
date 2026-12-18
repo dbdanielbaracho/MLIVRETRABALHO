@@ -1,6 +1,6 @@
 {
   "cli": {
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "pilot": {
@@ -11,6 +11,31 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://mlivretrabalho.predibeacon.com/v1"
       }
+    },
+    "production-apk": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_API_URL": "https://mlivretrabalho.predibeacon.com/v1"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_API_URL": "https://mlivretrabalho.predibeacon.com/v1"
+      }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }

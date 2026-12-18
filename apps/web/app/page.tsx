@@ -7,6 +7,7 @@ import {confirmSafetyStatus} from './safety-status-ack';
 import {readStoredCompanySession,validateSigninCompanySession} from './stored-session';
 import {publishCompanyTeam} from './team-publication';
 import {publishCompanyJob} from './job-publication';
+import {companySignupBody,companySignupError} from './company-signup';
 import {PixPanel} from './pix-panel';
 import {readSettledSection,failedSectionCount} from './independent-reads';
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -154,16 +155,44 @@ export default function Home(){
     return()=>{current=false;clearTimeout(deadline)};
   },[session,tenantId,selectedTeamId,revision]);
 
+  const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin');
   const [pixFor,setPixFor]=useState<CompletedAssignment|null>(null);
   async function signin(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();setLoading(true);setError('');
-    const attempt=++signinAttempt.current;
+    e.preventDefault();
     const fd=new FormData(e.currentTarget);
+    await signinWith(fd.get('email'),fd.get('password'));
+  }
+
+  async function signup(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();setError('');
+    const fd=new FormData(e.currentTarget);
+    const built=companySignupBody({email:fd.get('email'),password:fd.get('password'),confirmPassword:fd.get('confirmPassword'),workspaceName:fd.get('workspaceName')});
+    if(!built.ok){setError(built.error);return;}
+    setLoading(true);
+    const attempt=++signinAttempt.current;
+    let deadline:ReturnType<typeof setTimeout>|undefined;
+    try{
+      await Promise.race([
+        (async()=>{
+          const r=await fetch(`${API}/v1/auth/signup`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(built.body)});
+          if(!r.ok){let message:unknown;try{message=((await r.json()) as {message?:unknown}).message;}catch{}throw new Error(companySignupError(r.status,message));}
+        })(),
+        new Promise<never>((_,reject)=>{deadline=setTimeout(()=>reject(new Error('O cadastro não respondeu no prazo. Tente entrar com o e-mail e a senha antes de tentar de novo.')),READ_TIMEOUT_MS)})
+      ]);
+    }catch(e){clearTimeout(deadline);if(attempt===signinAttempt.current&&mutationContext.current.mounted){setError(e instanceof Error?e.message:'Falha no cadastro');setLoading(false);}return;}
+    clearTimeout(deadline);
+    if(attempt!==signinAttempt.current||!mutationContext.current.mounted)return;
+    await signinWith(built.body.email,built.body.password);
+  }
+
+  async function signinWith(email:FormDataEntryValue|string|null,password:FormDataEntryValue|string|null){
+    setLoading(true);setError('');
+    const attempt=++signinAttempt.current;
     let deadline:ReturnType<typeof setTimeout>|undefined;
     try{
       const response:unknown=await Promise.race([
         (async()=>{
-          const r=await fetch(`${API}/v1/auth/signin`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:fd.get('email'),password:fd.get('password')})});
+          const r=await fetch(`${API}/v1/auth/signin`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
           if(attempt!==signinAttempt.current||!mutationContext.current.mounted)return;
           if(!r.ok)throw new Error(r.status===429?'Muitas tentativas. Tente novamente mais tarde.':r.status===401?'E-mail ou senha inválidos.':`Não foi possível concluir o login (HTTP ${r.status}). Tente novamente.`);
           return r.json();
@@ -267,7 +296,7 @@ export default function Home(){
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
-  if(!session)return <main className="shell auth"><section className="login card"><h1>MLIVRETRABALHO</h1><p>Console empresarial complementar</p><form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button disabled={loading}>{loading?'Entrando…':'Entrar'}</button></form>{error&&<p role="alert" className="error">{error}</p>}<p className="muted">A sessão fica apenas nesta aba do navegador. A API continua sendo a autoridade de autenticação e autorização.</p></section></main>;
+  if(!session)return <main className="shell auth"><section className="login card"><h1>MLIVRETRABALHO</h1><p>Console empresarial complementar</p>{authMode==='signin'?<form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button disabled={loading}>{loading?'Entrando…':'Entrar'}</button></form>:<form onSubmit={signup}><label>Nome da empresa<input name="workspaceName" required maxLength={120} autoComplete="organization"/></label><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button disabled={loading}>{loading?'Criando conta…':'Criar conta de empresa'}</button></form>}{error&&<p role="alert" className="error">{error}</p>}<p><button type="button" className="link" disabled={loading} onClick={()=>{setError('');setAuthMode(authMode==='signin'?'signup':'signin');}}>{authMode==='signin'?'Não tem conta? Criar conta de empresa':'Já tem conta? Entrar'}</button></p><p className="muted">A sessão fica apenas nesta aba do navegador. A API continua sendo a autoridade de autenticação e autorização.</p></section></main>;
 
   return <main className="shell">
     <header className="top"><div><h1>Operação</h1><p>{session.identity.email} · {membership?.role}</p></div><div className="actions"><select aria-label="Empresa ativa" value={tenantId} onChange={e=>{const nextTenantId=e.target.value;if(nextTenantId===tenantId)return;setSelectedJobId('');setCandidates([]);setRecommendations([]);setSelectedTeamId('');setTeamMembers([]);setSelectedReplacementId('');setReplacementCandidates([]);setTenantId(nextTenantId);}}>{session.memberships.map(m=><option value={m.tenantId} key={m.tenantId}>{m.displayName||m.tenantId} · {m.role}</option>)}</select><button className="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Atualizar dados</button><button className="secondary" onClick={signout}>Sair</button></div></header>
