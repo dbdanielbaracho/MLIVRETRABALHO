@@ -64,7 +64,7 @@ export function readPixSettlement(value:unknown):PixSettlement|null{
  return v as PixSettlement;
 }
 
-export type PixSettlementResult={status:'ready';data:PixSettlement}|{status:'not_found'|'key_missing'|'not_completed'|'amount_missing'|'not_paid'|'forbidden'|'session'|'unknown'};
+export type PixSettlementResult={status:'ready';data:PixSettlement}|{status:'not_found'|'key_missing'|'not_completed'|'amount_missing'|'not_paid'|'invoiced'|'forbidden'|'session'|'unknown'};
 export async function pixSettlementRequest(request:()=>Promise<Response>,isCurrent:()=>boolean):Promise<PixSettlementResult>{
  try{
   if(!isCurrent())return {status:'unknown'};
@@ -81,6 +81,7 @@ export async function pixSettlementRequest(request:()=>Promise<Response>,isCurre
    if(message==='assignment_not_completed')return {status:'not_completed'};
    if(message==='assignment_amount_missing')return {status:'amount_missing'};
    if(message==='pix_not_declared_paid')return {status:'not_paid'};
+   if(message==='assignment_in_platform_invoice')return {status:'invoiced'};
   }
   return {status:'unknown'};
  }catch{return {status:'unknown'};}
@@ -88,5 +89,11 @@ export async function pixSettlementRequest(request:()=>Promise<Response>,isCurre
 
 export function pixStatusLabel(status:unknown):string{
  const labels:Record<string,string>={not_issued:'Pix ainda não gerado pela empresa',issued:'Pix gerado — aguardando pagamento da empresa',company_paid:'A empresa informou que pagou — confirme quando o valor cair',confirmed:'Recebimento confirmado por você'};
+ return typeof status==='string'&&Object.prototype.hasOwnProperty.call(labels,status)?labels[status]:'';
+}
+
+// Pix through the platform: transfer of the professional's share after the company pays the invoice.
+export function payoutStatusLabel(status:unknown):string{
+ const labels:Record<string,string>={awaiting_key:'Pago pela empresa — cadastre sua chave Pix para receber',pending:'Pago pela empresa — repasse em preparação',sent:'Repasse por Pix a caminho',paid:'Recebido por Pix da plataforma',failed:'Repasse não concluído — confira sua chave Pix'};
  return typeof status==='string'&&Object.prototype.hasOwnProperty.call(labels,status)?labels[status]:'';
 }

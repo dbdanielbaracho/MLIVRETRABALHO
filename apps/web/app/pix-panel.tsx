@@ -39,7 +39,7 @@ export function PixPanel({api,token,tenantId,assignmentId,title,professionalName
   async function copy(){if(!settlement?.brcode)return;try{await navigator.clipboard.writeText(settlement.brcode);setCopied(true);setTimeout(()=>setCopied(false),2500);}catch{setError('Não foi possível copiar. Selecione o código e copie manualmente.');}}
 
   return <section className="card pixPanel" aria-live="polite">
-    <div className="pixHead"><h2>Pagar por Pix</h2><button type="button" onClick={onClose}>Fechar</button></div>
+    <div className="pixHead"><h2>Pix direto ao profissional</h2><button type="button" onClick={onClose}>Fechar</button></div>
     <p><strong>{title}</strong> · {professionalName}</p>
     <p className="muted">O pagamento vai direto da conta da empresa para a do profissional. A plataforma não recebe nem guarda o valor.</p>
     {state==='loading'?<p className="muted">Carregando…</p>:null}

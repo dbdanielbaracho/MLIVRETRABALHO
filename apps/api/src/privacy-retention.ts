@@ -90,6 +90,15 @@ async function main(){
             AND i.deactivated_at < now()-($1::int * interval '1 day')
             AND NOT EXISTS (SELECT 1 FROM privacy_legal_holds h WHERE h.released_at IS NULL AND h.scope_type='identity' AND h.scope_id=i.id)
             AND NOT EXISTS (SELECT 1 FROM privacy_legal_holds h WHERE h.released_at IS NULL AND h.scope_type='assignment' AND h.scope_id=s.assignment_id)`,[PROFILE_DAYS]);
+        // Payout key snapshot of finished platform transfers (paid or failed).
+        await client.query(`UPDATE professional_payouts po
+          SET key_type=NULL,pix_key=NULL,updated_at=now()
+          FROM professional_profiles p JOIN identities i ON i.id=p.identity_id
+          WHERE p.id=po.professional_id AND po.pix_key IS NOT NULL AND po.status IN('paid','failed')
+            AND i.deactivated_at IS NOT NULL
+            AND i.deactivated_at < now()-($1::int * interval '1 day')
+            AND NOT EXISTS (SELECT 1 FROM privacy_legal_holds h WHERE h.released_at IS NULL AND h.scope_type='identity' AND h.scope_id=i.id)
+            AND NOT EXISTS (SELECT 1 FROM privacy_legal_holds h WHERE h.released_at IS NULL AND h.scope_type='assignment' AND h.scope_id=po.assignment_id)`,[PROFILE_DAYS]);
         await client.query(`UPDATE work_assignments wa
           SET check_in_lat=NULL,check_in_lng=NULL,check_out_lat=NULL,check_out_lng=NULL
           FROM professional_profiles p

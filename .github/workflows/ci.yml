@@ -117,14 +117,20 @@ jobs:
           PGPASSWORD: postgres
           HTTP_TEST_URL: postgresql://postgres:postgres@localhost:5432/mlivretrabalho_http
           PAYMENT_WEBHOOK_SECRET: ci-payment-webhook-secret
+          # Pix through the platform against a simulated Asaas API on loopback.
+          ASAAS_API_KEY: ci-asaas-key
+          ASAAS_BASE_URL: http://127.0.0.1:3099/v3
+          ASAAS_WEBHOOK_TOKEN: ci-asaas-webhook-token
         run: |
+          FAKE_ASAAS_PORT=3099 FAKE_ASAAS_KEY=ci-asaas-key node scripts/fake-asaas-server.cjs > /tmp/fake-asaas.log 2>&1 &
+          FAKE_ASAAS_PID=$!
           createdb -h localhost -U postgres mlivretrabalho_http
           DATABASE_URL="$HTTP_TEST_URL" pnpm --filter @mlivretrabalho/api migrate
           DATABASE_URL="$HTTP_TEST_URL" bash scripts/auth-db-invariants-e2e.sh
           DATABASE_URL="$HTTP_TEST_URL" bash scripts/network-shared-write-boundary-e2e.sh
           DATABASE_URL="$HTTP_TEST_URL" pnpm --filter @mlivretrabalho/api start > /tmp/mlivre-api.log 2>&1 &
           API_PID=$!
-          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          trap 'kill "$API_PID" "$FAKE_ASAAS_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:3000/v1/health/ready >/dev/null; then break; fi
             sleep 0.5

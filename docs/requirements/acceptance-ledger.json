@@ -232,7 +232,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
           "mode": "100644"
         }
       ],
@@ -263,7 +263,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
           "mode": "100644"
         }
       ],
@@ -294,12 +294,12 @@
       "implementation": [
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "2020b392f195f3b8e813399971c6e22ee88dc984",
           "mode": "100644"
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         }
       ],
@@ -464,7 +464,7 @@
         },
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "2020b392f195f3b8e813399971c6e22ee88dc984",
           "mode": "100644"
         },
         {
@@ -797,12 +797,12 @@
       "implementation": [
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "2020b392f195f3b8e813399971c6e22ee88dc984",
           "mode": "100644"
         }
       ],
@@ -1236,7 +1236,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha": "c38d89e91cd3c562be73b3f793115809cfb34e73",
+          "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
           "mode": "100644"
         },
         {
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "1b25a0c1b61b56af3c9340034aa5c3db23a603cd",
+          "sha": "f361916ad1cc22b949230afebff178e53868b874",
           "mode": "100644"
         }
       ],
@@ -1537,7 +1537,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
           "mode": "100644"
         }
       ],
@@ -2595,12 +2595,12 @@
       "implementation": [
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "2020b392f195f3b8e813399971c6e22ee88dc984",
           "mode": "100644"
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         }
       ],
@@ -2719,7 +2719,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
           "mode": "100644"
         }
       ],
@@ -3321,7 +3321,7 @@
   "protectedInputs": [
     {
       "path": ".github/workflows/ci.yml",
-      "sha": "c38d89e91cd3c562be73b3f793115809cfb34e73",
+      "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
       "mode": "100644"
     },
     {
@@ -3386,7 +3386,7 @@
     },
     {
       "path": "apps/mobile/app/empresa-conta.tsx",
-      "sha": "20c37cc92957e7bdb245e494d240dfcd40ebab80",
+      "sha": "53198dd265ad838af976e5681620b5aa25132c03",
       "mode": "100644"
     },
     {
@@ -3416,7 +3416,7 @@
     },
     {
       "path": "apps/mobile/app/ganhos.tsx",
-      "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+      "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
       "mode": "100644"
     },
     {
@@ -3436,7 +3436,7 @@
     },
     {
       "path": "apps/mobile/app/pagamentos.tsx",
-      "sha": "dd04b4d16afbed10636d85fe0a23926a6cf67aef",
+      "sha": "006bfbfd2959b6a3b507117eb3f76fbce47a6226",
       "mode": "100644"
     },
     {
@@ -3611,7 +3611,7 @@
     },
     {
       "path": "apps/mobile/lib/earnings.ts",
-      "sha": "c9020ad116239509a0b3754064651b6fdb529f09",
+      "sha": "11fe78248d14ac091078d4f1b1df80fdae2a8a5e",
       "mode": "100644"
     },
     {
@@ -4669,7 +4669,7 @@
         "path": "apps/api/src/privacy-retention.ts",
         "mode": "100644",
         "type": "blob",
-        "sha": "c5d5a508539f909e4064ff286ae94dd9e6183d0f"
+        "sha": "afeb0ea4fef0c1d4d2f23252f76ff370a0bd9f90"
       },
       {
         "path": "docs/api/openapi.json",
@@ -6279,7 +6279,7 @@
         },
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
           "mode": "100644",
           "type": "blob"
         },
@@ -6461,7 +6461,7 @@
         },
         {
           "path": "apps/api/src/app.module.ts",
-          "sha": "d98964e097984347aaa9e9164a1ab867939afafd",
+          "sha": "c9e22455660ee1603220acb92ba53731c852f4c4",
           "mode": "100644",
           "type": "blob"
         },
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "4faf27b1daadde48b52d4eb42d9232b534d12156",
+            "sha": "11833e22916aeb044e32f7289aed9c404bee8bb6",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "1b25a0c1b61b56af3c9340034aa5c3db23a603cd",
+            "sha": "f361916ad1cc22b949230afebff178e53868b874",
             "mode": "100644",
             "type": "blob"
           },
@@ -7103,7 +7103,7 @@
           },
           {
             "path": ".github/workflows/ci.yml",
-            "sha": "c38d89e91cd3c562be73b3f793115809cfb34e73",
+            "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
             "mode": "100644",
             "type": "blob"
           }

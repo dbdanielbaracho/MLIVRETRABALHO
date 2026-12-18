@@ -6,7 +6,7 @@ const {resolve}=require('node:path');
 const {createRequire}=require('node:module');
 const {randomUUID,createHash}=require('node:crypto');
 const {localConfiguration,requireLocalDatabasePeer}=require('./professional-chronology-e2e.cjs');
-const tenantTables=['assignment_cancellations','assignment_pix_settlements','company_jobs','company_member_invitations','company_work_ratings','conversation_messages','conversations','direct_hire_conversions','earnings_ledger','job_interests','marketplace_integrity_cases','notifications','payment_events','professional_availability','replacement_requests','safety_case_appeal_events','safety_case_appeals','safety_case_events','safety_cases','support_cases','talent_pool_members','tenant_memberships','trust_events','verification_cases','work_assignments','work_ratings','workforce_team_members','workforce_teams'];
+const tenantTables=['assignment_cancellations','assignment_pix_settlements','company_billing_profiles','company_invoice_items','company_invoices','company_jobs','company_member_invitations','company_work_ratings','conversation_messages','conversations','direct_hire_conversions','earnings_ledger','job_interests','marketplace_integrity_cases','notifications','payment_events','professional_availability','professional_payouts','replacement_requests','safety_case_appeal_events','safety_case_appeals','safety_case_events','safety_cases','support_cases','talent_pool_members','tenant_memberships','trust_events','verification_cases','work_assignments','work_ratings','workforce_team_members','workforce_teams'];
 // Explicit exceptions to TENANT, per ADR-MT-001 and the introducing migrations.
 // These are not assigned an artificial tenant: authentication/identity APIs enforce their owner.
 const otherScopes={
@@ -38,7 +38,7 @@ function inventory(){
  const registered=module.match(/controllers:\s*\[([^\]]+)\]/s)?.[1].match(/\w+Controller/g);
  assert.deepEqual([...controllers].sort(),[...registered].sort(),'Every registered controller must be inventoried');
  check(new Set(routes.map(r=>r.method+' '+r.path)).size===routes.length,'unique_routes');
- check(controllers.length===50&&routes.length===125&&routes.filter(r=>r.tenantHeader).length===78,'review_scope_drift_requires_explicit_reconciliation');
+ check(controllers.length===52&&routes.length===130&&routes.filter(r=>r.tenantHeader).length===82,'review_scope_drift_requires_explicit_reconciliation');
  return{controllers,routes,sources};
 }
 async function main(){
@@ -142,6 +142,14 @@ async function main(){
    await insert('marketplace_integrity_cases',{id:randomUUID(),tenant_id:tenant,assignment_id:assignment,kind:'other',evidence:'Synthetic boundary fixture',status:'open',created_by_identity_id:owners[i].id});
    await insert('support_cases',{id:randomUUID(),tenant_id:tenant,reporter_identity_id:identity,assignment_id:assignment,category:'other',description:'Synthetic boundary fixture',priority:'normal',status:'open'});
    await insert('assignment_pix_settlements',{assignment_id:assignment,tenant_id:tenant,professional_id:professional,amount_cents:1000,txid:'MLTBOUNDARY'+i+stamp.replace(/-/g,'').slice(0,10),created_by_identity_id:owners[i].id});
+   // Platform invoice graph on a second assignment: one settlement method per assignment.
+   const invoicedJob=randomUUID(),invoiced=randomUUID(),invoice=randomUUID();
+   await insert('company_jobs',{id:invoicedJob,tenant_id:tenant,title:'Boundary invoice fixture',status:'open',required_role:'Bartender',work_city:'São Paulo',starts_at:iso(120),ends_at:iso(128),pay_cents:2000});
+   await insert('work_assignments',{id:invoiced,tenant_id:tenant,job_id:invoicedJob,professional_id:professional,status:'confirmed'});
+   await insert('company_billing_profiles',{tenant_id:tenant,legal_name:'Boundary fixture '+i,document:'43540730000198',revision:1});
+   await insert('company_invoices',{id:invoice,tenant_id:tenant,number:1,status:'paid',amount_cents:2000,provider:'asaas',provider_payment_id:'pay_boundary_'+i+'_'+stamp,created_by_identity_id:owners[i].id,paid_at:iso(0)});
+   await insert('company_invoice_items',{invoice_id:invoice,tenant_id:tenant,assignment_id:invoiced,amount_cents:2000});
+   await insert('professional_payouts',{assignment_id:invoiced,tenant_id:tenant,invoice_id:invoice,professional_id:professional,amount_cents:2000,status:'awaiting_key'});
    await insert('assignment_cancellations',{id:randomUUID(),tenant_id:tenant,assignment_id:assignment,initiator_identity_id:owners[i].id,reason:'Synthetic boundary fixture',initiator_kind:'company'});
   }
   assert.deepEqual(Object.keys(seedRows).sort(),tenantTables);
@@ -161,7 +169,7 @@ async function main(){
      const sql=method==='UPDATE'?'UPDATE public.'+table+' SET tenant_id=tenant_id WHERE tenant_id=$1':'DELETE FROM public.'+table+' WHERE tenant_id=$1';const p=await probe(sql,[foreign]);
      check(p.code==='42501'||(p.code===null&&p.rowCount===0),'foreign_'+method+'_'+table);results.push({table,method,result:p.code==='42501'?'ACL_DENIED':'RLS_FILTERED'});
     }
-    const foreignRow=seedRows[table][1-index],columns=Object.keys(foreignRow);
+    const foreignRow=seedRows[table].find(r=>r.tenant_id===foreign),columns=Object.keys(foreignRow);
     const insertion=await probe('INSERT INTO public.'+table+'('+columns.join(',')+') SELECT '+columns.join(',')+' FROM jsonb_populate_record(NULL::public.'+table+',$1::jsonb)',[JSON.stringify(foreignRow)]);
     check(insertion.code==='42501','foreign_insert_requires_authorization_denial_not_constraint_'+table);
     const move=await probe('UPDATE public.'+table+' SET tenant_id=$1 WHERE tenant_id=$2',[foreign,own]);check(move.code==='42501','tenant_rebind_rejected_'+table);
@@ -175,7 +183,7 @@ async function main(){
 
   for(let i=0;i<2;i++){
    await db.query("SELECT set_config('app.tenant_id',$1,true)",[owners[i].tenant]);
-   const ownJob=seedRows.company_jobs[i].id,foreignJob=seedRows.company_jobs[1-i].id;
+   const ownJob=seedRows.company_jobs.find(r=>r.tenant_id===owners[i].tenant).id,foreignJob=seedRows.company_jobs.find(r=>r.tenant_id===owners[1-i].tenant).id;
    for(const [name,identityResult]of [['active_marketplace_professional',false],['active_marketplace_professional_identity',true]]){
     check((await db.query('SELECT '+name+'($1,$2) value',[ownJob,pros[i].profile])).rows[0].value===(identityResult?pros[i].id:true),'own_marketplace_definer_'+name);
     check((await db.query('SELECT '+name+'($1,$2) value',[foreignJob,pros[1-i].profile])).rows[0].value===(identityResult?null:false),'foreign_marketplace_definer_'+name);
@@ -191,7 +199,7 @@ async function main(){
   }
   await db.query("SELECT set_config('app.tenant_id','',true)");
   for(const name of callable){
-   const values=name.startsWith('active_marketplace')||name==='confirm_marketplace_interest'?[seedRows.company_jobs[0].id,pros[0].profile]:name.startsWith('active_tenant')?[pros[0].profile]:[];
+   const values=name.startsWith('active_marketplace')||name==='confirm_marketplace_interest'?[seedRows.company_jobs.find(r=>r.tenant_id===owners[0].tenant).id,pros[0].profile]:name.startsWith('active_tenant')?[pros[0].profile]:[];
    check((await probe('SELECT * FROM '+name+'('+values.map((_,i)=>'$'+(i+1)).join(',')+')',values)).code==='P0001','missing_context_definer_denied_'+name);
   }
   console.log('TENANT_BOUNDARY_PRIVILEGED_FUNCTIONS_PASS '+JSON.stringify({functions:beforeSecurity.privilegedFunctions.map(f=>({name:f.proname,publicExecute:f.public_execute,runtimeExecute:f.runtime_execute,fixedSearchPath:true,definitionSHA256:createHash('sha256').update(f.definition).digest('hex')})),ownAndForeignBothDirections:true,missingContextDenied:true,confirmationWritesRolledBack:true,platformSupportLocksExplicitlyInventoriedAndTenantDenied:true}));
@@ -269,7 +277,7 @@ async function main(){
   for(const token of tokens)await call({token},null,'/v1/auth/signout','POST',{},201);tokens.clear();
   console.log('TENANT_BOUNDARY_ENDPOINTS_PASS '+JSON.stringify({registeredControllers:routeInventory.controllers.length,inventoriedRoutes:routeInventory.routes.length,tenantHeaderRoutes:denied/2,negativeHTTPRequests:denied,controllerSourceGitBlobs:routeInventory.sources,actualDatabaseServicePoolSize:1,commitAndRollbackReuse:true,identityAPIsRemainOperational:true,requests}));
   console.log('TENANT_BOUNDARY_RUNTIME_ACL_OBSERVED '+JSON.stringify({violations}));check(violations.length===0,'runtime_permissions_exceed_declared_scope');
-  console.log('TENANT_BOUNDARY_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({tenantTables:28,tableScopes:otherScopes,all119RoutesInventoried:true,all74TenantHeaderRoutesDeniedForeignAndAnonymous:true,globalAndIdentityRuntimeLeastPrivilege:true,realPostgreSQL:true,externalPentest:false,nativeUI:false,production:false}));
+  console.log('TENANT_BOUNDARY_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({tenantTables:tenantTables.length,tableScopes:otherScopes,all119RoutesInventoried:true,all74TenantHeaderRoutesDeniedForeignAndAnonymous:true,globalAndIdentityRuntimeLeastPrivilege:true,realPostgreSQL:true,externalPentest:false,nativeUI:false,production:false}));
  }finally{
   if(transaction)await db.query('ROLLBACK');
   for(const token of tokens)await fetch(config.origin+'/v1/auth/signout',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{authorization:'Bearer '+token}}).catch(()=>{});
