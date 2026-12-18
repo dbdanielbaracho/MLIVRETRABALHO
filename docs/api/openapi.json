@@ -10130,7 +10130,7 @@
       "payment-events.controller.ts": "3030f292e35b5fbeb7c1c1bc0cd74149ea6d6313",
       "payment-webhook.controller.ts": "81d39a81a9a93d556a8651d3492abc937f65a0f9",
       "pix-key.controller.ts": "82cb1bb7a03d0d0de9c03be91f4f4bf2a7158d19",
-      "pix-settlement.controller.ts": "08b18df228e8632ee402218ceffc6bee5657047b",
+      "pix-settlement.controller.ts": "ccb1b445c76e2b99136d36124a1fbc1f40af5561",
       "planner.controller.ts": "ceae97178b4f9b7fe9cf819e47d328bfcd09c790",
       "platform-support-admin.controller.ts": "e7235c798234ab7247e89c9e7b00fa563995f38d",
       "platform-support-operator.controller.ts": "6aab342793359daf8d52e3b2fc330b9c2f4c29eb",

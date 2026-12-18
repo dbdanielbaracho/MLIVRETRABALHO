@@ -93,8 +93,8 @@ export class ProfessionalPixConfirmationController{
   const identity=await this.auth.identityFromAuthorization(authorization);
   if(!tenant)throw new BadRequestException('tenant_required');
   const membership=await this.auth.requireMembership(identity.id,tenant);
-  if(membership.role!=='professional')throw new ForbiddenException('professional_role_required');
   if(!UUID.test(assignmentId))throw new BadRequestException('assignment_invalid');
+  if(membership.role!=='professional')throw new ForbiddenException('professional_role_required');
   return this.db.tenant(tenant,async client=>{
    const current=(await client.query(`SELECT ${projection} FROM assignment_pix_settlements s JOIN professional_profiles p ON p.id=s.professional_id
     WHERE s.assignment_id=$1 AND s.tenant_id=$2 AND p.identity_id=$3 FOR UPDATE OF s`,[assignmentId,tenant,identity.id])).rows[0];
