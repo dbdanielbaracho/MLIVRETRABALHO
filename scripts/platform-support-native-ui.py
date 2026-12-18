@@ -22,7 +22,7 @@ from platform_support_native_dump import record_dump_failure
 layout_sequence=0
 def system_anr(t):
     return any(n.attrib.get('resource-id')=='android:id/alertTitle' and re.search(r'isn.t responding',n.attrib.get('text',''),re.I) for n in t.iter('node'))
-def tree(allow_blocked=False):
+def _dump_tree():
     global APP_TOP,APP_BOTTOM,layout_sequence
     layout_sequence+=1
     layout_path='/data/local/tmp/mlivre-support-layout-'+str(layout_sequence)+'.xml'
@@ -43,8 +43,25 @@ def tree(allow_blocked=False):
     nav=[bounds(n)[1] for n in t.iter('node') if n.attrib.get('resource-id')=='android:id/navigationBarBackground']
     status=[bounds(n)[3] for n in t.iter('node') if n.attrib.get('resource-id')=='android:id/statusBarBackground']
     APP_TOP=max([SCREEN_H*.04]+status);APP_BOTTOM=min([SCREEN_H*.96]+nav)
-    if not allow_blocked and system_anr(t):raise AssertionError('system_anr_blocks_native_journey')
     return t
+def anr_title(t):
+    for n in t.iter('node'):
+        if n.attrib.get('resource-id')=='android:id/alertTitle' and re.search(r'isn.t responding',n.attrib.get('text',''),re.I):return n.attrib.get('text','')
+    return None
+def tree(allow_blocked=False):
+    # An ANR of the app under test always fails. A system process (launcher,
+    # System UI) that stalls right after a cold emulator boot is answered with the
+    # system's own "Wait" button a bounded number of times, then fails closed.
+    for attempt in range(6):
+        t=_dump_tree()
+        title=anr_title(t)
+        if allow_blocked or title is None:return t
+        if re.search(r'mlivre',title,re.I):raise AssertionError('app_anr_blocks_native_journey')
+        waits=[n for n in t.iter('node') if n.attrib.get('resource-id')=='android:id/aerr_wait']
+        if not waits or attempt==5:raise AssertionError('system_anr_blocks_native_journey')
+        x,y,r,b=bounds(waits[0]);adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+        print('NATIVE_SYSTEM_ANR_WAITED '+json.dumps({'attempt':attempt+1,'system':True}),flush=True)
+        time.sleep(4)
 def label(n):return n.attrib.get('text','')+' '+n.attrib.get('content-desc','')
 def bounds(n):
     nums=[int(x) for x in re.findall(r'-?\d+',n.attrib.get('bounds',''))]
