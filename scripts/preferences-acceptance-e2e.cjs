@@ -33,6 +33,11 @@ async function preferencesJourney({db,call,negative,pro,sub,owner,role}){
  const security=(await db.query("SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid='professional_preferences'::regclass")).rows[0];assert.deepEqual(security,{relrowsecurity:true,relforcerowsecurity:true});
  await db.query('BEGIN');try{await db.query('SET LOCAL ROLE app_runtime');await db.query("SELECT set_config('app.tenant_id',$1,true)",[owner.tenant]);await assert.rejects(db.query('SELECT * FROM professional_preferences'),e=>e.code==='42501');}finally{await db.query('ROLLBACK');}
  console.log('PREFERENCES_IDENTITY_CAS_HTTP_PG_PASS '+JSON.stringify({actualHTTPPostgres:true,firstWriteRace:true,updateRace:true,distinctIdentity:true,companyHeaderCannotSelectOwner:true,tenantRuntimeDenied:true,rlsForced:true,normalizedACK:true,explicitEmpty:true,realDatabaseFailureRollback:true,automaticRetry:false,production:false}));
+ const feedScore=job=>{const key=c=>c.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('pt-BR');return (normalized.preferredRoleIds.includes(job.requiredRole)?2:0)+(job.workCity&&normalized.preferredCities.map(key).includes(key(job.workCity))?1:0);};
+ const preferredFeed=await call(pro,'GET','/v1/jobs'),neutralFeed=await call(sub,'GET','/v1/jobs');
+ assert.deepEqual(preferredFeed.map(j=>j.id).sort(),neutralFeed.map(j=>j.id).sort(),'Preferences re-order the feed and never hide jobs');
+ for(let i=1;i<preferredFeed.length;i++)assert.ok(feedScore(preferredFeed[i-1])>=feedScore(preferredFeed[i]),'Jobs matching saved preferences come first');
+ console.log('PREFERENCES_FEED_EFFECT_PASS '+JSON.stringify({jobs:preferredFeed.length,matching:preferredFeed.filter(j=>feedScore(j)>0).length}));
  const {configured,...exported}=normalized;return exported;
 }
 module.exports={preferencesJourney};

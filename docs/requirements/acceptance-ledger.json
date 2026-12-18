@@ -232,7 +232,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "97c3c571113e7c89eaf0cd133765e2185c6a8ed2",
           "mode": "100644"
         }
       ],
@@ -263,7 +263,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "97c3c571113e7c89eaf0cd133765e2185c6a8ed2",
           "mode": "100644"
         }
       ],
@@ -294,12 +294,12 @@
       "implementation": [
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "f091a1262e2c7a9934358883ea2ef8919ababf97",
           "mode": "100644"
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "79ae7e2b6225da08eac0d100ee71ab8639165755",
           "mode": "100644"
         }
       ],
@@ -423,7 +423,7 @@
       "implementation": [
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "185be30435f34dc270461fefce284a37ac7a3b5e",
+          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
           "mode": "100644"
         },
         {
@@ -464,7 +464,7 @@
         },
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "f091a1262e2c7a9934358883ea2ef8919ababf97",
           "mode": "100644"
         },
         {
@@ -766,7 +766,7 @@
         },
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "185be30435f34dc270461fefce284a37ac7a3b5e",
+          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
           "mode": "100644"
         }
       ],
@@ -797,12 +797,12 @@
       "implementation": [
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "79ae7e2b6225da08eac0d100ee71ab8639165755",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "f091a1262e2c7a9934358883ea2ef8919ababf97",
           "mode": "100644"
         }
       ],
@@ -828,7 +828,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/perfil.tsx",
-          "sha": "76faf1989426e635e537d428e48ae825146a3fc8",
+          "sha": "8a92c3bb8164a3d3ad00cf83519f2351d696803b",
           "mode": "100644"
         },
         {
@@ -1013,7 +1013,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/perfil.tsx",
-          "sha": "76faf1989426e635e537d428e48ae825146a3fc8",
+          "sha": "8a92c3bb8164a3d3ad00cf83519f2351d696803b",
           "mode": "100644"
         },
         {
@@ -1241,7 +1241,7 @@
         },
         {
           "path": "pnpm-lock.yaml",
-          "sha": "65704c51a193623fb59a6dd57c1cb16cef7041d9",
+          "sha": "c1a67de447f42375a02a05a03661037262f9cd8d",
           "mode": "100644"
         }
       ],
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "1b25a0c1b61b56af3c9340034aa5c3db23a603cd",
+          "sha": "0856912b5af34a56e0a509aa4f3c896c7065e499",
           "mode": "100644"
         }
       ],
@@ -1537,7 +1537,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "97c3c571113e7c89eaf0cd133765e2185c6a8ed2",
           "mode": "100644"
         }
       ],
@@ -2174,7 +2174,7 @@
       "implementation": [
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "185be30435f34dc270461fefce284a37ac7a3b5e",
+          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
           "mode": "100644"
         },
         {
@@ -2595,12 +2595,12 @@
       "implementation": [
         {
           "path": "apps/api/src/earnings.controller.ts",
-          "sha": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+          "sha": "f091a1262e2c7a9934358883ea2ef8919ababf97",
           "mode": "100644"
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "79ae7e2b6225da08eac0d100ee71ab8639165755",
           "mode": "100644"
         }
       ],
@@ -2719,7 +2719,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "97c3c571113e7c89eaf0cd133765e2185c6a8ed2",
           "mode": "100644"
         }
       ],
@@ -3416,7 +3416,7 @@
     },
     {
       "path": "apps/mobile/app/ganhos.tsx",
-      "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+      "sha": "79ae7e2b6225da08eac0d100ee71ab8639165755",
       "mode": "100644"
     },
     {
@@ -3436,12 +3436,12 @@
     },
     {
       "path": "apps/mobile/app/pagamentos.tsx",
-      "sha": "dd04b4d16afbed10636d85fe0a23926a6cf67aef",
+      "sha": "e2b3b16937945d11c0d45c31c9eff13a2cf0b96f",
       "mode": "100644"
     },
     {
       "path": "apps/mobile/app/perfil.tsx",
-      "sha": "76faf1989426e635e537d428e48ae825146a3fc8",
+      "sha": "8a92c3bb8164a3d3ad00cf83519f2351d696803b",
       "mode": "100644"
     },
     {
@@ -3611,7 +3611,7 @@
     },
     {
       "path": "apps/mobile/lib/earnings.ts",
-      "sha": "c9020ad116239509a0b3754064651b6fdb529f09",
+      "sha": "9afe1a24109c42ad4825eeda40ff1dcef164e84c",
       "mode": "100644"
     },
     {
@@ -4201,7 +4201,7 @@
     },
     {
       "path": "apps/web/package.json",
-      "sha": "414524348fd4b2bd12c046db542fbdeef4fedbe6",
+      "sha": "74b784d824d97f1a52c6d34fa5668e36de1a5b9e",
       "mode": "100644"
     },
     {
@@ -4216,7 +4216,7 @@
     },
     {
       "path": "pnpm-lock.yaml",
-      "sha": "65704c51a193623fb59a6dd57c1cb16cef7041d9",
+      "sha": "c1a67de447f42375a02a05a03661037262f9cd8d",
       "mode": "100644"
     },
     {
@@ -4474,7 +4474,7 @@
       },
       {
         "path": "scripts/privacy-retention-e2e.sh",
-        "sha": "2e8d229f6339cb16d2a29bdc2c66c0d3341dbe91",
+        "sha": "9b70bbe70d56965d38096a9b85ec86b4d524d09d",
         "mode": "100644",
         "type": "blob"
       },
@@ -4516,7 +4516,7 @@
       },
       {
         "path": "scripts/preferences-acceptance-e2e.cjs",
-        "sha": "67286fc90d20d9429da89ddc93af74f555decb38",
+        "sha": "a0739e03e306a1119bc09ffbd11a080cf2202602",
         "mode": "100644",
         "type": "blob"
       },
@@ -4669,7 +4669,7 @@
         "path": "apps/api/src/privacy-retention.ts",
         "mode": "100644",
         "type": "blob",
-        "sha": "c5d5a508539f909e4064ff286ae94dd9e6183d0f"
+        "sha": "ca3a6c876cb5d0bd10dcfc4873f76f75aa89a0cd"
       },
       {
         "path": "docs/api/openapi.json",
@@ -4948,7 +4948,7 @@
           "path": "apps/api/src/privacy.controller.ts",
           "mode": "100644",
           "type": "blob",
-          "sha": "4572e434ac4cc5bdbf91fbd7304d4228d42b539c"
+          "sha": "e448d9bc22bdc9638c27f20ef4dc898749a53e5b"
         },
         {
           "path": "docs/api/openapi.json",
@@ -5404,7 +5404,7 @@
           "path": "apps/mobile/app/perfil.tsx",
           "mode": "100644",
           "type": "blob",
-          "sha": "76faf1989426e635e537d428e48ae825146a3fc8"
+          "sha": "8a92c3bb8164a3d3ad00cf83519f2351d696803b"
         }
       ],
       "pins": [
@@ -6279,7 +6279,7 @@
         },
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "a5c28ee803cc45557779fae8aad2e250f25c515e",
+          "sha": "97c3c571113e7c89eaf0cd133765e2185c6a8ed2",
           "mode": "100644",
           "type": "blob"
         },
@@ -6461,7 +6461,7 @@
         },
         {
           "path": "apps/api/src/app.module.ts",
-          "sha": "d98964e097984347aaa9e9164a1ab867939afafd",
+          "sha": "5414986734770892f897e7487d5e5c3c90f70cd0",
           "mode": "100644",
           "type": "blob"
         },
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "d7bfb2d26b6689f7cba9ce1652cf1a4728dbbad5",
+            "sha": "f96b2f9e84b4f3870233fbfae1089a0d14c91e44",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "1b25a0c1b61b56af3c9340034aa5c3db23a603cd",
+            "sha": "0856912b5af34a56e0a509aa4f3c896c7065e499",
             "mode": "100644",
             "type": "blob"
           },

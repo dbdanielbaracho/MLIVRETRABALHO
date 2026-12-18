@@ -1813,7 +1813,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Ordenação: vagas cuja função (requiredRole) está nas funções preferidas do profissional (+2) e/ou cuja cidade (workCity) está nas cidades preferidas (+1) vêm primeiro; empates mantêm a ordem por início do turno. Nenhuma vaga é ocultada; sem preferências salvas a ordem é a padrão."
       }
     },
     "/v1/jobs/{jobId}/interest": {
@@ -10124,7 +10125,7 @@
       "earnings.controller.ts": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
       "health.controller.ts": "35afec02ee6dcf41c6d9bc7809f91e660cff44ff",
       "integrity.controller.ts": "6004fa00460b9fc9466b343400371e07adaeaefb",
-      "jobs.controller.ts": "185be30435f34dc270461fefce284a37ac7a3b5e",
+      "jobs.controller.ts": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
       "me.controller.ts": "5e655898870718c4644998d76e1524c4af6d2c15",
       "notifications.controller.ts": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
       "payment-events.controller.ts": "3030f292e35b5fbeb7c1c1bc0cd74149ea6d6313",
