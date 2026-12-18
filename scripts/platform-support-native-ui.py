@@ -49,18 +49,23 @@ def anr_title(t):
         if n.attrib.get('resource-id')=='android:id/alertTitle' and re.search(r'isn.t responding',n.attrib.get('text',''),re.I):return n.attrib.get('text','')
     return None
 def tree(allow_blocked=False):
-    # An ANR of the app under test always fails. A system process (launcher,
-    # System UI) that stalls right after a cold emulator boot is answered with the
-    # system's own "Wait" button a bounded number of times, then fails closed.
+    # An ANR of the app under test always fails. The launcher behind the app (it
+    # has no focused window while the app is foreground) can keep timing out on a
+    # cold CI emulator; it is not part of the journey (the app is started by
+    # activity intent), so it is closed and disabled for this disposable AVD.
     for attempt in range(6):
         t=_dump_tree()
         title=anr_title(t)
         if allow_blocked or title is None:return t
         if re.search(r'mlivre',title,re.I):raise AssertionError('app_anr_blocks_native_journey')
-        waits=[n for n in t.iter('node') if n.attrib.get('resource-id')=='android:id/aerr_wait']
-        if not waits or attempt==5:raise AssertionError('system_anr_blocks_native_journey')
-        x,y,r,b=bounds(waits[0]);adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
-        print('NATIVE_SYSTEM_ANR_WAITED '+json.dumps({'attempt':attempt+1,'system':True}),flush=True)
+        if attempt==5:raise AssertionError('system_anr_blocks_native_journey')
+        buttons=[n for n in t.iter('node') if n.attrib.get('resource-id') in ('android:id/aerr_close','android:id/aerr_wait')]
+        buttons.sort(key=lambda n:0 if n.attrib.get('resource-id')=='android:id/aerr_close' else 1)
+        if not buttons:raise AssertionError('system_anr_blocks_native_journey')
+        x,y,r,b=bounds(buttons[0]);adb('shell','input','tap',str((x+r)//2),str((y+b)//2))
+        try:adb('shell','pm','disable-user','--user','0','com.android.launcher3')
+        except subprocess.CalledProcessError:pass
+        print('NATIVE_SYSTEM_ANR_HANDLED '+json.dumps({'attempt':attempt+1,'system':True,'action':buttons[0].attrib.get('resource-id','').split('/')[-1]}),flush=True)
         time.sleep(4)
 def label(n):return n.attrib.get('text','')+' '+n.attrib.get('content-desc','')
 def bounds(n):
