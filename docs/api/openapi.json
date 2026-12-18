@@ -6448,6 +6448,296 @@
         },
         "description": "Assigned cases for the active session-bound operator; active requester and current unrevoked assignment required on every page. All case statuses, including closed history, remain visible while assigned. Default20/max100, descending PostgreSQL microseconds/UUID cursor. No descriptions, responses or identity metadata in page. No snapshot guarantee across assignment changes; every page reauthorizes. Intake capability does not block authorized historical reads. Restricted platform support scope requires all four explicit database credentials; unavailable or unsafe configuration returns 503 after session authentication. No shared credential fallback or operational provisioning."
       }
+    },
+    "/v1/me/pix-key": {
+      "get": {
+        "operationId": "get_v1_me_pix_key",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "GET /v1/me/pix-key",
+        "x-nest-controller": "PixKeyController",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Requires active identity and professional profile. Identity-owned payout key: never readable by the tenant runtime; companies only see the snapshot copied into a settlement."
+      },
+      "put": {
+        "operationId": "put_v1_me_pix_key",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "PUT /v1/me/pix-key",
+        "x-nest-controller": "PixKeyController",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixKey"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PixKeyInput"
+              }
+            }
+          }
+        },
+        "description": "Requires active identity and professional profile. Identity-owned payout key: never readable by the tenant runtime; companies only see the snapshot copied into a settlement."
+      }
+    },
+    "/v1/company/assignments/{assignmentId}/pix": {
+      "get": {
+        "operationId": "get_v1_company_assignments_assignmentId_pix",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "GET /v1/company/assignments/{assignmentId}/pix",
+        "x-nest-controller": "CompanyPixSettlementController",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixSettlement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Direct Pix (phase 1): the platform holds no funds; earnings_ledger and payment_events are not written. 404 pix_settlement_not_found."
+      },
+      "post": {
+        "operationId": "post_v1_company_assignments_assignmentId_pix",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "POST /v1/company/assignments/{assignmentId}/pix",
+        "x-nest-controller": "CompanyPixSettlementController",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixSettlement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Direct Pix (phase 1): the platform holds no funds; earnings_ledger and payment_events are not written. Idempotent: returns the existing settlement. 409 assignment_not_completed | assignment_amount_missing | professional_pix_key_missing; 404 assignment_not_found."
+      }
+    },
+    "/v1/company/assignments/{assignmentId}/pix/paid": {
+      "post": {
+        "operationId": "post_v1_company_assignments_assignmentId_pix_paid",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "POST /v1/company/assignments/{assignmentId}/pix/paid",
+        "x-nest-controller": "CompanyPixSettlementController",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixSettlement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Direct Pix (phase 1): the platform holds no funds; earnings_ledger and payment_events are not written. Company declaration that the Pix was sent; idempotent and immutable once set."
+      }
+    },
+    "/v1/earnings/{assignmentId}/pix/confirm": {
+      "post": {
+        "operationId": "post_v1_earnings_assignmentId_pix_confirm",
+        "tags": [
+          "Pix"
+        ],
+        "summary": "POST /v1/earnings/{assignmentId}/pix/confirm",
+        "x-nest-controller": "ProfessionalPixConfirmationController",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            }
+          },
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PixSettlement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Professional of the assignment confirms receipt. 409 pix_not_declared_paid before the company declaration; idempotent and immutable once set."
+      }
     }
   },
   "components": {
@@ -8458,6 +8748,37 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "pixStatus": {
+            "type": "string",
+            "enum": [
+              "not_issued",
+              "issued",
+              "company_paid",
+              "confirmed"
+            ]
+          },
+          "pixCompanyPaidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixConfirmedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -9571,6 +9892,218 @@
           "nextCursor"
         ],
         "additionalProperties": true
+      },
+      "PixKey": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "keyType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cpf",
+                  "cnpj",
+                  "email",
+                  "phone",
+                  "random"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Canonical DICT form: CPF/CNPJ digits, lower-case e-mail, +55 E.164 phone or lower-case EVP UUID."
+          },
+          "holderName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "configured",
+          "keyType",
+          "pixKey",
+          "holderName",
+          "revision",
+          "updatedAt"
+        ],
+        "additionalProperties": true
+      },
+      "PixKeyInput": {
+        "type": "object",
+        "properties": {
+          "keyType": {
+            "type": "string",
+            "description": "cpf | cnpj | email | phone | random. CPF/CNPJ check digits are validated."
+          },
+          "pixKey": {
+            "type": "string"
+          },
+          "holderName": {
+            "type": "string",
+            "description": "1..100 Unicode codepoints, no control characters."
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 creates; current revision updates (compare-and-set, 409 pix_key_revision_conflict)."
+          }
+        },
+        "required": [
+          "keyType",
+          "pixKey",
+          "holderName",
+          "expectedRevision"
+        ],
+        "additionalProperties": true
+      },
+      "PixSettlement": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "keyType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cpf",
+                  "cnpj",
+                  "email",
+                  "phone",
+                  "random"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holderName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "txid": {
+            "type": "string"
+          },
+          "brcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Static Pix BR Code (copia e cola), EMV with CRC16. Null after privacy anonymization."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "companyPaidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "professionalConfirmedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "issued",
+              "company_paid",
+              "confirmed"
+            ]
+          }
+        },
+        "required": [
+          "assignmentId",
+          "amountCents",
+          "keyType",
+          "pixKey",
+          "holderName",
+          "txid",
+          "brcode",
+          "createdAt",
+          "companyPaidAt",
+          "professionalConfirmedAt",
+          "status"
+        ],
+        "additionalProperties": true
       }
     }
   },
@@ -9589,7 +10122,7 @@
       "company-members.controller.ts": "b63fedb082c0b8ed20b1b9f7daebe5045705ab4d",
       "conversations.controller.ts": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
       "copilot.controller.ts": "a78315b38e7b9d018a6d47e0f300a377a5d84071",
-      "earnings.controller.ts": "f091a1262e2c7a9934358883ea2ef8919ababf97",
+      "earnings.controller.ts": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
       "health.controller.ts": "35afec02ee6dcf41c6d9bc7809f91e660cff44ff",
       "integrity.controller.ts": "6004fa00460b9fc9466b343400371e07adaeaefb",
       "jobs.controller.ts": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
@@ -9597,9 +10130,14 @@
       "notifications.controller.ts": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
       "payment-events.controller.ts": "3030f292e35b5fbeb7c1c1bc0cd74149ea6d6313",
       "payment-webhook.controller.ts": "81d39a81a9a93d556a8651d3492abc937f65a0f9",
+      "pix-key.controller.ts": "82cb1bb7a03d0d0de9c03be91f4f4bf2a7158d19",
+      "pix-settlement.controller.ts": "ccb1b445c76e2b99136d36124a1fbc1f40af5561",
       "planner.controller.ts": "ceae97178b4f9b7fe9cf819e47d328bfcd09c790",
+      "platform-support-admin.controller.ts": "e7235c798234ab7247e89c9e7b00fa563995f38d",
+      "platform-support-operator.controller.ts": "6aab342793359daf8d52e3b2fc330b9c2f4c29eb",
+      "platform-support.controller.ts": "c8b221a1cb8171832806214ed55c9b990bacd69c",
       "preferences.controller.ts": "0301f78aa55d54632243ae0fbf980cc8d01c0aa6",
-      "privacy.controller.ts": "e448d9bc22bdc9638c27f20ef4dc898749a53e5b",
+      "privacy.controller.ts": "4572e434ac4cc5bdbf91fbd7304d4228d42b539c",
       "professional-capabilities.controller.ts": "6325906dea732851d6ed8f75be11c7baecbc7c5e",
       "professional-planner.controller.ts": "5220558e1f5610607134b497bf95e16cecf39edb",
       "professional-profile.controller.ts": "c7333a3d6b8b63d074885c5df9cc707482cc3949",
@@ -9619,10 +10157,7 @@
       "vertical-packs.controller.ts": "98a2b07f18f277c19220d588d1e44c945b11c8f4",
       "work-assignments.controller.ts": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
       "work-graph.controller.ts": "5bed24a5999a66290a3eb058b09d70948e8c17f6",
-      "work-passport.controller.ts": "af621fe5009ff08f37d51ef49257b16293ceb5b7",
-      "platform-support.controller.ts": "c8b221a1cb8171832806214ed55c9b990bacd69c",
-      "platform-support-operator.controller.ts": "6aab342793359daf8d52e3b2fc330b9c2f4c29eb",
-      "platform-support-admin.controller.ts": "e7235c798234ab7247e89c9e7b00fa563995f38d"
+      "work-passport.controller.ts": "af621fe5009ff08f37d51ef49257b16293ceb5b7"
     }
   }
 }

@@ -7,6 +7,8 @@ import {confirmSafetyStatus} from './safety-status-ack';
 import {readStoredCompanySession,validateSigninCompanySession} from './stored-session';
 import {publishCompanyTeam} from './team-publication';
 import {publishCompanyJob} from './job-publication';
+import {companySignupBody,companySignupError} from './company-signup';
+import {PixPanel} from './pix-panel';
 import {readSettledSection,failedSectionCount} from './independent-reads';
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isAdminRole, isCompanyRole, localDateTimeToIso, reaisToCents, tenantHeaders, validateCompanyJobPreflight } from './web-contract';
@@ -153,15 +155,44 @@ export default function Home(){
     return()=>{current=false;clearTimeout(deadline)};
   },[session,tenantId,selectedTeamId,revision]);
 
+  const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin');
+  const [pixFor,setPixFor]=useState<CompletedAssignment|null>(null);
   async function signin(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();setLoading(true);setError('');
-    const attempt=++signinAttempt.current;
+    e.preventDefault();
     const fd=new FormData(e.currentTarget);
+    await signinWith(fd.get('email'),fd.get('password'));
+  }
+
+  async function signup(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();setError('');
+    const fd=new FormData(e.currentTarget);
+    const built=companySignupBody({email:fd.get('email'),password:fd.get('password'),confirmPassword:fd.get('confirmPassword'),workspaceName:fd.get('workspaceName')});
+    if(!built.ok){setError(built.error);return;}
+    setLoading(true);
+    const attempt=++signinAttempt.current;
+    let deadline:ReturnType<typeof setTimeout>|undefined;
+    try{
+      await Promise.race([
+        (async()=>{
+          const r=await fetch(`${API}/v1/auth/signup`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(built.body)});
+          if(!r.ok){let message:unknown;try{message=((await r.json()) as {message?:unknown}).message;}catch{}throw new Error(companySignupError(r.status,message));}
+        })(),
+        new Promise<never>((_,reject)=>{deadline=setTimeout(()=>reject(new Error('O cadastro não respondeu no prazo. Tente entrar com o e-mail e a senha antes de tentar de novo.')),READ_TIMEOUT_MS)})
+      ]);
+    }catch(e){clearTimeout(deadline);if(attempt===signinAttempt.current&&mutationContext.current.mounted){setError(e instanceof Error?e.message:'Falha no cadastro');setLoading(false);}return;}
+    clearTimeout(deadline);
+    if(attempt!==signinAttempt.current||!mutationContext.current.mounted)return;
+    await signinWith(built.body.email,built.body.password);
+  }
+
+  async function signinWith(email:FormDataEntryValue|string|null,password:FormDataEntryValue|string|null){
+    setLoading(true);setError('');
+    const attempt=++signinAttempt.current;
     let deadline:ReturnType<typeof setTimeout>|undefined;
     try{
       const response:unknown=await Promise.race([
         (async()=>{
-          const r=await fetch(`${API}/v1/auth/signin`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:fd.get('email'),password:fd.get('password')})});
+          const r=await fetch(`${API}/v1/auth/signin`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
           if(attempt!==signinAttempt.current||!mutationContext.current.mounted)return;
           if(!r.ok)throw new Error(r.status===429?'Muitas tentativas. Tente novamente mais tarde.':r.status===401?'E-mail ou senha inválidos.':`Não foi possível concluir o login (HTTP ${r.status}). Tente novamente.`);
           return r.json();
@@ -265,7 +296,7 @@ export default function Home(){
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
-  if(!session)return <main className="shell auth"><section className="login card"><h1>MLIVRETRABALHO</h1><p>Console empresarial complementar</p><form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button disabled={loading}>{loading?'Entrando…':'Entrar'}</button></form>{error&&<p role="alert" className="error">{error}</p>}<p className="muted">A sessão fica apenas nesta aba do navegador. A API continua sendo a autoridade de autenticação e autorização.</p></section></main>;
+  if(!session)return <main className="shell auth"><section className="login card"><h1>MLIVRETRABALHO</h1><p>Console empresarial complementar</p>{authMode==='signin'?<form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button disabled={loading}>{loading?'Entrando…':'Entrar'}</button></form>:<form onSubmit={signup}><label>Nome da empresa<input name="workspaceName" required maxLength={120} autoComplete="organization"/></label><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button disabled={loading}>{loading?'Criando conta…':'Criar conta de empresa'}</button></form>}{error&&<p role="alert" className="error">{error}</p>}<p><button type="button" className="link" disabled={loading} onClick={()=>{setError('');setAuthMode(authMode==='signin'?'signup':'signin');}}>{authMode==='signin'?'Não tem conta? Criar conta de empresa':'Já tem conta? Entrar'}</button></p><p className="muted">A sessão fica apenas nesta aba do navegador. A API continua sendo a autoridade de autenticação e autorização.</p></section></main>;
 
   return <main className="shell">
     <header className="top"><div><h1>Operação</h1><p>{session.identity.email} · {membership?.role}</p></div><div className="actions"><select aria-label="Empresa ativa" value={tenantId} onChange={e=>{const nextTenantId=e.target.value;if(nextTenantId===tenantId)return;setSelectedJobId('');setCandidates([]);setRecommendations([]);setSelectedTeamId('');setTeamMembers([]);setSelectedReplacementId('');setReplacementCandidates([]);setTenantId(nextTenantId);}}>{session.memberships.map(m=><option value={m.tenantId} key={m.tenantId}>{m.displayName||m.tenantId} · {m.role}</option>)}</select><button className="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Atualizar dados</button><button className="secondary" onClick={signout}>Sair</button></div></header>
@@ -298,7 +329,8 @@ export default function Home(){
     <section className="card tableCard"><h2>Vagas</h2>{sectionReadState(3)!=='ready'||jobs.length===0?<p className="muted">{sectionEmptyMessage(3,'Nenhuma vaga cadastrada.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Status</th><th>Local</th><th>Início</th><th>Valor</th></tr></thead><tbody>{jobs.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.status}</td><td>{x.location||x.workCity||'—'}</td><td>{x.startsAt?new Date(x.startsAt).toLocaleString('pt-BR'):'—'}</td><td>{x.payCents==null?'—':(x.payCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td></tr>)}</tbody></table></div>}</section>
     <section className="card tableCard"><h2>Assignments ativos</h2>{sectionReadState(4)!=='ready'||assignments.length===0?<p className="muted">{sectionEmptyMessage(4,'Nenhum assignment ativo.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Status</th><th>Substituição</th></tr></thead><tbody>{assignments.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.status}</td><td>{x.replacementOpen?'Aberta':<button className="secondary" onClick={()=>requestReplacement(x.id)} disabled={loading}>Solicitar</button>}</td></tr>)}</tbody></table></div>}</section>
     <section className="card tableCard"><h2>Substituições</h2>{sectionReadState(7)!=='ready'||replacements.length===0?<p className="muted">{sectionEmptyMessage(7,'Nenhuma solicitação.')}</p>:<><label>Solicitação<select value={selectedReplacementId} onChange={e=>setSelectedReplacementId(e.target.value)}><option value="">Selecione</option>{replacements.filter(r=>r.status==='open').map(r=><option key={r.id} value={r.id}>{r.reason||r.assignmentId||r.id}</option>)}</select></label>{selectedReplacementId&&<div className="tableWrap"><table><thead><tr><th>Candidato</th><th>Score</th><th>Ação humana</th></tr></thead><tbody>{replacementCandidates.map(x=><tr key={x.professionalId}><td>{x.displayName}</td><td>{x.score}</td><td><button onClick={()=>selectReplacement(x.professionalId)} disabled={loading}>Confirmar substituto</button></td></tr>)}</tbody></table></div>}</>}</section>
-    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore??'Pendente'}</td></tr>)}</tbody></table></div>}</section>
+    {pixFor&&session&&tenantId?<PixPanel api={API} token={session.accessToken} tenantId={tenantId} assignmentId={pixFor.id} title={pixFor.title} professionalName={pixFor.professionalName} onClose={()=>setPixFor(null)}/>:null}
+    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th><th>Pagamento</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore??'Pendente'}</td><td><button type="button" className="pixLink" onClick={()=>setPixFor(x)}>Pix</button></td></tr>)}</tbody></table></div>}</section>
     {isAdminRole(membership?.role)&&<section className="grid">
       <article className="card"><h2>Revisão Safety</h2><form onSubmit={updateSafetyCase}><label>Caso<select name="caseId" required><option value="">Selecione</option>{safetyCases.map(x=><option key={x.id} value={x.id}>{x.category||'Caso'} · {x.status}</option>)}</select></label><label>Novo status<select name="status"><option value="reviewing">Em revisão</option><option value="resolved">Resolvido</option><option value="dismissed">Descartado</option><option value="open">Reabrir</option></select></label><label>Nota de revisão<textarea name="note" maxLength={2000} required/></label><button disabled={loading}>Registrar decisão humana</button></form></article>
       <article className="card"><h2>Revisão de recurso</h2><form onSubmit={updateSafetyAppeal}><label>Recurso<select name="appealId" required><option value="">Selecione</option>{safetyAppeals.map(x=><option key={x.id} value={x.id}>{x.safetyCaseId} · {x.status}</option>)}</select></label><label>Novo status<select name="status"><option value="reviewing">Em revisão</option><option value="upheld">Mantido</option><option value="modified">Modificado</option><option value="reversed">Revertido</option></select></label><label>Nota de revisão<textarea name="note" maxLength={2000} required/></label><button disabled={loading}>Registrar revisão humana</button></form></article>

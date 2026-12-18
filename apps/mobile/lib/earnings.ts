@@ -1,5 +1,5 @@
 import type {Earning as HomeEarning,Section} from './professional-home';
-export type Earning=HomeEarning & {id:string;tenantId:string;title:string};
+export type Earning=HomeEarning & {id:string;tenantId:string;title:string;assignmentId?:string;pixStatus?:string;pixCompanyPaidAt?:string|null;pixConfirmedAt?:string|null};
 type Response={ok:boolean;json():Promise<unknown>};
 const date=(value:unknown):value is string=>{
  if(typeof value!=='string')return false;

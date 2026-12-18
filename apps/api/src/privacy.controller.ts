@@ -55,6 +55,7 @@ export class PrivacyController {
       'SELECT id,starts_at AS "startsAt",ends_at AS "endsAt",created_at AS "createdAt" FROM professional_availability_network WHERE professional_id=$1 ORDER BY starts_at',[profile.id]
     )).rows:[];
     const preferences=(await this.db.query('SELECT preferred_role_ids AS "preferredRoleIds",preferred_cities AS "preferredCities",revision::float8 AS revision,updated_at AS "updatedAt" FROM professional_preferences WHERE identity_id=$1',[identity.id])).rows[0]??null;
+    const pixKey=(await this.db.query('SELECT key_type AS "keyType",pix_key AS "pixKey",holder_name AS "holderName",revision::float8 AS revision,updated_at AS "updatedAt" FROM professional_pix_keys WHERE identity_id=$1',[identity.id])).rows[0]??null;
 
     const platformSupport=await this.db.transaction(db=>exportPlatformSupport(db,identity.id));
     const assignments:any[]=[],earnings:any[]=[],verifications:any[]=[],notifications:any[]=[],authoredMessages:any[]=[],ratingsReceived:any[]=[],ratingsAuthored:any[]=[],trustEvents:any[]=[],safetyReports:any[]=[],safetyRelated:any[]=[],appeals:any[]=[];
@@ -94,7 +95,7 @@ export class PrivacyController {
     const privacyRequests=(await this.db.query('SELECT id,request_type AS "requestType",request_details AS "requestDetails",status,resolution_code AS "resolutionCode",created_at AS "createdAt",updated_at AS "updatedAt",completed_at AS "completedAt" FROM privacy_requests WHERE identity_id=$1 ORDER BY created_at',[identity.id])).rows;
     return {
       requestId,generatedAt:new Date().toISOString(),identity:identityRow,
-      memberships:memberships.map(m=>({tenantId:m.tenant_id,role:m.role})),professionalProfile:profile,availability,preferences,
+      memberships:memberships.map(m=>({tenantId:m.tenant_id,role:m.role})),professionalProfile:profile,availability,preferences,pixKey,
       assignments,earnings,verifications,notifications,authoredMessages,ratingsReceived,ratingsAuthored,trustEvents,safetyReports,safetyRelated,appeals,privacyRequests,platformSupport,
       notice:{scope:'data directly associated with or authored by the authenticated identity in the current MLIVRETRABALHO runtime baseline',redaction:'third-party free-text is omitted unless authored by the authenticated identity or an authorized platform response to their own request',excludes:['password hashes','session tokens','provider secrets','third-party rating comments','third-party safety descriptions','third-party trust notes','operator evidence/notes']}
     };

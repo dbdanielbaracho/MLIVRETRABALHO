@@ -79,7 +79,7 @@ export default function Perfil(){
    finally{clearTimeout(timeout);controllers.current.delete(controller);if(current()){exitController.current=null;exiting.current=false;setSigningOut(false);}}
   }
  }
- const rows=[['👤','Meus dados'],['▣','Experiência profissional'],['♡','Preferências'],['◷','Disponibilidade'],['♢','Notificações'],['?','Ajuda e suporte'],['▤','Termos e privacidade']];
+ const rows=[['👤','Meus dados'],['▣','Experiência profissional'],['♡','Preferências'],['◈','Chave Pix'],['◷','Disponibilidade'],['♢','Notificações'],['?','Ajuda e suporte'],['▤','Termos e privacidade']];
  const history=passportHistory(passport);
  const p=passport.status==='ready'?passport.data:null;
  const canEdit=profile.status==='ready'&&!saving&&!signingOut;
@@ -94,6 +94,7 @@ export default function Perfil(){
  <View style={s.menu}>{rows.map(([icon,label])=><Pressable key={label} style={s.row} accessibilityRole="button" onPress={()=>{
   if(label==='Disponibilidade'){router.push('/disponibilidade');return;}
   if(label==='Preferências'){router.push('/preferencias');return;}
+  if(label==='Chave Pix'){router.push('/chave-pix');return;}
   if(label==='Notificações'){router.push('/notificacoes');return;}
   if(label==='Termos e privacidade'){router.push('/privacidade');return;}
   setExpanded(expanded===label?null:label);
