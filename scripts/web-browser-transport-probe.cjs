@@ -152,7 +152,7 @@ async function signin(email,pw=password){
  await fill('input[name=email]',email);await fill('input[name=password]',pw);await click('document.querySelector("form button")');
 }
 async function dashboard(email){
- await until('document.querySelector("h1")?.textContent==="Operação"&&document.body.innerText.includes('+JSON.stringify(email)+')&&!document.body.innerText.includes("Atualizando dados…")&&document.querySelectorAll(".metrics strong").length===4&&Array.from(document.querySelectorAll(".metrics strong")).every(x=>/^\\d+$/.test(x.textContent))','loaded dashboard');
+ await until('!!document.querySelector(".sidebar")&&document.body.innerText.includes('+JSON.stringify(email)+')&&!document.body.innerText.includes("Atualizando dados…")&&document.querySelectorAll(".metrics strong").length===4&&Array.from(document.querySelectorAll(".metrics strong")).every(x=>/^\\d+$/.test(x.textContent))','loaded dashboard');
  assert.equal(await evaluate('document.querySelector("[role=alert]")?.textContent||""'),'','No partial/fabricated dashboard success');
 }
 async function capture(label){

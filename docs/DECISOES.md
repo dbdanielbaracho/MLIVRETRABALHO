@@ -2,6 +2,7 @@
 
 Uma linha por decisão, mais recente no topo. Formato: data — decisão — motivo.
 
+- 2026-12-18 — O console web segue o layout do app (documento mestre, Figura 1), adaptado ao computador: as mesmas 4 áreas da empresa (Início, Trabalhos, Equipe, Conta) num menu lateral, mesma identidade visual e textos; cards lado a lado e tabelas onde ajudam. Feito por etapas: navegação, Pagamentos, Início, Trabalhos, Equipe. — Decisão do responsável pelo produto.
 - 2026-12-18 — Duas formas de pagamento, separadas e à escolha da empresa no "PAGAR AGORA": (1) Pix pela plataforma — fatura única cobrada pelo Asaas em nome da HSIT e repasse automático por Pix à chave de cada profissional; (2) Pix direto ao profissional (fase 1). Cada trabalho é pago por um único método (o banco impede os dois). Sem taxa da plataforma por enquanto: a fatura é a soma dos trabalhos e as tarifas do Asaas ficam com a HSIT. — Decisão do responsável pelo produto.
 - 2026-12-18 — Telas seguem o layout acordado no documento mestre (`docs/referencias/baseline-mobile-original.png`); nada de layout inventado. — Decisão do responsável pelo produto.
 - 2026-12-18 — Pix fase 1: a empresa paga o profissional direto (BR Code estático com a chave Pix do profissional); empresa declara "pago" e o profissional confirma o recebimento; a plataforma não custodia valores e não escreve earnings_ledger/payment_events. Taxa da plataforma automática fica para a fase 2 com um PSP (Asaas). — Sem contrato de PSP nem exigência regulatória de custódia; pronto para produção já.
