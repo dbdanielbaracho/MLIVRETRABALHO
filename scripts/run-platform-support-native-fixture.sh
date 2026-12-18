@@ -41,7 +41,7 @@ if ! grep -Eq '^Pkg[.]Revision[[:space:]]*=[[:space:]]*[0-9]+([.][0-9]+)+[[:spac
 sha256sum "$sdk_root/system-images/android-35/default/x86_64/source.properties" > artifacts/platform-support-native/EMULATOR_IMAGE_SHA256.txt
 cp "$sdk_root/emulator/source.properties" artifacts/platform-support-native/EMULATOR_VERSION.txt
 sha256sum "$sdk_root/emulator/source.properties" >> artifacts/platform-support-native/EMULATOR_IMAGE_SHA256.txt
-printf 'avd_root=%s\navd_name=test\napi_level=35\narchitecture=x86_64\nprofile=pixel_6\nacceleration=software\n' "$avd_root" > artifacts/platform-support-native/EMULATOR_CONFIGURATION.txt
+printf 'avd_root=%s\navd_name=test\napi_level=35\narchitecture=x86_64\nprofile=pixel_6\nacceleration=kvm\n' "$avd_root" > artifacts/platform-support-native/EMULATOR_CONFIGURATION.txt
 
 "$sdk_root/platform-tools/adb" devices -l > artifacts/platform-support-native/preboot-devices.txt
 device_rows="$(awk 'NR>1 && NF>=2 && $2=="device" {print $1}' artifacts/platform-support-native/preboot-devices.txt)"
@@ -54,7 +54,7 @@ for attempt in $(seq 1 60); do
 done
 if test "$booted" != true; then fail "action_emulator_boot_not_confirmed"; fi
 "$sdk_root/platform-tools/adb" -s emulator-5554 logcat -d > artifacts/platform-support-native/emulator-initial-logcat.txt
-echo "NATIVE_EMULATOR_BOOT_READ_ONLY_PASS acceleration=software actionManaged=true noLauncherKeyInjection=true"
+echo "NATIVE_EMULATOR_BOOT_READ_ONLY_PASS acceleration=kvm actionManaged=true noLauncherKeyInjection=true"
 # A completed boot property does not establish that Android's package service is
 # responsive. Probe it once, read-only, with a hard deadline; never retry an
 # unresponsive emulator or attempt fixture installation after a failed probe.

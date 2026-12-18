@@ -47,6 +47,13 @@ jobs:
           free -m
           ps -eo comm,rss | awk '$1 == "java" {sum += $2} END {print "CANONICAL_JAVA_RSS_KIB_AFTER", sum+0}'
 
+      - name: Enable KVM hardware acceleration for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          echo "ANDROID_EMULATOR_KVM_READY"
       - name: Checkout the pinned Android emulator runner source
         uses: actions/checkout@v4
         with:
@@ -61,9 +68,6 @@ jobs:
       - name: Device smoke test — install and launch without Metro
         id: device_smoke
         env:
-          # Emulator 37.3.10+ refuses -accel off without explicit TCG opt-in.
-          # Scope to this isolated CI emulator step; no production/runtime change.
-          ANDROID_I_WANT_MY_TCG: 'yes'
           INPUT_API-LEVEL: '35'
           INPUT_SYSTEM-IMAGE-API-LEVEL: '35'
           INPUT_TARGET: default
@@ -81,7 +85,7 @@ jobs:
           INPUT_EMULATOR-OPTIONS: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save'
           INPUT_DISABLE-ANIMATIONS: 'false'
           INPUT_DISABLE-SPELLCHECKER: 'false'
-          INPUT_DISABLE-LINUX-HW-ACCEL: 'true'
+          INPUT_DISABLE-LINUX-HW-ACCEL: 'false'
           INPUT_ENABLE-HW-KEYBOARD: 'false'
           INPUT_EMULATOR-BUILD: ''
           INPUT_WORKING-DIRECTORY: ''
@@ -198,6 +202,13 @@ jobs:
           echo "NATIVE_HOST_CPUS $available_cpus"
           test "$available_cpus" -ge 4
 
+      - name: Enable KVM hardware acceleration for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          echo "ANDROID_EMULATOR_KVM_READY"
       - name: Checkout the pinned Android emulator runner source
         uses: actions/checkout@v4
         with:
@@ -213,9 +224,6 @@ jobs:
         id: native_support_fixture
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mlivretrabalho_http
-          # Emulator 37.3.10+ refuses -accel off without explicit TCG opt-in.
-          # Scope to this isolated CI emulator step; no production/runtime change.
-          ANDROID_I_WANT_MY_TCG: 'yes'
           INPUT_API-LEVEL: '35'
           INPUT_SYSTEM-IMAGE-API-LEVEL: '35'
           INPUT_TARGET: default
@@ -233,7 +241,7 @@ jobs:
           INPUT_EMULATOR-OPTIONS: '-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -no-snapshot-save'
           INPUT_DISABLE-ANIMATIONS: 'false'
           INPUT_DISABLE-SPELLCHECKER: 'false'
-          INPUT_DISABLE-LINUX-HW-ACCEL: 'true'
+          INPUT_DISABLE-LINUX-HW-ACCEL: 'false'
           INPUT_ENABLE-HW-KEYBOARD: 'false'
           INPUT_EMULATOR-BUILD: ''
           INPUT_WORKING-DIRECTORY: ''

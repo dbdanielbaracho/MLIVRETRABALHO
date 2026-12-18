@@ -118,17 +118,17 @@ test('native fixture uses the same real software-emulator action without a KVM p
  assert.ok(namespaceCheck.includes('test "$avd_root" = "$HOME/.android/avd"'));
  assert.equal(nativeJob.includes('RUNNER_TEMP/mlivre-support-avd'),false);
  assert.ok(runner.includes('${HOME:?HOME must be set}/.android/avd'));
- assert.equal(workflow.includes('/dev/kvm'),false);
+ assert.ok(workflow.includes('test -r /dev/kvm && test -w /dev/kvm'));
  const canonicalJob=workflow.slice(workflow.indexOf('  build-standalone-pilot-apk:'),workflow.indexOf('  native-support-fixture:'));
  const adapter=readFileSync('scripts/android-emulator-adb-readiness.cjs','utf8');
  assert.equal(workflow.includes('uses: reactivecircus/android-emulator-runner@v2'),false);
- assert.equal(workflow.includes('/dev/kvm'),false);
+ assert.ok(workflow.includes('test -r /dev/kvm && test -w /dev/kvm'));
  assert.ok(canonicalJob.includes('ref: a421e43855164a8197daf9d8d40fe71c6996bb0d'));
  assert.ok(nativeJob.includes('ref: a421e43855164a8197daf9d8d40fe71c6996bb0d'));
  assert.ok(canonicalJob.includes('run: node scripts/android-emulator-adb-readiness.cjs canonical'));
  assert.ok(nativeJob.includes('run: node scripts/android-emulator-adb-readiness.cjs native'));
- assert.ok(canonicalJob.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'true'"));
- assert.ok(nativeJob.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'true'"));
+ assert.ok(canonicalJob.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'false'"));
+ assert.ok(nativeJob.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'false'"));
  assert.match(canonicalJob,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
  assert.match(nativeJob,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
  assert.match(adapter,/const UPSTREAM_RUNNER_SHA = 'a421e43855164a8197daf9d8d40fe71c6996bb0d'/);
@@ -137,7 +137,7 @@ test('native fixture uses the same real software-emulator action without a KVM p
  assert.ok(adapter.includes("path.join(runnerRoot, 'lib', 'main.js')"));
  assert.ok(adapter.includes('installBoundedBootUnlockRetry(execModule)'));
  assert.ok(nativeJob.includes("INPUT_SCRIPT: 'bash scripts/run-platform-support-native-fixture.sh'"));
- assert.match(nativeJob,/INPUT_DISABLE-LINUX-HW-ACCEL: 'true'/);
+ assert.match(nativeJob,/INPUT_DISABLE-LINUX-HW-ACCEL: 'false'/);
  assert.match(nativeJob,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
 
  assert.doesNotMatch(nativeJob,/NATIVE_SOFTWARE_EMULATOR_MISSING/);
@@ -149,7 +149,7 @@ test('native fixture uses the same real software-emulator action without a KVM p
  assert.doesNotMatch(runner,/emulator" -port 5554/);
  assert.ok(runner.includes('device_rows="$(awk'));
  assert.ok(runner.includes('if test "$device_rows" != emulator-5554'));
- assert.match(runner,/acceleration=software/);
+ assert.match(runner,/acceleration=kvm/);
 });
 
 
@@ -234,21 +234,23 @@ test('native fixture cleanup stays in disposable checkout and preserves failure'
  for(const fragment of ['local exit_status=$?', 'cd "$STAGE/apps/mobile/android" && ./gradlew --stop', 'NATIVE_FIXTURE_GRADLE_STOP_FAIL', 'exit_status=1', 'rm -rf "$STAGE"', 'exit "$exit_status"'])assert.ok(cleanup.includes(fragment),fragment);
  assert.ok(cleanup.indexOf('./gradlew --stop')<cleanup.indexOf('rm -rf'));
  assert.doesNotMatch(cleanup,/adb|emulator-5554|sudo/);
- assert.ok(native.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'true'"));
+ assert.ok(native.includes("INPUT_DISABLE-LINUX-HW-ACCEL: 'false'"));
  assert.ok(native.includes('run: node scripts/android-emulator-adb-readiness.cjs native'));
 });
 
-test('software-only Android emulator jobs explicitly opt in to TCG without weakening isolation', () => {
+test('Android emulator jobs enable KVM before boot and never fall back to software TCG', () => {
  const workflow=readFileSync('.github/workflows/standalone-pilot-apk.yml','utf8');
  const canonical=workflow.slice(workflow.indexOf('  build-standalone-pilot-apk:'),workflow.indexOf('  native-support-fixture:'));
  const native=workflow.slice(workflow.indexOf('  native-support-fixture:'));
  for(const job of [canonical,native]){
-  assert.match(job,/ANDROID_I_WANT_MY_TCG: 'yes'/);
-  assert.match(job,/INPUT_DISABLE-LINUX-HW-ACCEL: 'true'/);
+  const kvm=job.indexOf('- name: Enable KVM hardware acceleration for the Android emulator');
+  assert.ok(kvm>=0);
+  assert.ok(kvm<job.indexOf('run: node scripts/android-emulator-adb-readiness.cjs'));
+  assert.ok(job.includes('test -r /dev/kvm && test -w /dev/kvm'));
+  assert.match(job,/INPUT_DISABLE-LINUX-HW-ACCEL: 'false'/);
+  assert.doesNotMatch(job,/ANDROID_I_WANT_MY_TCG/);
   assert.match(job,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
  }
- assert.equal((workflow.match(/ANDROID_I_WANT_MY_TCG: 'yes'/g)||[]).length,2);
- assert.equal(workflow.includes('/dev/kvm'),false);
 });
 
 test('boot unlock retries observed exit 20 only for exact missing input service and then succeeds',async()=>{

@@ -43,11 +43,13 @@ test('diagnostics-only after upstream boot failure records unavailable ADB and n
 test('later diagnostics fallback preserves evidence already captured before teardown',t=>{const f=fixture(t,'launchfail');assert.equal(f.run().status,7);const first=f.manifest(),log=readFileSync(join(f.diagnostics,'logcat.txt'),'utf8');assert.equal(f.run(['--diagnostics-only']).status,0);assert.equal(f.manifest(),first);assert.equal(readFileSync(join(f.diagnostics,'logcat.txt'),'utf8'),log);});
 test('hung diagnostic command is bounded and its timeout is recorded without success claim',t=>{const f=fixture(t,'hung'),start=Date.now(),r=f.run(['--diagnostics-only']);assert.equal(r.status,0);assert.match(f.manifest(),/adb-devices_exit=124/);assert.ok(Date.now()-start<12000);assert.doesNotMatch(r.stdout,/DEVICE_SMOKE_OK/);});
 
-test('canonical Android smoke uses software acceleration while keeping install and launch gates',()=>{
+test('canonical Android smoke uses KVM hardware acceleration while keeping install and launch gates',()=>{
  const source=readFileSync(resolve('.github/workflows/standalone-pilot-apk.yml'),'utf8');
- assert.equal(source.includes('/dev/kvm'),false);
- assert.equal(source.includes('Verify KVM'),false);
- assert.match(source,/INPUT_DISABLE-LINUX-HW-ACCEL: 'true'/);
+ assert.ok(source.includes('test -r /dev/kvm && test -w /dev/kvm'));
+ assert.ok(source.includes('Enable KVM hardware acceleration for the Android emulator'));
+ assert.match(source,/INPUT_DISABLE-LINUX-HW-ACCEL: 'false'/);
+ assert.doesNotMatch(source,/INPUT_DISABLE-LINUX-HW-ACCEL: 'true'/);
+ assert.doesNotMatch(source,/ANDROID_I_WANT_MY_TCG/);
  assert.match(source,/INPUT_EMULATOR-BOOT-TIMEOUT: '1200'/);
  assert.match(source,/INPUT_EMULATOR-OPTIONS: .*swiftshader_indirect/);
  assert.ok(source.includes('run: node scripts/android-emulator-adb-readiness.cjs canonical'));
