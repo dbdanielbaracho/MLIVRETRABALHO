@@ -6738,6 +6738,241 @@
         },
         "description": "Professional of the assignment confirms receipt. 409 pix_not_declared_paid before the company declaration; idempotent and immutable once set."
       }
+    },
+    "/v1/company/billing-profile": {
+      "get": {
+        "operationId": "get_v1_company_billing_profile",
+        "tags": [
+          "PlatformPix"
+        ],
+        "summary": "GET /v1/company/billing-profile",
+        "x-nest-controller": "CompanyInvoicesController",
+        "parameters": [
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Pix through the platform (invoice): the company pays one Pix charge issued by the payment provider (Asaas) and the platform transfers each professional's share by Pix. Billing data (legal name, CPF/CNPJ) used on the invoice."
+      },
+      "put": {
+        "operationId": "put_v1_company_billing_profile",
+        "tags": [
+          "PlatformPix"
+        ],
+        "summary": "PUT /v1/company/billing-profile",
+        "x-nest-controller": "CompanyInvoicesController",
+        "parameters": [
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingProfileInput"
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Pix through the platform (invoice): the company pays one Pix charge issued by the payment provider (Asaas) and the platform transfers each professional's share by Pix. 400 billing_profile_invalid; 409 billing_profile_revision_conflict."
+      }
+    },
+    "/v1/company/invoices": {
+      "get": {
+        "operationId": "get_v1_company_invoices",
+        "tags": [
+          "PlatformPix"
+        ],
+        "summary": "GET /v1/company/invoices",
+        "x-nest-controller": "CompanyInvoicesController",
+        "parameters": [
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyInvoices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Pix through the platform (invoice): the company pays one Pix charge issued by the payment provider (Asaas) and the platform transfers each professional's share by Pix. Current open invoice, payable work not yet invoiced and paid invoices."
+      },
+      "post": {
+        "operationId": "post_v1_company_invoices",
+        "tags": [
+          "PlatformPix"
+        ],
+        "summary": "POST /v1/company/invoices",
+        "x-nest-controller": "CompanyInvoicesController",
+        "parameters": [
+          {
+            "name": "x-tenant-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "description": "Explicit tenant scope; the server verifies membership/role and runs transaction-scoped RLS. The header grants no authority by itself."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyInvoices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Company owner/admin of the tenant. Pix through the platform (invoice): the company pays one Pix charge issued by the payment provider (Asaas) and the platform transfers each professional's share by Pix. PAGAR AGORA: returns the open invoice or issues one with every payable assignment not invoiced nor paid by direct Pix. 409 billing_profile_required | nothing_to_invoice; 502 payment_provider_unavailable (invoice canceled, items released); 503 platform_pix_unavailable."
+      }
+    },
+    "/v1/webhooks/asaas": {
+      "post": {
+        "operationId": "post_v1_webhooks_asaas",
+        "tags": [
+          "PlatformPix"
+        ],
+        "summary": "POST /v1/webhooks/asaas",
+        "x-nest-controller": "AsaasWebhookController",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful owned-scope JSON response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsaasWebhookAck"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "asaasAccessToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsaasWebhookInput"
+              }
+            }
+          }
+        },
+        "description": "Payment provider callback authenticated by the asaas-access-token header (constant-time compare). PAYMENT_RECEIVED/PAYMENT_CONFIRMED mark the invoice paid, record captured events and send payouts; TRANSFER_DONE/TRANSFER_FAILED record payout_paid/payout_failed. Idempotent; unknown events are acknowledged with handled=false. 403 webhook_unauthorized; 400 webhook_amount_mismatch."
+      }
     }
   },
   "components": {
@@ -6758,6 +6993,12 @@
         "in": "header",
         "name": "x-webhook-timestamp",
         "description": "Unix seconds; freshness window 300 seconds in the existing internal adapter."
+      },
+      "asaasAccessToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "asaas-access-token",
+        "description": "Webhook authentication token configured in the payment provider; compared in constant time with ASAAS_WEBHOOK_TOKEN. Never belongs in the document."
       }
     },
     "schemas": {
@@ -8779,6 +9020,35 @@
                 "type": "null"
               }
             ]
+          },
+          "payoutStatus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_key",
+                  "pending",
+                  "sent",
+                  "paid",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pix through the platform: transfer to the professional's key; null when the company did not pay by platform invoice."
+          },
+          "payoutPaidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10104,6 +10374,311 @@
           "status"
         ],
         "additionalProperties": true
+      },
+      "BillingProfile": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "legalName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(\\d{11}|\\d{14})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "configured",
+          "legalName",
+          "document",
+          "email",
+          "revision",
+          "updatedAt"
+        ],
+        "additionalProperties": true
+      },
+      "BillingProfileInput": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "description": "1..120 Unicode codepoints, no control characters."
+          },
+          "document": {
+            "type": "string",
+            "description": "CPF (11) or CNPJ (14) digits, punctuation allowed; check digits validated."
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 creates; current revision updates (compare-and-set)."
+          }
+        },
+        "required": [
+          "legalName",
+          "document",
+          "expectedRevision"
+        ],
+        "additionalProperties": true
+      },
+      "CompanyInvoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_payment",
+              "paid",
+              "canceled"
+            ]
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pixPayload": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Pix copia e cola issued by the provider."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixQrPngBase64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pixExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "amountCents",
+          "pixPayload",
+          "pixQrPngBase64",
+          "pixExpiresAt",
+          "createdAt",
+          "paidAt",
+          "itemCount"
+        ],
+        "additionalProperties": true
+      },
+      "PendingInvoiceItem": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "professionalName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "amountCents",
+          "title",
+          "professionalName"
+        ],
+        "additionalProperties": true
+      },
+      "CompanyInvoices": {
+        "type": "object",
+        "properties": {
+          "platformPixAvailable": {
+            "type": "boolean"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyInvoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "amountCents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PendingInvoiceItem"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "amountCents",
+              "items"
+            ],
+            "additionalProperties": true
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanyInvoice"
+            }
+          }
+        },
+        "required": [
+          "platformPixAvailable",
+          "current",
+          "pending",
+          "history"
+        ],
+        "additionalProperties": true
+      },
+      "AsaasWebhookInput": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "payment": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "transfer": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "additionalProperties": true
+      },
+      "AsaasWebhookAck": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "const": true
+          },
+          "handled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received",
+          "handled"
+        ],
+        "additionalProperties": true
       }
     }
   },
@@ -10122,7 +10697,7 @@
       "company-members.controller.ts": "b63fedb082c0b8ed20b1b9f7daebe5045705ab4d",
       "conversations.controller.ts": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
       "copilot.controller.ts": "a78315b38e7b9d018a6d47e0f300a377a5d84071",
-      "earnings.controller.ts": "a4ffb067da03004d68e847cf9b6b44c4b008f9ca",
+      "earnings.controller.ts": "2020b392f195f3b8e813399971c6e22ee88dc984",
       "health.controller.ts": "35afec02ee6dcf41c6d9bc7809f91e660cff44ff",
       "integrity.controller.ts": "6004fa00460b9fc9466b343400371e07adaeaefb",
       "jobs.controller.ts": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
@@ -10130,9 +10705,10 @@
       "notifications.controller.ts": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
       "payment-events.controller.ts": "3030f292e35b5fbeb7c1c1bc0cd74149ea6d6313",
       "payment-webhook.controller.ts": "81d39a81a9a93d556a8651d3492abc937f65a0f9",
-      "pix-key.controller.ts": "82cb1bb7a03d0d0de9c03be91f4f4bf2a7158d19",
-      "pix-settlement.controller.ts": "ccb1b445c76e2b99136d36124a1fbc1f40af5561",
+      "pix-key.controller.ts": "bbab338ffbda71300525ebb04742a55b6c826409",
+      "pix-settlement.controller.ts": "036bb289b08784f7fd61d94798590bce8b581cd1",
       "planner.controller.ts": "ceae97178b4f9b7fe9cf819e47d328bfcd09c790",
+      "platform-pix.controller.ts": "129be0860cc9e9fba84d3df274eaba5bb4009f36",
       "platform-support-admin.controller.ts": "e7235c798234ab7247e89c9e7b00fa563995f38d",
       "platform-support-operator.controller.ts": "6aab342793359daf8d52e3b2fc330b9c2f4c29eb",
       "platform-support.controller.ts": "c8b221a1cb8171832806214ed55c9b990bacd69c",

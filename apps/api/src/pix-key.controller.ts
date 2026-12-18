@@ -2,6 +2,7 @@ import {BadRequestException,Body,ConflictException,Controller,Get,Headers,Put,Un
 import {AuthService} from './auth.service';
 import {DatabaseService} from './database.service';
 import {normalizePixKey,type PixKeyType} from './pix-brcode';
+import {PlatformPixService} from './platform-pix.controller';
 
 export type PixKeyInput={keyType:PixKeyType;pixKey:string;holderName:string;expectedRevision:number};
 
@@ -22,7 +23,7 @@ const empty=()=>({configured:false,keyType:null,pixKey:null,holderName:null,revi
 
 // Identity-owned payout key (same boundary as preferences): no tenant runtime access.
 @Controller('me/pix-key') export class PixKeyController{
- constructor(private readonly db:DatabaseService,private readonly auth:AuthService){}
+ constructor(private readonly db:DatabaseService,private readonly auth:AuthService,private readonly platformPix:PlatformPixService){}
  private async owner<T>(identityId:string,work:(client:import('pg').PoolClient)=>Promise<T>){
   return this.db.transaction(async client=>{
    const active=await client.query('SELECT id FROM identities WHERE id=$1 AND deactivated_at IS NULL FOR SHARE',[identityId]);
@@ -39,7 +40,7 @@ const empty=()=>({configured:false,keyType:null,pixKey:null,holderName:null,revi
  @Put() async put(@Body() body:unknown,@Headers('authorization') authorization?:string){
   const identity=await this.auth.identityFromAuthorization(authorization),input=pixKeyInput(body);
   if(!input)throw new BadRequestException('pix_key_input_invalid');
-  return this.owner(identity.id,async client=>{
+  const saved=await this.owner(identity.id,async client=>{
    const row=(await client.query(`INSERT INTO professional_pix_keys(identity_id,key_type,pix_key,holder_name,revision)
     SELECT $1,$2,$3,$4,1 WHERE $5::bigint=0
     ON CONFLICT(identity_id) DO NOTHING RETURNING ${projection}`,[identity.id,input.keyType,input.pixKey,input.holderName,input.expectedRevision])).rows[0];
@@ -49,5 +50,8 @@ const empty=()=>({configured:false,keyType:null,pixKey:null,holderName:null,revi
    if(!updated)throw new ConflictException('pix_key_revision_conflict');
    return {configured:true,...updated};
   });
+  // Platform payouts waiting for a key are retried in the background.
+  void this.platformPix.retryForProfessionalIdentity(identity.id).catch(()=>undefined);
+  return saved;
  }
 }

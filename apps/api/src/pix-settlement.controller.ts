@@ -53,6 +53,9 @@ export class CompanyPixSettlementController{
   if(!assignment)throw new NotFoundException('assignment_not_found');
   if(assignment.status!=='completed')throw new ConflictException('assignment_not_completed');
   if(!assignment.amountCents||assignment.amountCents<=0)throw new ConflictException('assignment_amount_missing');
+  // One settlement method per assignment: already in a platform invoice (migration 0087).
+  const invoiced=await this.db.tenant(tenantId,async client=>(await client.query('SELECT 1 FROM company_invoice_items WHERE assignment_id=$1 AND tenant_id=$2 AND released_at IS NULL',[assignmentId,tenantId])).rowCount);
+  if(invoiced)throw new ConflictException('assignment_in_platform_invoice');
   // The payout key is identity-owned (no tenant runtime access): read it only after
   // the tenant-scoped query proved this completed assignment belongs to the company.
   const payee=(await this.db.query<{keyType:string;pixKey:string;holderName:string;city:string|null}>(
@@ -65,7 +68,8 @@ export class CompanyPixSettlementController{
   return this.db.tenant(tenantId,async client=>{
    await client.query(`INSERT INTO assignment_pix_settlements(assignment_id,tenant_id,professional_id,amount_cents,key_type,pix_key,holder_name,txid,brcode,created_by_identity_id)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(assignment_id) DO NOTHING`,
-    [assignmentId,tenantId,assignment.professionalId,assignment.amountCents,payee.keyType,payee.pixKey,payee.holderName,txid,brcode,identity.id]);
+    [assignmentId,tenantId,assignment.professionalId,assignment.amountCents,payee.keyType,payee.pixKey,payee.holderName,txid,brcode,identity.id])
+    .catch((error:{code?:string;message?:string})=>{if(error?.code==='P0001'&&error.message==='assignment_in_platform_invoice')throw new ConflictException('assignment_in_platform_invoice');throw error;});
    return (await client.query(`SELECT ${projection} FROM assignment_pix_settlements s WHERE s.assignment_id=$1 AND s.tenant_id=$2`,[assignmentId,tenantId])).rows[0];
   });
  }

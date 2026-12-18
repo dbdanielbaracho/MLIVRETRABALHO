@@ -27,7 +27,7 @@ function inventory(){
  }
  const module=readFileSync('apps/api/src/app.module.ts','utf8'),registered=module.match(/controllers:\s*\[([^\]]+)\]/s)?.[1].match(/\w+Controller/g);
  assert.deepEqual([...controllers].sort(),[...registered].sort(),'Registered controller inventory drift');
- assert.equal(controllers.length,50);assert.equal(routes.length,125);assert.equal(new Set(routes.map(r=>r.method+' '+r.path)).size,125);
+ assert.equal(controllers.length,52);assert.equal(routes.length,130);assert.equal(new Set(routes.map(r=>r.method+' '+r.path)).size,130);
  return {controllers,routes,sources};
 }
 module.exports={inventory};
@@ -168,6 +168,7 @@ async function main(){
   const withoutEarning=reconciliationRows.filter(r=>r.reconciliationStatus==='no_earning');assert.ok(withoutEarning.length>0,'Real assignment without ledger must be represented');for(const row of withoutEarning){scalar(row,'payableCents',null);scalar(row,'earningStatus',null);scalar(row.simulatedSplit,'professionalPayableCents',0);}
   console.log('OPENAPI_RECONCILIATION_ABSENT_EARNING_PASS '+JSON.stringify({rows:withoutEarning.length,payableIsNull:true,earningStatusIsNull:true,onlySimulatedArithmeticUsesZero:true}));
   const reconciled=reconciliationRows.find(r=>r.assignmentId===assignment);scalar(reconciled,'capturedCents',2345);scalar(reconciled,'payableCents',2345);scalar(reconciled.simulatedSplit,'platformRemainderCents',0);
+  stage='pix-platform-invoice';await require('./platform-pix-acceptance-e2e.cjs').platformInvoiceJourney({db,call,negative,owner,pro,sub,job,confirm});
   const request=await call(pro,'POST','/v1/privacy/requests',{requestType:'correction',details:'Owned correction'});needId(request.requestId);has(await call(pro,'GET','/v1/privacy/requests'),request.requestId);
   // Synthetic private cases seed only the guarded disposable HTTP database; capability stays false.
   const supportExportOwn=randomUUID(),supportExportForeign=randomUUID();
@@ -232,16 +233,16 @@ async function main(){
    await negative({...foreign,tenant:owner.tenant},r.method,path,r.method==='GET'||r.method==='DELETE'?undefined:body,401);
    await negative({tenant:owner.tenant},r.method,path,r.method==='GET'||r.method==='DELETE'?undefined:body,401);
   }
-  const publicContracts=new Set(['GET /v1/health/ready','GET /v1/vertical-packs','GET /v1/vertical-packs/:id','GET /v1/taxonomy/roles','POST /v1/auth/signup','POST /v1/auth/signin','POST /v1/payments/webhook']);
+  const publicContracts=new Set(['GET /v1/health/ready','GET /v1/vertical-packs','GET /v1/vertical-packs/:id','GET /v1/taxonomy/roles','POST /v1/auth/signup','POST /v1/auth/signin','POST /v1/payments/webhook','POST /v1/webhooks/asaas']);
   for(const r of catalog.routes.filter(r=>!r.tenantHeader&&!publicContracts.has(r.method+' '+r.path))){const path=r.path.replace(/:roleId/g,role.id).replace(/:[^/]+/g,assignment);await negative(null,r.method,path,r.method==='GET'||r.method==='DELETE'?undefined:{},401);}
   for(const [method,path,body]of [['GET','/v1/company/members'],['GET','/v1/company/payment-events'],['GET','/v1/company/safety-cases'],['POST','/v1/verification/business/request'],['POST','/v1/company/integrity/cases',{assignmentId:assignment,kind:'other',evidence:'fixture'}]])await negative(pro,method,path,body,403);
   assert.deepEqual(await snapshot(owner.tenant),ownBefore,'Rejected commands must not change owned tenant rows');assert.deepEqual(await snapshot(foreign.tenant),foreignBefore,'Other tenant rows must remain byte-equivalent');assert.deepEqual(await security(),policiesBefore,'No security policy changes');
   scalar(await call(pro,'POST','/v1/auth/signout'),'ok',true);await negative(pro,'GET','/v1/me',undefined,401);await negative(retired,'GET','/v1/me',undefined,401);
-  assert.equal(positives.size,125);
-  console.log('BACKEND_CONTRACT_COVERAGE_OBSERVED '+JSON.stringify({controllers:50,routes:125,positiveRoutes:positives.size,negativeCases:negatives.length,requests,violations,routeContracts:catalog.routes.map(r=>({method:r.method,path:r.path,positiveRequests:positives.get(r.method+' '+r.path)})),controllerGitBlobs:catalog.sources}));
+  assert.equal(positives.size,130);
+  console.log('BACKEND_CONTRACT_COVERAGE_OBSERVED '+JSON.stringify({controllers:52,routes:130,positiveRoutes:positives.size,negativeCases:negatives.length,requests,violations,routeContracts:catalog.routes.map(r=>({method:r.method,path:r.path,positiveRequests:positives.get(r.method+' '+r.path)})),controllerGitBlobs:catalog.sources}));
   assert.equal(violations.length,0,'Real HTTP contract violations require correction');
   openapi.finish(requests);
-  console.log('BACKEND_INTERNAL_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({registeredControllers:50,inventoriedRoutes:125,allRoutesPositive:true,actualHTTPPostgres:true,invalidInputAndAuth:true,allTenantHeaderRoutesDeniedForeignAndAnonymous:true,otherTenantAll27TablesUnchanged:true,policyCatalogUnchanged:true,confirmedCompletedLedgerAndReviews:true,humanReplacementAndCancellation:true,safetySupportAuditAndConversion:true,simulatedSignedWebhookOnly:true,providerKYCStillPending:true,requests,nativeUI:false,externalPentest:false,production:false}));
+  console.log('BACKEND_INTERNAL_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({registeredControllers:52,inventoriedRoutes:130,allRoutesPositive:true,actualHTTPPostgres:true,invalidInputAndAuth:true,allTenantHeaderRoutesDeniedForeignAndAnonymous:true,otherTenantAll27TablesUnchanged:true,policyCatalogUnchanged:true,confirmedCompletedLedgerAndReviews:true,humanReplacementAndCancellation:true,safetySupportAuditAndConversion:true,simulatedSignedWebhookOnly:true,providerKYCStillPending:true,requests,nativeUI:false,externalPentest:false,production:false}));
  }finally{try{await supportApplication?.close();}finally{await db.end();}}
 }
 if(require.main===module){if(process.argv.includes('--inventory-only'))console.log(JSON.stringify(inventory()));else main().catch(()=>{console.error('BACKEND_INTERNAL_ACCEPTANCE_FAIL '+JSON.stringify({stage,lastContract,details:'contract_assertion; no response body, identity, token or raw error exported'}));process.exitCode=1;});}
