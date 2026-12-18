@@ -19,6 +19,7 @@ export function pixErrorMessage(status:number,message:unknown):string{
   if(message==='professional_pix_key_missing')return 'O profissional ainda não cadastrou a chave Pix no aplicativo (Perfil › Chave Pix).';
   if(message==='assignment_not_completed')return 'O Pix só pode ser gerado depois que o trabalho for concluído.';
   if(message==='assignment_amount_missing')return 'Este trabalho não tem valor a pagar registrado.';
+  if(message==='assignment_in_platform_invoice')return 'Este trabalho já está na fatura do Pix pela plataforma. Pague a fatura em Pagamentos.';
   if(status===404)return 'Trabalho não encontrado nesta empresa.';
   return `Não foi possível concluir a operação (HTTP ${status}). Atualize antes de tentar de novo.`;
 }

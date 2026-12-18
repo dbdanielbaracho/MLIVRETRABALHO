@@ -14,6 +14,7 @@ const messages:Record<Exclude<PixSettlementResult['status'],'ready'>,string>={
  not_completed:'O Pix só pode ser gerado depois que o trabalho for concluído.',
  amount_missing:'Este trabalho não tem valor a pagar registrado.',
  not_paid:'',
+ invoiced:'Este trabalho já está na fatura do Pix pela plataforma. Pague a fatura em Pagamentos › Faturas.',
  forbidden:'Somente proprietário ou administrador da empresa pode gerar e marcar pagamentos.',
  session:'Sua sessão expirou. Entre novamente.',
  unknown:'Não foi possível confirmar a operação. Toque em recarregar antes de tentar de novo.',

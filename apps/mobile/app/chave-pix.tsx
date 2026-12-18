@@ -48,7 +48,7 @@ export default function ChavePix(){
    const result=await writePixKey(()=>fetch(apiUrl('/me/pix-key'),{method:'PUT',headers:{...headers,'content-type':'application/json'},body:JSON.stringify(input),signal:controller.signal}),input,()=>current()&&!controller.signal.aborted);
    const latest=await authHeaders();if(!current()||controller.signal.aborted)return;
    if(latest.Authorization!==original){reset();owner.current=latest.Authorization;setPhase('session');return;}
-   if(result.status==='saved'){dirty.current=false;setSaved(result.data);setPixKey(result.data.pixKey??'');setHolderName(result.data.holderName??'');setPhase('ready');setNotice('Chave Pix salva. As empresas vão gerar o Pix dos seus trabalhos concluídos com esta chave.');}
+   if(result.status==='saved'){dirty.current=false;setSaved(result.data);setPixKey(result.data.pixKey??'');setHolderName(result.data.holderName??'');setPhase('ready');setNotice('Chave Pix salva. Você vai receber os pagamentos dos trabalhos concluídos nesta chave.');}
    else if(result.status==='rejected'){setPhase('ready');setNotice('A chave foi recusada. Confira os números (CPF e CNPJ têm dígito verificador) e tente novamente.');}
    else if(result.status==='profile'){setPhase('profile');}
    else if(result.status==='session'){reset();setPhase('session');}
@@ -62,7 +62,7 @@ export default function ChavePix(){
  return <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.content}>
   <Pressable accessibilityRole="button" onPress={()=>router.back()}><Text style={s.back}>‹ Voltar</Text></Pressable>
   <Text style={s.title}>Chave Pix</Text>
-  <Text style={s.meta}>É para esta chave que as empresas pagam os seus trabalhos concluídos. O pagamento vai direto da empresa para você; a plataforma não guarda o dinheiro.</Text>
+  <Text style={s.meta}>É nesta chave que você recebe pelos trabalhos concluídos: pelo Pix direto da empresa ou pelo repasse da plataforma, conforme a empresa escolher.</Text>
   {phase==='loading'?<Text style={s.meta}>Carregando…</Text>:null}
   {phase==='error'?<Pressable accessibilityRole="button" onPress={()=>void load()}><Text style={s.link}>Não foi possível carregar. Toque para tentar novamente.</Text></Pressable>:null}
   {phase==='session'?<Pressable accessibilityRole="button" onPress={()=>router.replace('/entrar')}><Text style={s.link}>Entre novamente para continuar.</Text></Pressable>:null}
