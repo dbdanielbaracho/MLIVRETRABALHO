@@ -27,7 +27,7 @@ function inventory(){
  }
  const module=readFileSync('apps/api/src/app.module.ts','utf8'),registered=module.match(/controllers:\s*\[([^\]]+)\]/s)?.[1].match(/\w+Controller/g);
  assert.deepEqual([...controllers].sort(),[...registered].sort(),'Registered controller inventory drift');
- assert.equal(controllers.length,47);assert.equal(routes.length,119);assert.equal(new Set(routes.map(r=>r.method+' '+r.path)).size,119);
+ assert.equal(controllers.length,50);assert.equal(routes.length,125);assert.equal(new Set(routes.map(r=>r.method+' '+r.path)).size,125);
  return {controllers,routes,sources};
 }
 module.exports={inventory};
@@ -124,6 +124,7 @@ async function main(){
   const companyRating=await call(pro,'POST','/v1/assignments/'+assignment+'/company-rating',{score:4});needId(companyRating.id);
   const ledger=(await db.query('SELECT amount_cents,status FROM earnings_ledger WHERE tenant_id=$1 AND assignment_id=$2',[owner.tenant,assignment])).rows;assert.equal(ledger.length,1);scalar(ledger[0],'amount_cents',2345);scalar(ledger[0],'status','payable');
   const earnings=await call(pro,'GET','/v1/earnings/mine');has(earnings,assignment,'assignmentId');const earning=earnings.find(e=>e.assignmentId===assignment);scalar(earning,'amountCents',2345);scalar(earning,'status','payable');scalar(earning,'tenantId',owner.tenant);
+  stage='pix-direct-settlement';await require('./pix-acceptance-e2e.cjs').pixJourney({db,call,negative,pro,owner,foreign,assignment,amountCents:2345});
   const notices=await call(pro,'GET','/v1/notifications/mine');assert.ok(notices.length);const count=await call(pro,'GET','/v1/notifications/unread-count');assert.ok(count.count>0);const marked=await call(pro,'POST','/v1/notifications/'+notices[0].id+'/read');scalar(marked,'id',notices[0].id);assert.ok(marked.readAt);
   const passport=await call(pro,'GET','/v1/work-passport/mine');scalar(passport,'professionalId',pro.professionalId);scalar(passport,'completedWorkCount',1);has(passport.verifiedHistory,assignment);scalar(await call(pro,'GET','/v1/career/progress'),'professionalId',pro.professionalId);
   const dashboard=await call(owner,'GET','/v1/company/dashboard');scalar(dashboard,'openJobs',4);scalar(dashboard,'confirmedWorkers',1);scalar(dashboard,'activeWorkers',0);scalar(dashboard,'completedAssignments',1);
@@ -236,11 +237,11 @@ async function main(){
   for(const [method,path,body]of [['GET','/v1/company/members'],['GET','/v1/company/payment-events'],['GET','/v1/company/safety-cases'],['POST','/v1/verification/business/request'],['POST','/v1/company/integrity/cases',{assignmentId:assignment,kind:'other',evidence:'fixture'}]])await negative(pro,method,path,body,403);
   assert.deepEqual(await snapshot(owner.tenant),ownBefore,'Rejected commands must not change owned tenant rows');assert.deepEqual(await snapshot(foreign.tenant),foreignBefore,'Other tenant rows must remain byte-equivalent');assert.deepEqual(await security(),policiesBefore,'No security policy changes');
   scalar(await call(pro,'POST','/v1/auth/signout'),'ok',true);await negative(pro,'GET','/v1/me',undefined,401);await negative(retired,'GET','/v1/me',undefined,401);
-  assert.equal(positives.size,119);
-  console.log('BACKEND_CONTRACT_COVERAGE_OBSERVED '+JSON.stringify({controllers:47,routes:119,positiveRoutes:positives.size,negativeCases:negatives.length,requests,violations,routeContracts:catalog.routes.map(r=>({method:r.method,path:r.path,positiveRequests:positives.get(r.method+' '+r.path)})),controllerGitBlobs:catalog.sources}));
+  assert.equal(positives.size,125);
+  console.log('BACKEND_CONTRACT_COVERAGE_OBSERVED '+JSON.stringify({controllers:50,routes:125,positiveRoutes:positives.size,negativeCases:negatives.length,requests,violations,routeContracts:catalog.routes.map(r=>({method:r.method,path:r.path,positiveRequests:positives.get(r.method+' '+r.path)})),controllerGitBlobs:catalog.sources}));
   assert.equal(violations.length,0,'Real HTTP contract violations require correction');
   openapi.finish(requests);
-  console.log('BACKEND_INTERNAL_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({registeredControllers:47,inventoriedRoutes:119,allRoutesPositive:true,actualHTTPPostgres:true,invalidInputAndAuth:true,allTenantHeaderRoutesDeniedForeignAndAnonymous:true,otherTenantAll27TablesUnchanged:true,policyCatalogUnchanged:true,confirmedCompletedLedgerAndReviews:true,humanReplacementAndCancellation:true,safetySupportAuditAndConversion:true,simulatedSignedWebhookOnly:true,providerKYCStillPending:true,requests,nativeUI:false,externalPentest:false,production:false}));
+  console.log('BACKEND_INTERNAL_ACCEPTANCE_HTTP_PG_PASS '+JSON.stringify({registeredControllers:50,inventoriedRoutes:125,allRoutesPositive:true,actualHTTPPostgres:true,invalidInputAndAuth:true,allTenantHeaderRoutesDeniedForeignAndAnonymous:true,otherTenantAll27TablesUnchanged:true,policyCatalogUnchanged:true,confirmedCompletedLedgerAndReviews:true,humanReplacementAndCancellation:true,safetySupportAuditAndConversion:true,simulatedSignedWebhookOnly:true,providerKYCStillPending:true,requests,nativeUI:false,externalPentest:false,production:false}));
  }finally{try{await supportApplication?.close();}finally{await db.end();}}
 }
 if(require.main===module){if(process.argv.includes('--inventory-only'))console.log(JSON.stringify(inventory()));else main().catch(()=>{console.error('BACKEND_INTERNAL_ACCEPTANCE_FAIL '+JSON.stringify({stage,lastContract,details:'contract_assertion; no response body, identity, token or raw error exported'}));process.exitCode=1;});}
