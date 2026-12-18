@@ -299,7 +299,7 @@
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         }
       ],
@@ -797,7 +797,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         },
         {
@@ -2600,7 +2600,7 @@
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
           "mode": "100644"
         }
       ],
@@ -3386,7 +3386,7 @@
     },
     {
       "path": "apps/mobile/app/empresa-conta.tsx",
-      "sha": "20c37cc92957e7bdb245e494d240dfcd40ebab80",
+      "sha": "53198dd265ad838af976e5681620b5aa25132c03",
       "mode": "100644"
     },
     {
@@ -3416,7 +3416,7 @@
     },
     {
       "path": "apps/mobile/app/ganhos.tsx",
-      "sha": "b0cb83ba597586b69f514c21529cbdd8ddc54968",
+      "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
       "mode": "100644"
     },
     {
@@ -3436,7 +3436,7 @@
     },
     {
       "path": "apps/mobile/app/pagamentos.tsx",
-      "sha": "dd04b4d16afbed10636d85fe0a23926a6cf67aef",
+      "sha": "006bfbfd2959b6a3b507117eb3f76fbce47a6226",
       "mode": "100644"
     },
     {
@@ -3611,7 +3611,7 @@
     },
     {
       "path": "apps/mobile/lib/earnings.ts",
-      "sha": "c9020ad116239509a0b3754064651b6fdb529f09",
+      "sha": "11fe78248d14ac091078d4f1b1df80fdae2a8a5e",
       "mode": "100644"
     },
     {
