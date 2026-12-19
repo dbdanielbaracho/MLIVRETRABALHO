@@ -145,11 +145,12 @@ async function capture(label){
  await go('Trabalhos');
  assert.ok(await evaluate('document.body.innerText.includes("Nenhuma vaga cadastrada.")'),'Empty jobs state');
  const teamName='Browser team '+stamp,jobTitle='Browser job '+stamp;
- await go('Equipe');
+ await go('Equipe');await tab('Equipes');
  await fill('input[name=name]',teamName);
  const card=title=>'Array.from(document.querySelectorAll("article")).find(x=>x.querySelector("h2")?.textContent==='+JSON.stringify(title)+')';
  await click(card('Nova equipe')+'.querySelector("form button")');
  await until('Array.from(document.querySelectorAll("option")).some(x=>x.textContent.includes('+JSON.stringify(teamName)+'))','created team rendered');
+ await capture('company-a-equipe');
  const start=new Date(Date.now()+86400000).toISOString().slice(0,16),end=new Date(Date.now()+115200000).toISOString().slice(0,16);
  await go('Trabalhos');
  // "Publicar trabalho" in the app layout: Função, Data, Início, Fim, Quantidade, Local, Valor por profissional.

@@ -44,3 +44,5 @@ button.link{background:none;border:0;padding:0;width:auto;color:#2f55d4;font-wei
 .statusDot{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.statusDot::before{content:"";width:10px;height:10px;border-radius:50%}.statusDot.ok{color:#12805c}.statusDot.ok::before{background:#12a26b}.statusDot.pending{color:#c05621}.statusDot.pending::before{background:#ed8936}
 .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.counter{background:#f6f3ff;border-radius:12px;padding:14px;display:grid;gap:4px;text-align:center}.counter span{font-size:12px;font-weight:800;color:#651fff}.counter b{font-size:28px;color:#111a35}.counter.warn{background:#fff4ec}.counter.warn span{color:#c05621}
 @media(max-width:860px){.formRow{grid-template-columns:1fr}.peopleList li{grid-template-columns:44px 1fr}.subTabs{overflow-x:auto}}
+/* Equipe in the app style. */
+.inlineForm{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:8px}.inlineForm label{display:grid;gap:6px;font-weight:700;color:#5b6475;font-size:13px;flex:1;min-width:180px}.peopleList form{margin:0}

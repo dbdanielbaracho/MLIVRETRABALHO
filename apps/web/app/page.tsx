@@ -46,6 +46,7 @@ const ROLE_LABEL:Record<string,string>={owner:'Proprietário',admin:'Administrad
 const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 const shortDate=(iso?:string|null)=>iso?new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
 const brl=(c?:number|null)=>c==null?'—':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const POOL_LABEL:Record<string,string>={preferred:'Favorito',network:'Rede',open:'Aberto'};
 type TrabalhosView='vagas'|'publicar'|'completar'|'acompanhar'|'historico';
 const JOB_STATUS:Record<string,string>={draft:'Rascunho',open:'Aberta',filled:'Preenchida',closed:'Encerrada',completed:'Concluída',cancelled:'Cancelada'};
 const WORK_STATUS:Record<string,string>={confirmed:'Pendente',checked_in:'Check-in realizado',in_progress:'Trabalhando agora',checked_out:'Check-out realizado',completed:'Concluído',cancelled:'Cancelado'};
@@ -180,6 +181,7 @@ export default function Home(){
   const [contaView,setContaView]=useState<ContaView>('pagamentos');
   const [trabalhosView,setTrabalhosView]=useState<TrabalhosView>('vagas');
   const [teamTab,setTeamTab]=useState<'recomendados'|'disponiveis'>('recomendados');
+  const [equipeView,setEquipeView]=useState<'profissionais'|'favoritos'|'equipes'>('profissionais');
   const [companyNames,setCompanyNames]=useState<Record<string,string>>({});
   const [paymentSummary,setPaymentSummary]=useState<PaymentSummary|null>(null);
   async function signin(e:FormEvent<HTMLFormElement>){
@@ -326,7 +328,7 @@ export default function Home(){
 
   async function signout(){
     const token=session?.accessToken;signinAttempt.current++;
-    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setTrabalhosView('vagas');setPaymentSummary(null);setCompanyNames({});setError('');setLoading(false);
+    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setTrabalhosView('vagas');setEquipeView('profissionais');setPaymentSummary(null);setCompanyNames({});setError('');setLoading(false);
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
@@ -345,7 +347,7 @@ export default function Home(){
     {loading&&<p>Atualizando dados…</p>}
     <div className="area" hidden={area!=='inicio'}>
     <InicioPanel companyName={companyNames[tenantId]??null} planner={planner} jobs={jobs} plannerReady={sectionReadState(2)==='ready'} payment={paymentSummary}
-      onOpenJobs={()=>{setTrabalhosView('acompanhar');setArea('trabalhos');}} onPublish={()=>{setTrabalhosView('publicar');setArea('trabalhos');}} onTeam={()=>setArea('equipe')} onFavorites={()=>setArea('equipe')} onHistory={()=>{setTrabalhosView('historico');setArea('trabalhos');}}
+      onOpenJobs={()=>{setTrabalhosView('acompanhar');setArea('trabalhos');}} onPublish={()=>{setTrabalhosView('publicar');setArea('trabalhos');}} onTeam={()=>{setEquipeView('profissionais');setArea('equipe');}} onFavorites={()=>{setEquipeView('favoritos');setArea('equipe');}} onHistory={()=>{setTrabalhosView('historico');setArea('trabalhos');}}
       onPay={()=>{setContaView('pagamentos');setArea('conta');}} onCompleteTeam={jobId=>{setSelectedJobId(jobId);setTrabalhosView('completar');setArea('trabalhos');}}/>
     <h2 className="sectionTitle">Resumo da operação</h2>
     <section className="grid metrics">
@@ -400,13 +402,34 @@ export default function Home(){
     </div>
     </div>
     <div className="area" hidden={area!=='equipe'}>
-    <section className="grid">
-      <article className="card"><h2>Nova equipe</h2><form onSubmit={createTeam}><label>Nome<input name="name" required maxLength={120}/></label><button disabled={loading}>Criar equipe</button></form><p className="muted">Membros continuam validados pela API e pelo tenant ativo.</p></article>
+    <div className="tabs subTabs" role="tablist">{([['profissionais','Meus profissionais'],['favoritos','Favoritos'],['equipes','Equipes']] as const).map(([key,label])=><button key={key} type="button" role="tab" aria-selected={equipeView===key} className={'tab'+(equipeView===key?' active':'')} onClick={()=>setEquipeView(key)}>{label}</button>)}</div>
+    {(()=>{
+      // Professionals the company already knows: confirmed or working now, and recently completed.
+      const known=new Map<string,{name:string;last:string;status:string}>();
+      for(const a of assignments)known.set(a.professionalId,{name:a.professionalName,last:a.title,status:WORK_STATUS[a.status]??a.status});
+      for(const c of completed)if(!known.has(c.professionalId))known.set(c.professionalId,{name:c.professionalName,last:c.title,status:'Já trabalhou'});
+      const favorite=new Set(talentPools.filter(x=>x.pool==='preferred'&&x.professionalId).map(x=>x.professionalId));
+      const options=Array.from(known.entries());
+      return <>
+    <div className="trabalhosView" hidden={equipeView!=='profissionais'}>
+    <section className="appCard"><h2>Meus profissionais</h2><p className="muted">Profissionais que sua empresa já conhece e pode chamar novamente.</p>
+      {options.length===0?<p className="muted">Ainda não há profissionais confirmados ou concluídos com a sua empresa.</p>:<ul className="peopleList">{options.map(([id,x])=><li key={id}><span className="avatar" aria-hidden="true">{initials(x.name)}</span><span className="personInfo"><b>{x.name}</b><small>{x.last} · {x.status}</small></span><span/>{favorite.has(id)?<span className="badge open">♥ Favorito</span>:<form onSubmit={addTalentPool}><input type="hidden" name="professionalId" value={id}/><input type="hidden" name="pool" value="preferred"/><button className="appButton small" disabled={loading}>♡ FAVORITAR</button></form>}</li>)}</ul>}
     </section>
+    </div>
+    <div className="trabalhosView" hidden={equipeView!=='favoritos'}>
+    <article className="appCard"><h2>Favoritos</h2>
+      {talentPools.length===0?<p className="muted">Nenhum profissional favorito ainda. Use ♡ Favoritar em Meus profissionais.</p>:<ul className="peopleList">{talentPools.map(x=><li key={`${x.pool}:${x.professionalId}`}><span className="avatar" aria-hidden="true">{initials(x.professionalName||'?')}</span><span className="personInfo"><b>{x.professionalName||'Profissional'}</b><small>{POOL_LABEL[x.pool]??x.pool}</small></span><span/><button type="button" className="textButton" onClick={()=>x.professionalId&&removeTalentPool(x.pool,x.professionalId)} disabled={loading}>Remover</button></li>)}</ul>}
+      <form className="inlineForm" onSubmit={addTalentPool}><label>Profissional<select name="professionalId" required><option value="">Selecione</option>{options.map(([id,x])=><option key={id} value={id}>{x.name}</option>)}</select></label><label>Lista<select name="pool"><option value="preferred">Favoritos</option><option value="network">Rede</option><option value="open">Aberto</option></select></label><button className="appButton small" disabled={loading}>ADICIONAR</button></form>
+    </article>
+    </div>
+    <div className="trabalhosView" hidden={equipeView!=='equipes'}>
     <section className="grid">
-      <article className="card"><h2>Equipe ativa</h2><label>Equipe<select value={selectedTeamId} onChange={e=>setSelectedTeamId(e.target.value)}><option value="">Selecione</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name||t.displayName||t.id}</option>)}</select></label>{selectedTeamId&&<><form onSubmit={addTeamMember}><label>Profissional<select name="professionalId" required><option value="">Selecione</option>{Array.from(new Map(assignments.map(a=>[a.professionalId,a.professionalName])).entries()).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><button disabled={loading}>Adicionar membro</button></form><ul>{teamMembers.map(m=><li key={m.professionalId}>{m.displayName} {m.primaryRole?` · ${m.primaryRole}`:''} <button className="secondary" onClick={()=>removeTeamMember(m.professionalId)} disabled={loading}>Remover</button></li>)}</ul></>}</article>
-      <article className="card"><h2>Talent pools</h2><form onSubmit={addTalentPool}><label>Profissional<select name="professionalId" required><option value="">Selecione</option>{Array.from(new Map(assignments.map(a=>[a.professionalId,a.professionalName])).entries()).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Pool<select name="pool"><option value="preferred">Preferidos</option><option value="network">Rede</option><option value="open">Aberto</option></select></label><button disabled={loading}>Adicionar ao pool</button></form><ul>{talentPools.map(x=><li key={`${x.pool}:${x.professionalId}`}>{x.professionalName||x.professionalId} · {x.pool} <button className="secondary" onClick={()=>x.professionalId&&removeTalentPool(x.pool,x.professionalId)} disabled={loading}>Remover</button></li>)}</ul></article>
+      <article className="appCard"><h2>Nova equipe</h2><p className="muted">Monte grupos com profissionais que já trabalharam ou estão confirmados com sua empresa.</p><form className="inlineForm" onSubmit={createTeam}><label>Nome<input name="name" required maxLength={120} placeholder="Ex.: Garçons de fim de semana"/></label><button className="appButton small" disabled={loading}>CRIAR EQUIPE</button></form></article>
+      <article className="appCard"><h2>Suas equipes</h2><label>Equipe<select value={selectedTeamId} onChange={e=>setSelectedTeamId(e.target.value)}><option value="">Selecione</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name||t.displayName||'Equipe'}</option>)}</select></label>{selectedTeamId&&<>{teamMembers.length===0?<p className="muted">Esta equipe ainda não tem membros.</p>:<ul className="peopleList">{teamMembers.map(m=><li key={m.professionalId}><span className="avatar" aria-hidden="true">{initials(m.displayName)}</span><span className="personInfo"><b>{m.displayName}</b><small>{[m.primaryRole,m.homeCity].filter(Boolean).join(' · ')||'—'}</small></span><span/><button type="button" className="textButton" onClick={()=>removeTeamMember(m.professionalId)} disabled={loading}>Remover da equipe</button></li>)}</ul>}<form className="inlineForm" onSubmit={addTeamMember}><label>Profissional<select name="professionalId" required><option value="">Selecione</option>{options.map(([id,x])=><option key={id} value={id}>{x.name}</option>)}</select></label><button className="appButton small" disabled={loading}>ADICIONAR À EQUIPE</button></form></>}</article>
     </section>
+    </div>
+      </>;
+    })()}
     </div>
     <div className="area" hidden={area!=='conta'}>
     <div className="contaLayout">
