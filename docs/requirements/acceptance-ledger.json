@@ -977,7 +977,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/empresa-inicio.tsx",
-          "sha": "714095ed78b6669a42750d0ac54fbb861e354501",
+          "sha": "f191b34ff936415fb680180b5d9393bbd82f312c",
           "mode": "100644"
         },
         {
@@ -3391,7 +3391,7 @@
     },
     {
       "path": "apps/mobile/app/empresa-inicio.tsx",
-      "sha": "714095ed78b6669a42750d0ac54fbb861e354501",
+      "sha": "f191b34ff936415fb680180b5d9393bbd82f312c",
       "mode": "100644"
     },
     {
@@ -7175,7 +7175,7 @@
           },
           {
             "path": "scripts/platform-support-native-api.cjs",
-            "sha": "825ce50682899a627195cc8ff72fc118baf92d96",
+            "sha": "4d0347e45eea8d6bdcb3c298cbef7bc40a5062fd",
             "mode": "100644",
             "type": "blob"
           },
