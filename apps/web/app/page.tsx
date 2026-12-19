@@ -11,6 +11,7 @@ import {companySignupBody,companySignupError} from './company-signup';
 import {PixPanel} from './pix-panel';
 import {BillingProfilePanel,PaymentsPanel} from './invoices-panel';
 import {CompanyNamesLoader,InicioPanel,type PaymentSummary} from './inicio-panel';
+import {timeRange} from './inicio';
 import {readSettledSection,failedSectionCount} from './independent-reads';
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isAdminRole, isCompanyRole, localDateTimeToIso, reaisToCents, tenantHeaders, validateCompanyJobPreflight } from './web-contract';
@@ -42,6 +43,12 @@ const AREAS:{key:Area;label:string;icon:string;hint:string}[]=[
   {key:'conta',label:'Conta',icon:'☻',hint:'Pagamentos, faturas e configurações.'},
 ];
 const ROLE_LABEL:Record<string,string>={owner:'Proprietário',admin:'Administrador',manager:'Gestor',professional:'Profissional'};
+const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const shortDate=(iso?:string|null)=>iso?new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+const brl=(c?:number|null)=>c==null?'—':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+type TrabalhosView='vagas'|'publicar'|'completar'|'acompanhar'|'historico';
+const JOB_STATUS:Record<string,string>={draft:'Rascunho',open:'Aberta',filled:'Preenchida',closed:'Encerrada',completed:'Concluída',cancelled:'Cancelada'};
+const WORK_STATUS:Record<string,string>={confirmed:'Pendente',checked_in:'Check-in realizado',in_progress:'Trabalhando agora',checked_out:'Check-out realizado',completed:'Concluído',cancelled:'Cancelado'};
 type ContaView='pagamentos'|'cobranca'|'seguranca';
 type SectionReadState='loading'|'ready'|'unavailable'|'not_requested';
 const API=(process.env.NEXT_PUBLIC_API_BASE_URL||'https://mlivretrabalho.predibeacon.com').replace(/\/$/,'');
@@ -171,6 +178,8 @@ export default function Home(){
   const [pixFor,setPixFor]=useState<CompletedAssignment|null>(null);
   const [area,setArea]=useState<Area>('inicio');
   const [contaView,setContaView]=useState<ContaView>('pagamentos');
+  const [trabalhosView,setTrabalhosView]=useState<TrabalhosView>('vagas');
+  const [teamTab,setTeamTab]=useState<'recomendados'|'disponiveis'>('recomendados');
   const [companyNames,setCompanyNames]=useState<Record<string,string>>({});
   const [paymentSummary,setPaymentSummary]=useState<PaymentSummary|null>(null);
   async function signin(e:FormEvent<HTMLFormElement>){
@@ -227,13 +236,22 @@ export default function Home(){
     e.preventDefault();if(!session||!tenantId)return;setLoading(true);setError('');
     const context=mutationContextKey;const form=e.currentTarget;const fd=new FormData(form);
     try{
-      const body={title:fd.get('title'),requiredRole:fd.get('requiredRole'),location:fd.get('location'),workCity:fd.get('workCity'),startsAt:localDateTimeToIso(fd.get('startsAt')),endsAt:localDateTimeToIso(fd.get('endsAt')),payCents:reaisToCents(fd.get('payReais'))};
+      // "Publicar trabalho" (documento mestre): Função, Data, Horário (fim antes do início = dia seguinte), Quantidade.
+      const day=String(fd.get('date')??''),from=String(fd.get('startTime')??''),to=String(fd.get('endTime')??'');
+      let startsLocal=fd.get('startsAt'),endsLocal=fd.get('endsAt');
+      if(day&&from&&to){const next=new Date(day+'T00:00');next.setDate(next.getDate()+1);const nextDay=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0')+'-'+String(next.getDate()).padStart(2,'0');startsLocal=day+'T'+from;endsLocal=(to<=from?nextDay:day)+'T'+to;}
+      const role=fd.get('requiredRole'),title=String(fd.get('title')??'').trim()?fd.get('title'):role;
+      const body={title,requiredRole:role,location:fd.get('location'),workCity:fd.get('workCity'),startsAt:localDateTimeToIso(startsLocal),endsAt:localDateTimeToIso(endsLocal),payCents:reaisToCents(fd.get('payReais'))};
       const validationError=validateCompanyJobPreflight(body);
       if(validationError)throw new Error(validationError);
-      const result=await withinMutationDeadline(()=>publishCompanyJob(payload=>fetch(`${API}/v1/company/jobs`,{method:'POST',headers:{...tenantHeaders(session.accessToken,tenantId),'content-type':'application/json'},body:JSON.stringify(payload)}),body));
-      if(!isCurrentMutation(context))return;
-      if(result.status!=='created')throw new Error(result.httpStatus?`HTTP ${result.httpStatus}`:'A publicação não foi confirmada. Seus dados foram mantidos. Atualize os dados e confira as vagas antes de qualquer novo envio.');
-      form.reset();setRevision(x=>x+1);
+      const quantity=Math.min(20,Math.max(1,Math.trunc(Number(fd.get('quantity')??1))||1));
+      // One vaga per professional: quantity N publishes N vagas with the same data, one at a time.
+      for(let published=0;published<quantity;published++){
+        const result=await withinMutationDeadline(()=>publishCompanyJob(payload=>fetch(`${API}/v1/company/jobs`,{method:'POST',headers:{...tenantHeaders(session.accessToken,tenantId),'content-type':'application/json'},body:JSON.stringify(payload)}),body));
+        if(!isCurrentMutation(context))return;
+        if(result.status!=='created'){if(published>0){setRevision(x=>x+1);throw new Error(`${published} de ${quantity} vagas publicadas. A seguinte não foi confirmada; confira as vagas antes de publicar de novo.`);}throw new Error(result.httpStatus?`HTTP ${result.httpStatus}`:'A publicação não foi confirmada. Seus dados foram mantidos. Atualize os dados e confira as vagas antes de qualquer novo envio.');}
+      }
+      form.reset();setRevision(x=>x+1);setTrabalhosView('vagas');
     }catch(err){if(isCurrentMutation(context))setError(err instanceof Error?err.message:'Falha ao criar vaga');}finally{if(isCurrentMutation(context))setLoading(false);}
   }
 
@@ -308,7 +326,7 @@ export default function Home(){
 
   async function signout(){
     const token=session?.accessToken;signinAttempt.current++;
-    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setPaymentSummary(null);setCompanyNames({});setError('');setLoading(false);
+    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setTrabalhosView('vagas');setPaymentSummary(null);setCompanyNames({});setError('');setLoading(false);
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
@@ -327,8 +345,8 @@ export default function Home(){
     {loading&&<p>Atualizando dados…</p>}
     <div className="area" hidden={area!=='inicio'}>
     <InicioPanel companyName={companyNames[tenantId]??null} planner={planner} jobs={jobs} plannerReady={sectionReadState(2)==='ready'} payment={paymentSummary}
-      onOpenJobs={()=>setArea('trabalhos')} onPublish={()=>setArea('trabalhos')} onTeam={()=>setArea('equipe')} onFavorites={()=>setArea('equipe')} onHistory={()=>setArea('trabalhos')}
-      onPay={()=>{setContaView('pagamentos');setArea('conta');}} onCompleteTeam={jobId=>{setSelectedJobId(jobId);setArea('trabalhos');}}/>
+      onOpenJobs={()=>{setTrabalhosView('acompanhar');setArea('trabalhos');}} onPublish={()=>{setTrabalhosView('publicar');setArea('trabalhos');}} onTeam={()=>setArea('equipe')} onFavorites={()=>setArea('equipe')} onHistory={()=>{setTrabalhosView('historico');setArea('trabalhos');}}
+      onPay={()=>{setContaView('pagamentos');setArea('conta');}} onCompleteTeam={jobId=>{setSelectedJobId(jobId);setTrabalhosView('completar');setArea('trabalhos');}}/>
     <h2 className="sectionTitle">Resumo da operação</h2>
     <section className="grid metrics">
       <article className="card"><span>Vagas abertas</span><strong>{dashboard?.openJobs??'—'}</strong></article>
@@ -347,15 +365,39 @@ export default function Home(){
     </section>
     </div>
     <div className="area" hidden={area!=='trabalhos'}>
-    <section className="grid">
-      <article className="card"><h2>Nova vaga</h2><form onSubmit={createJob}><label>Título<input name="title" required maxLength={120}/></label><label>Função<input name="requiredRole" maxLength={120}/></label><label>Local<input name="location" maxLength={200}/></label><label>Cidade<input name="workCity" maxLength={120}/></label><label>Início<input name="startsAt" type="datetime-local" required/></label><label>Fim<input name="endsAt" type="datetime-local" required/></label><label>Valor (R$)<input name="payReais" type="number" min="0" step="0.01" required/></label><button disabled={loading}>Criar vaga</button></form></article>
+    <div className="tabs subTabs" role="tablist">{([['vagas','Vagas'],['publicar','Publicar trabalho'],['completar','Completar equipe'],['acompanhar','Acompanhar'],['historico','Histórico']] as const).map(([key,label])=><button key={key} type="button" role="tab" aria-selected={trabalhosView===key} className={'tab'+(trabalhosView===key?' active':'')} onClick={()=>setTrabalhosView(key)}>{label}</button>)}</div>
+    <div className="trabalhosView" hidden={trabalhosView!=='vagas'}>
+    <section className="card tableCard"><h2>Vagas</h2>{sectionReadState(3)!=='ready'||jobs.length===0?<p className="muted">{sectionEmptyMessage(3,'Nenhuma vaga cadastrada.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Data</th><th>Horário</th><th>Local</th><th>Valor</th><th>Status</th><th/></tr></thead><tbody>{jobs.map(x=><tr key={x.id}><td>{x.title}</td><td>{shortDate(x.startsAt)}</td><td>{timeRange(x.startsAt,x.endsAt)||'—'}</td><td>{x.location||x.workCity||'—'}</td><td>{brl(x.payCents)}</td><td><span className={'badge '+(x.status==='open'?'due':'open')}>{JOB_STATUS[x.status]??x.status}</span></td><td>{x.status==='open'?<button type="button" className="textButton" onClick={()=>{setSelectedJobId(x.id);setTrabalhosView('completar');}}>Completar equipe</button>:null}</td></tr>)}</tbody></table></div>}</section>
+    </div>
+    <div className="trabalhosView" hidden={trabalhosView!=='publicar'}>
+      <article className="appCard publishCard"><h2>Publicar trabalho</h2><form onSubmit={createJob}>
+        <label>Função<input name="requiredRole" required maxLength={120} placeholder="Ex.: Garçom"/></label>
+        <div className="formRow"><label>Data<input name="date" type="date" required/></label><label>Início<input name="startTime" type="time" required/></label><label>Fim<input name="endTime" type="time" required/></label></div>
+        <label>Quantidade<input name="quantity" type="number" min={1} max={20} defaultValue={1} required/><small className="muted">Uma vaga para cada profissional.</small></label>
+        <label>Local<input name="location" maxLength={200} placeholder="Ex.: Hotel Blue Tree"/></label>
+        <label>Cidade<input name="workCity" maxLength={120} placeholder="Ex.: São Paulo"/></label>
+        <label>Valor por profissional (R$)<input name="payReais" type="number" min="0" step="0.01" required placeholder="280,00"/></label>
+        <button className="appButton" disabled={loading}>PUBLICAR TRABALHO</button>
+      </form></article>
+    </div>
+    <div className="trabalhosView" hidden={trabalhosView!=='completar'}>
+    <section className="appCard"><h2>Completar equipe</h2><label>Vaga<select value={selectedJobId} onChange={e=>setSelectedJobId(e.target.value)}><option value="">Selecione</option>{jobs.filter(j=>j.status==='open').map(j=><option key={j.id} value={j.id}>{j.title} · {shortDate(j.startsAt)} {timeRange(j.startsAt,j.endsAt)}</option>)}</select></label>
+    {selectedJobId?(()=>{const scored=candidates.map(x=>({...x,score:recommendations.find(y=>y.professionalId===x.professionalId)?.score})),recommended=scored.filter(x=>x.score!=null).sort((a,b)=>(b.score??0)-(a.score??0)),list=teamTab==='recomendados'?recommended:scored;return <>
+      <p className="muted">A plataforma ordena os interessados pela compatibilidade com a vaga. Você confirma.</p>
+      <div className="tabs" role="tablist"><button type="button" role="tab" aria-selected={teamTab==='recomendados'} className={'tab'+(teamTab==='recomendados'?' active':'')} onClick={()=>setTeamTab('recomendados')}>Recomendados ({recommended.length})</button><button type="button" role="tab" aria-selected={teamTab==='disponiveis'} className={'tab'+(teamTab==='disponiveis'?' active':'')} onClick={()=>setTeamTab('disponiveis')}>Disponíveis ({scored.length})</button></div>
+      {list.length===0?<p className="muted">{teamTab==='recomendados'?'Ainda não há interessados recomendados para esta vaga.':'Ainda não há interessados nesta vaga.'}</p>:<ul className="peopleList">{list.map(x=><li key={x.professionalId}><span className="avatar" aria-hidden="true">{initials(x.displayName)}</span><span className="personInfo"><b>{x.displayName}</b><small>{[x.primaryRole,x.homeCity].filter(Boolean).join(' · ')||'—'}</small></span>{x.score!=null?<span className="score">Compatibilidade {x.score}</span>:<span/>}<button type="button" className="appButton small" onClick={()=>confirmCandidate(x.professionalId)} disabled={loading}>CONFIRMAR</button></li>)}</ul>}
+    </>;})():<p className="muted">Escolha uma vaga aberta para ver os interessados.</p>}
     </section>
-    <section className="card tableCard"><h2>Candidatos e recomendações</h2><label>Vaga<select value={selectedJobId} onChange={e=>setSelectedJobId(e.target.value)}><option value="">Selecione</option>{jobs.filter(j=>j.status==='open').map(j=><option key={j.id} value={j.id}>{j.title}</option>)}</select></label>{selectedJobId&&<div className="tableWrap"><table><thead><tr><th>Profissional</th><th>Função</th><th>Cidade</th><th>Score backend</th><th>Ação humana</th></tr></thead><tbody>{candidates.map(x=>{const r=recommendations.find(y=>y.professionalId===x.professionalId);return <tr key={x.professionalId}><td>{x.displayName}</td><td>{x.primaryRole||'—'}</td><td>{x.homeCity||'—'}</td><td>{r?.score??'—'}</td><td><button onClick={()=>confirmCandidate(x.professionalId)} disabled={loading}>Confirmar</button></td></tr>})}</tbody></table></div>}</section>
-    <section className="card tableCard"><h2>Vagas</h2>{sectionReadState(3)!=='ready'||jobs.length===0?<p className="muted">{sectionEmptyMessage(3,'Nenhuma vaga cadastrada.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Status</th><th>Local</th><th>Início</th><th>Valor</th></tr></thead><tbody>{jobs.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.status}</td><td>{x.location||x.workCity||'—'}</td><td>{x.startsAt?new Date(x.startsAt).toLocaleString('pt-BR'):'—'}</td><td>{x.payCents==null?'—':(x.payCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td></tr>)}</tbody></table></div>}</section>
-    <section className="card tableCard"><h2>Assignments ativos</h2>{sectionReadState(4)!=='ready'||assignments.length===0?<p className="muted">{sectionEmptyMessage(4,'Nenhum assignment ativo.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Status</th><th>Substituição</th></tr></thead><tbody>{assignments.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.status}</td><td>{x.replacementOpen?'Aberta':<button className="secondary" onClick={()=>requestReplacement(x.id)} disabled={loading}>Solicitar</button>}</td></tr>)}</tbody></table></div>}</section>
-    <section className="card tableCard"><h2>Substituições</h2>{sectionReadState(7)!=='ready'||replacements.length===0?<p className="muted">{sectionEmptyMessage(7,'Nenhuma solicitação.')}</p>:<><label>Solicitação<select value={selectedReplacementId} onChange={e=>setSelectedReplacementId(e.target.value)}><option value="">Selecione</option>{replacements.filter(r=>r.status==='open').map(r=><option key={r.id} value={r.id}>{r.reason||r.assignmentId||r.id}</option>)}</select></label>{selectedReplacementId&&<div className="tableWrap"><table><thead><tr><th>Candidato</th><th>Score</th><th>Ação humana</th></tr></thead><tbody>{replacementCandidates.map(x=><tr key={x.professionalId}><td>{x.displayName}</td><td>{x.score}</td><td><button onClick={()=>selectReplacement(x.professionalId)} disabled={loading}>Confirmar substituto</button></td></tr>)}</tbody></table></div>}</>}</section>
-    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th><th>Pagamento</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore??'Pendente'}</td><td><button type="button" className="pixLink" onClick={()=>{setPixFor(x);setContaView('pagamentos');setArea('conta');}}>Pix</button></td></tr>)}</tbody></table></div>}</section>
-    <section className="card tableCard"><h2>Planner</h2>{sectionReadState(2)!=='ready'||planner.length===0?<p className="muted">{sectionEmptyMessage(2,'Nenhuma vaga no planner.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Status</th><th>Cidade</th><th>Interesse</th><th>Confirmados</th><th>Ativos</th><th>Concluídos</th></tr></thead><tbody>{planner.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.jobStatus}</td><td>{x.workCity||'—'}</td><td>{x.interestCount}</td><td>{x.confirmedCount}</td><td>{x.activeCount}</td><td>{x.completedCount}</td></tr>)}</tbody></table></div>}</section>
+    </div>
+    <div className="trabalhosView" hidden={trabalhosView!=='acompanhar'}>
+    <div className="counters"><div className="counter"><span>Confirmados</span><b>{sectionReadState(4)==='ready'?assignments.length:'—'}</b></div><div className="counter"><span>Check-in</span><b>{sectionReadState(4)==='ready'?assignments.filter(a=>a.status!=='confirmed').length:'—'}</b></div><div className="counter warn"><span>Pendentes</span><b>{sectionReadState(4)==='ready'?assignments.filter(a=>a.status==='confirmed').length:'—'}</b></div></div>
+    <section className="card tableCard"><h2>Check-ins em tempo real</h2>{sectionReadState(4)!=='ready'||assignments.length===0?<p className="muted">{sectionEmptyMessage(4,'Nenhum profissional confirmado agora.')}</p>:<ul className="peopleList">{assignments.map(x=><li key={x.id}><span className="avatar" aria-hidden="true">{initials(x.professionalName)}</span><span className="personInfo"><b>{x.professionalName}</b><small>{x.title} · {shortDate(x.startsAt)} {timeRange(x.startsAt,x.endsAt)}</small></span><span className={'statusDot '+(x.status==='confirmed'?'pending':'ok')}>{WORK_STATUS[x.status]??x.status}</span>{x.replacementOpen?<span className="muted">Substituição aberta</span>:<button type="button" className="textButton" onClick={()=>requestReplacement(x.id)} disabled={loading}>Solicitar substituição</button>}</li>)}</ul>}</section>
+    <section className="card tableCard"><h2>Substituições</h2>{sectionReadState(7)!=='ready'||replacements.length===0?<p className="muted">{sectionEmptyMessage(7,'Nenhuma solicitação.')}</p>:<><label>Solicitação<select value={selectedReplacementId} onChange={e=>setSelectedReplacementId(e.target.value)}><option value="">Selecione</option>{replacements.filter(r=>r.status==='open').map(r=><option key={r.id} value={r.id}>{(r.assignmentId&&assignments.find(a=>a.id===r.assignmentId)?.professionalName)||r.reason||'Substituição'}</option>)}</select></label>{selectedReplacementId&&<ul className="peopleList">{replacementCandidates.map(x=><li key={x.professionalId}><span className="avatar" aria-hidden="true">{initials(x.displayName)}</span><span className="personInfo"><b>{x.displayName}</b></span><span className="score">Compatibilidade {x.score}</span><button type="button" className="appButton small" onClick={()=>selectReplacement(x.professionalId)} disabled={loading}>CONFIRMAR SUBSTITUTO</button></li>)}</ul>}</>}</section>
+    </div>
+    <div className="trabalhosView" hidden={trabalhosView!=='historico'}>
+    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th><th>Pagamento</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore?x.ratingScore+' ★':'Pendente'}</td><td><button type="button" className="textButton" onClick={()=>{setPixFor(x);setContaView('pagamentos');setArea('conta');}}>Pagar por Pix</button></td></tr>)}</tbody></table></div>}</section>
+    <section className="card tableCard"><h2>Agenda das vagas</h2>{sectionReadState(2)!=='ready'||planner.length===0?<p className="muted">{sectionEmptyMessage(2,'Nenhuma vaga na agenda.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Data</th><th>Status</th><th>Cidade</th><th>Interessados</th><th>Confirmados</th><th>Trabalhando</th><th>Concluídos</th></tr></thead><tbody>{planner.map(x=><tr key={x.id}><td>{x.title}</td><td>{shortDate(x.startsAt)}</td><td>{JOB_STATUS[x.jobStatus]??x.jobStatus}</td><td>{x.workCity||'—'}</td><td>{x.interestCount}</td><td>{x.confirmedCount}</td><td>{x.activeCount}</td><td>{x.completedCount}</td></tr>)}</tbody></table></div>}</section>
+    </div>
     </div>
     <div className="area" hidden={area!=='equipe'}>
     <section className="grid">
