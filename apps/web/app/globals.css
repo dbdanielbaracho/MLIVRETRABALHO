@@ -22,3 +22,4 @@ button.link{background:none;border:0;padding:0;width:auto;color:#2f55d4;font-wei
 .appCard .pixBody{grid-template-columns:minmax(0,1fr) 200px}.pixCopy{display:grid;gap:8px}.pixCopy textarea{width:100%;font-family:monospace;font-size:12px}
 .billing{max-width:560px}.billing .billingForm{margin-top:8px}
 @media(max-width:980px){.contaLayout,.paymentsGrid{grid-template-columns:1fr}.appCard .pixBody{grid-template-columns:1fr}}
+.contaMenu p.menuSection{margin:14px 16px 6px;color:#111a35}.appCard input{font-weight:400}.appCard input::placeholder{color:#9aa3b2;font-weight:400}
