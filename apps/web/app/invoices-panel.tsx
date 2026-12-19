@@ -7,7 +7,7 @@ import {billingProfileDraft,formatDocument,invoiceMessages,invoicesRequest,money
 type Notice=Exclude<InvoicesResult['status'],'ready'>;
 export type HistoryRow={assignmentId:string;title:string;professionalName:string;payableCents:number|null;capturedCents:number;refundedCents:number;paidOutCents:number;reconciliationStatus:string};
 type DirectPix=(item:{id:string;title:string;professionalName:string})=>void;
-type PaymentsProps={api:string;token:string;tenantId:string;history:HistoryRow[];historyReady:boolean;onDirectPix:DirectPix;onBillingProfile:()=>void};
+type PaymentsProps={api:string;token:string;tenantId:string;history:HistoryRow[];historyReady:boolean;onDirectPix:DirectPix;onBillingProfile:()=>void;onInvoices?:(data:Invoices)=>void};
 
 const reconciliationLabel:Record<string,string>={no_earning:'Sem lançamento de ganho',pending:'Pendente',reconciled:'Reconciliado',overpaid:'Pago acima do devido'};
 const cents=(v:number|null)=>v==null?'—':money(v);
@@ -15,7 +15,8 @@ const cents=(v:number|null)=>v==null?'—':money(v);
 // Company › Conta › Pagamentos. Same structure as the app screen (documento mestre,
 // Figura 1, empresa › 5. Pagamento): tabs Faturas | Histórico, "Fatura atual" with
 // PAGAR AGORA and "Faturas anteriores"; on the computer the two cards sit side by side.
-export function PaymentsPanel({api,token,tenantId,history,historyReady,onDirectPix,onBillingProfile}:PaymentsProps){
+export function PaymentsPanel({api,token,tenantId,history,historyReady,onDirectPix,onBillingProfile,onInvoices}:PaymentsProps){
+  const reportRef=useRef(onInvoices);reportRef.current=onInvoices;
   const [tab,setTab]=useState<'faturas'|'historico'>('faturas');
   const [data,setData]=useState<Invoices|null>(null),[state,setState]=useState<'loading'|'ready'|'error'|'busy'>('loading');
   const [notice,setNotice]=useState<Notice|null>(null),[mode,setMode]=useState<'summary'|'choose'|'direct'>('summary'),[qr,setQr]=useState(''),[copied,setCopied]=useState(false),[all,setAll]=useState(false);
@@ -25,7 +26,7 @@ export function PaymentsPanel({api,token,tenantId,history,historyReady,onDirectP
     const epoch=++generation.current;
     const result=await invoicesRequest(()=>fetch(`${api}/v1/company/invoices`,{method,headers:{authorization:`Bearer ${token}`,'x-tenant-id':tenantId},signal:AbortSignal.timeout(15000)}),()=>epoch===generation.current);
     if(epoch!==generation.current)return;
-    if(result.status==='ready'){setData(result.data);setNotice(null);setState('ready');if(result.data.current)setMode('summary');return;}
+    if(result.status==='ready'){setData(result.data);reportRef.current?.(result.data);setNotice(null);setState('ready');if(result.data.current)setMode('summary');return;}
     setNotice(result.status);setState(s=>s==='loading'?'error':'ready');
   },[api,tenantId,token]);
 

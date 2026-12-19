@@ -10,6 +10,7 @@ import {publishCompanyJob} from './job-publication';
 import {companySignupBody,companySignupError} from './company-signup';
 import {PixPanel} from './pix-panel';
 import {BillingProfilePanel,PaymentsPanel} from './invoices-panel';
+import {CompanyNamesLoader,InicioPanel,type PaymentSummary} from './inicio-panel';
 import {readSettledSection,failedSectionCount} from './independent-reads';
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isAdminRole, isCompanyRole, localDateTimeToIso, reaisToCents, tenantHeaders, validateCompanyJobPreflight } from './web-contract';
@@ -40,6 +41,7 @@ const AREAS:{key:Area;label:string;icon:string;hint:string}[]=[
   {key:'equipe',label:'Equipe',icon:'♧',hint:'Profissionais e favoritos.'},
   {key:'conta',label:'Conta',icon:'☻',hint:'Pagamentos, faturas e configurações.'},
 ];
+const ROLE_LABEL:Record<string,string>={owner:'Proprietário',admin:'Administrador',manager:'Gestor',professional:'Profissional'};
 type ContaView='pagamentos'|'cobranca'|'seguranca';
 type SectionReadState='loading'|'ready'|'unavailable'|'not_requested';
 const API=(process.env.NEXT_PUBLIC_API_BASE_URL||'https://mlivretrabalho.predibeacon.com').replace(/\/$/,'');
@@ -169,6 +171,8 @@ export default function Home(){
   const [pixFor,setPixFor]=useState<CompletedAssignment|null>(null);
   const [area,setArea]=useState<Area>('inicio');
   const [contaView,setContaView]=useState<ContaView>('pagamentos');
+  const [companyNames,setCompanyNames]=useState<Record<string,string>>({});
+  const [paymentSummary,setPaymentSummary]=useState<PaymentSummary|null>(null);
   async function signin(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
@@ -304,23 +308,28 @@ export default function Home(){
 
   async function signout(){
     const token=session?.accessToken;signinAttempt.current++;
-    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setError('');setLoading(false);
+    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setPaymentSummary(null);setCompanyNames({});setError('');setLoading(false);
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
   if(!session)return <main className="shell auth"><section className="login card"><h1>MLIVRETRABALHO</h1><p>Console empresarial complementar</p>{authMode==='signin'?<form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button disabled={loading}>{loading?'Entrando…':'Entrar'}</button></form>:<form onSubmit={signup}><label>Nome da empresa<input name="workspaceName" required maxLength={120} autoComplete="organization"/></label><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button disabled={loading}>{loading?'Criando conta…':'Criar conta de empresa'}</button></form>}{error&&<p role="alert" className="error">{error}</p>}<p><button type="button" className="link" disabled={loading} onClick={()=>{setError('');setAuthMode(authMode==='signin'?'signup':'signin');}}>{authMode==='signin'?'Não tem conta? Criar conta de empresa':'Já tem conta? Entrar'}</button></p><p className="muted">A sessão fica apenas nesta aba do navegador. A API continua sendo a autoridade de autenticação e autorização.</p></section></main>;
 
   return <main className="app">
+    <CompanyNamesLoader api={API} token={session.accessToken} onNames={setCompanyNames}/>
     <aside className="sidebar" aria-label="Áreas da empresa">
       <p className="brand">MLIVRE<span>TRABALHO</span></p>
       <p className="areasTitle">4 áreas principais</p>
       <nav>{AREAS.map(a=><button type="button" key={a.key} className={'areaLink'+(area===a.key?' active':'')} aria-current={area===a.key?'page':undefined} onClick={()=>setArea(a.key)}><span className="areaIcon" aria-hidden="true">{a.icon}</span><span><b>{a.label}</b><small>{a.hint}</small></span></button>)}</nav>
     </aside>
     <div className="shell content">
-    <header className="top"><div><h1>{AREAS.find(a=>a.key===area)?.label}</h1><p>{session.identity.email} · {membership?.role}</p></div><div className="actions"><select aria-label="Empresa ativa" value={tenantId} onChange={e=>{const nextTenantId=e.target.value;if(nextTenantId===tenantId)return;setSelectedJobId('');setCandidates([]);setRecommendations([]);setSelectedTeamId('');setTeamMembers([]);setSelectedReplacementId('');setReplacementCandidates([]);setTenantId(nextTenantId);}}>{session.memberships.map(m=><option value={m.tenantId} key={m.tenantId}>{m.displayName||m.tenantId} · {m.role}</option>)}</select><button className="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Atualizar dados</button><button className="secondary" onClick={signout}>Sair</button></div></header>
+    <header className="top"><div><h1>{AREAS.find(a=>a.key===area)?.label}</h1><p>{session.identity.email} · {ROLE_LABEL[membership?.role??'']??membership?.role}</p></div><div className="actions"><select aria-label="Empresa ativa" value={tenantId} onChange={e=>{const nextTenantId=e.target.value;if(nextTenantId===tenantId)return;setSelectedJobId('');setCandidates([]);setRecommendations([]);setSelectedTeamId('');setTeamMembers([]);setSelectedReplacementId('');setReplacementCandidates([]);setTenantId(nextTenantId);}}>{session.memberships.map(m=><option value={m.tenantId} key={m.tenantId}>{companyNames[m.tenantId]||m.displayName||'Empresa'} · {ROLE_LABEL[m.role]??m.role}</option>)}</select><button className="secondary" disabled={loading} onClick={()=>setRevision(x=>x+1)}>Atualizar dados</button><button className="secondary" onClick={signout}>Sair</button></div></header>
     {error&&<p role="alert" className="error">{error}</p>}
     {loading&&<p>Atualizando dados…</p>}
     <div className="area" hidden={area!=='inicio'}>
+    <InicioPanel companyName={companyNames[tenantId]??null} planner={planner} jobs={jobs} plannerReady={sectionReadState(2)==='ready'} payment={paymentSummary}
+      onOpenJobs={()=>setArea('trabalhos')} onPublish={()=>setArea('trabalhos')} onTeam={()=>setArea('equipe')} onFavorites={()=>setArea('equipe')} onHistory={()=>setArea('trabalhos')}
+      onPay={()=>{setContaView('pagamentos');setArea('conta');}} onCompleteTeam={jobId=>{setSelectedJobId(jobId);setArea('trabalhos');}}/>
+    <h2 className="sectionTitle">Resumo da operação</h2>
     <section className="grid metrics">
       <article className="card"><span>Vagas abertas</span><strong>{dashboard?.openJobs??'—'}</strong></article>
       <article className="card"><span>Confirmados</span><strong>{dashboard?.confirmedWorkers??'—'}</strong></article>
@@ -368,7 +377,7 @@ export default function Home(){
       <div hidden={contaView!=='pagamentos'}>
       <h2 className="screenTitle">Pagamentos</h2>
     {pixFor&&session&&tenantId?<PixPanel api={API} token={session.accessToken} tenantId={tenantId} assignmentId={pixFor.id} title={pixFor.title} professionalName={pixFor.professionalName} onClose={()=>setPixFor(null)}/>:null}
-    {session&&tenantId?<PaymentsPanel api={API} token={session.accessToken} tenantId={tenantId} history={payments} historyReady={sectionReadState(9)==='ready'} onBillingProfile={()=>setContaView('cobranca')} onDirectPix={item=>setPixFor(completed.find(c=>c.id===item.id)??{id:item.id,title:item.title,professionalName:item.professionalName,professionalId:''})}/>:null}
+    {session&&tenantId?<PaymentsPanel api={API} token={session.accessToken} tenantId={tenantId} history={payments} historyReady={sectionReadState(9)==='ready'} onBillingProfile={()=>setContaView('cobranca')} onInvoices={d=>setPaymentSummary({amountCents:d.current?d.current.amountCents:d.pending.amountCents,openInvoice:!!d.current,count:d.current?d.current.itemCount:d.pending.count})} onDirectPix={item=>setPixFor(completed.find(c=>c.id===item.id)??{id:item.id,title:item.title,professionalName:item.professionalName,professionalId:''})}/>:null}
       </div>
       <div hidden={contaView!=='cobranca'}>
       <h2 className="screenTitle">Dados de cobrança</h2>

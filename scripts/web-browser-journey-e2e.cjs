@@ -156,7 +156,11 @@ async function capture(label){
  const teams=await apiCall('/v1/company/teams',{token:accounts[0].token,tenant:accounts[0].tenant});
  const job=jobs.find(x=>x.title===jobTitle),team=teams.find(x=>(x.name||x.displayName)===teamName);
  assert.ok(job?.id&&team?.id,'Real persisted job/team required');assert.equal(job.payCents,12345);assert.equal(job.startsAt,new Date(start+'Z').toISOString());assert.equal(job.endsAt,new Date(end+'Z').toISOString());
- await go('Início');await dashboard(accounts[0].email);await capture('company-a-created');
+ await go('Início');await dashboard(accounts[0].email);
+ // Início in the app layout: real company name (not the tenant id) and the open position of the job just created.
+ await until('document.querySelector(".greeting")?.innerText.includes("Browser company A")&&document.body.innerText.includes("Falta 1 profissional")&&document.body.innerText.includes("Próximos trabalhos")','Início app layout with real data');
+ assert.ok(await evaluate('!document.querySelector(".top")?.innerText.includes('+JSON.stringify(accounts[0].tenant)+')'),'Header shows the company name, not the tenant id');
+ await capture('company-a-created');
  // Inject exactly one local read failure, never a mutation or an external request.
  // All other sections must complete against the real disposable API/Postgres.
  const refreshButton='Array.from(document.querySelectorAll("button")).find(x=>x.textContent==="Atualizar dados")';

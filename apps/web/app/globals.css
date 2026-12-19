@@ -23,3 +23,14 @@ button.link{background:none;border:0;padding:0;width:auto;color:#2f55d4;font-wei
 .billing{max-width:560px}.billing .billingForm{margin-top:8px}
 @media(max-width:980px){.contaLayout,.paymentsGrid{grid-template-columns:1fr}.appCard .pixBody{grid-template-columns:1fr}}
 .contaMenu p.menuSection{margin:14px 16px 6px;color:#111a35}.appCard input{font-weight:400}.appCard input::placeholder{color:#9aa3b2;font-weight:400}
+/* Início in the app layout (documento mestre, Figura 1, empresa › 1. Início). */
+.inicio{display:grid;gap:16px;margin-top:22px}.greeting h2{font-size:24px;font-weight:900;color:#111a35;margin:0}.greeting p{margin:4px 0 0;color:#5b6475;font-weight:600}
+.inicioGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.nextCard{background:#651fff;color:#fff;border-radius:16px;padding:22px;display:grid;gap:4px;align-content:start}.nextCard p{margin:0;color:#fff}.nextLabel{font-size:13px;font-weight:800;color:#ede8ff!important}.nextDate{font-size:15px;font-weight:700}.nextValue{font-size:44px;font-weight:900;line-height:1.1}.nextText{font-size:14px;color:#ede8ff!important}
+.nextButton{justify-self:end;background:#fff;color:#651fff;border:0;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:800;margin-top:6px}
+.missingCard{align-content:center}.missingTitle{font-size:17px;font-weight:900;color:#111a35!important}
+.sectionLabel{font-size:14px;font-weight:900;color:#111a35!important}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.shortcuts button{display:grid;justify-items:center;gap:8px;background:none;border:0;color:#26344d;font-size:13px;font-weight:700;padding:10px}.shortcuts button span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f0ebff;color:#651fff;font-size:20px}.shortcuts button:hover span{background:#e2d8ff}
+.paymentCard{grid-template-columns:1fr auto;align-items:center}.paymentValue{font-size:24px;font-weight:900;color:#111a35!important;margin:2px 0!important}
+.sectionTitle{font-size:16px;font-weight:900;color:#111a35;margin:12px 0 -8px}
+@media(max-width:860px){.inicioGrid{grid-template-columns:1fr}.shortcuts{grid-template-columns:repeat(2,1fr)}}
