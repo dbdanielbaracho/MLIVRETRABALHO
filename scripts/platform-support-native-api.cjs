@@ -27,6 +27,11 @@ async function command(name){
    await request(info.actual,info.accounts.operator,'POST','/v1/platform-support/cases/'+row.id+'/responses',{responseKey:randomUUID(),body:'Synthetic resolved response',resolve:true});
    await db.query('UPDATE platform_support_cases SET description=NULL WHERE id=$1',[row.id]);await db.query('UPDATE platform_support_responses SET body=NULL WHERE case_id=$1',[row.id]);
   }else if(name==='expire')await db.query('DELETE FROM sessions WHERE identity_id=$1',[info.accounts.pro.id]);
+  else if(name==='seed-company-job'){
+   // Company Início screenshot: one open job tomorrow (18h-01h) for the synthetic company, no professional yet.
+   const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
+   await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) VALUES($1,'Garçom','open','Garçom','São Paulo','Native synthetic venue',date_trunc('day',now())+interval '1 day 21 hours',date_trunc('day',now())+interval '2 days 4 hours',28000)",[tenant.tenant_id]);
+  }
   else if(name==='seed-history'){
    for(let i=0;i<21;i++){const body={category:'other',description:'Native_history_'+i},intent=await request(info.actual,info.accounts.pro,'POST','/v1/me/platform-support/intent',body);const r=await fetch(info.actual+'/v1/me/platform-support',{method:'POST',headers:{authorization:'Bearer '+info.accounts.pro.token,'content-type':'application/json','idempotency-key':intent.requestKey},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});assert.equal(r.status,201);}
   }else if(name==='check-recovery'){
