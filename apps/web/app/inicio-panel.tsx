@@ -26,7 +26,7 @@ export function InicioPanel(p:Props){
         <button type="button" className="nextButton" onClick={summary.next||!p.plannerReady?p.onOpenJobs:p.onPublish}>{summary.next||!p.plannerReady?'Ver detalhes ›':'Publicar trabalho ›'}</button>
       </section>
       {firstMissing?<section className="appCard missingCard">
-        <p className="missingTitle">Faltam {summary.missing.length} {summary.missing.length===1?'profissional':'profissionais'}</p>
+        <p className="missingTitle">{summary.missing.length===1?'Falta 1 profissional':`Faltam ${summary.missing.length} profissionais`}</p>
         <p className="muted">{firstMissing.title}{missingJob?.startsAt?' · '+timeRange(missingJob.startsAt,missingJob.endsAt):''}</p>
         <button type="button" className="appButton" onClick={()=>p.onCompleteTeam(firstMissing.id)}>COMPLETAR EQUIPE</button>
       </section>:p.plannerReady?<section className="appCard missingCard"><p className="missingTitle">Equipe completa</p><p className="muted">Todos os próximos trabalhos têm profissional confirmado.</p></section>:null}

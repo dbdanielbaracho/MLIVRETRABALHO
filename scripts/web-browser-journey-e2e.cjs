@@ -158,7 +158,7 @@ async function capture(label){
  assert.ok(job?.id&&team?.id,'Real persisted job/team required');assert.equal(job.payCents,12345);assert.equal(job.startsAt,new Date(start+'Z').toISOString());assert.equal(job.endsAt,new Date(end+'Z').toISOString());
  await go('Início');await dashboard(accounts[0].email);
  // Início in the app layout: real company name (not the tenant id) and the open position of the job just created.
- await until('document.querySelector(".greeting")?.innerText.includes("Browser company A")&&document.body.innerText.includes("Faltam 1 profissional")&&document.body.innerText.includes("Próximos trabalhos")','Início app layout with real data');
+ await until('document.querySelector(".greeting")?.innerText.includes("Browser company A")&&document.body.innerText.includes("Falta 1 profissional")&&document.body.innerText.includes("Próximos trabalhos")','Início app layout with real data');
  assert.ok(await evaluate('!document.querySelector(".top")?.innerText.includes('+JSON.stringify(accounts[0].tenant)+')'),'Header shows the company name, not the tenant id');
  await capture('company-a-created');
  // Inject exactly one local read failure, never a mutation or an external request.
