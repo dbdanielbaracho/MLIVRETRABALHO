@@ -9,7 +9,7 @@ import {publishCompanyTeam} from './team-publication';
 import {publishCompanyJob} from './job-publication';
 import {companySignupBody,companySignupError} from './company-signup';
 import {PixPanel} from './pix-panel';
-import {InvoicesPanel} from './invoices-panel';
+import {BillingProfilePanel,PaymentsPanel} from './invoices-panel';
 import {readSettledSection,failedSectionCount} from './independent-reads';
 import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isAdminRole, isCompanyRole, localDateTimeToIso, reaisToCents, tenantHeaders, validateCompanyJobPreflight } from './web-contract';
@@ -40,6 +40,7 @@ const AREAS:{key:Area;label:string;icon:string;hint:string}[]=[
   {key:'equipe',label:'Equipe',icon:'♧',hint:'Profissionais e favoritos.'},
   {key:'conta',label:'Conta',icon:'☻',hint:'Pagamentos, faturas e configurações.'},
 ];
+type ContaView='pagamentos'|'cobranca'|'seguranca';
 type SectionReadState='loading'|'ready'|'unavailable'|'not_requested';
 const API=(process.env.NEXT_PUBLIC_API_BASE_URL||'https://mlivretrabalho.predibeacon.com').replace(/\/$/,'');
 
@@ -167,6 +168,7 @@ export default function Home(){
   const [authMode,setAuthMode]=useState<'signin'|'signup'>('signin');
   const [pixFor,setPixFor]=useState<CompletedAssignment|null>(null);
   const [area,setArea]=useState<Area>('inicio');
+  const [contaView,setContaView]=useState<ContaView>('pagamentos');
   async function signin(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
@@ -302,7 +304,7 @@ export default function Home(){
 
   async function signout(){
     const token=session?.accessToken;signinAttempt.current++;
-    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setError('');setLoading(false);
+    try{sessionStorage.removeItem('mlivre:web:session');}catch{}setSession(null);setTenantId('');setDashboard(null);setAnalytics(null);setPlanner([]);setJobs([]);setAssignments([]);setSelectedJobId('');setCandidates([]);setRecommendations([]);setCompleted([]);setTeams([]);setSelectedTeamId('');setTeamMembers([]);setReplacements([]);setSelectedReplacementId('');setReplacementCandidates([]);setTalentPools([]);setPayments([]);setSafetyCases([]);setSafetyAppeals([]);setArea('inicio');setContaView('pagamentos');setError('');setLoading(false);
     if(token){void fetch(`${API}/v1/auth/signout`,{method:'POST',headers:{Authorization:`Bearer ${token}`}}).catch(()=>undefined);}
   }
 
@@ -343,7 +345,7 @@ export default function Home(){
     <section className="card tableCard"><h2>Vagas</h2>{sectionReadState(3)!=='ready'||jobs.length===0?<p className="muted">{sectionEmptyMessage(3,'Nenhuma vaga cadastrada.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Status</th><th>Local</th><th>Início</th><th>Valor</th></tr></thead><tbody>{jobs.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.status}</td><td>{x.location||x.workCity||'—'}</td><td>{x.startsAt?new Date(x.startsAt).toLocaleString('pt-BR'):'—'}</td><td>{x.payCents==null?'—':(x.payCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</td></tr>)}</tbody></table></div>}</section>
     <section className="card tableCard"><h2>Assignments ativos</h2>{sectionReadState(4)!=='ready'||assignments.length===0?<p className="muted">{sectionEmptyMessage(4,'Nenhum assignment ativo.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Status</th><th>Substituição</th></tr></thead><tbody>{assignments.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.status}</td><td>{x.replacementOpen?'Aberta':<button className="secondary" onClick={()=>requestReplacement(x.id)} disabled={loading}>Solicitar</button>}</td></tr>)}</tbody></table></div>}</section>
     <section className="card tableCard"><h2>Substituições</h2>{sectionReadState(7)!=='ready'||replacements.length===0?<p className="muted">{sectionEmptyMessage(7,'Nenhuma solicitação.')}</p>:<><label>Solicitação<select value={selectedReplacementId} onChange={e=>setSelectedReplacementId(e.target.value)}><option value="">Selecione</option>{replacements.filter(r=>r.status==='open').map(r=><option key={r.id} value={r.id}>{r.reason||r.assignmentId||r.id}</option>)}</select></label>{selectedReplacementId&&<div className="tableWrap"><table><thead><tr><th>Candidato</th><th>Score</th><th>Ação humana</th></tr></thead><tbody>{replacementCandidates.map(x=><tr key={x.professionalId}><td>{x.displayName}</td><td>{x.score}</td><td><button onClick={()=>selectReplacement(x.professionalId)} disabled={loading}>Confirmar substituto</button></td></tr>)}</tbody></table></div>}</>}</section>
-    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th><th>Pagamento</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore??'Pendente'}</td><td><button type="button" className="pixLink" onClick={()=>{setPixFor(x);setArea('conta');}}>Pix</button></td></tr>)}</tbody></table></div>}</section>
+    <section className="card tableCard"><h2>Concluídos recentes</h2>{sectionReadState(5)!=='ready'||completed.length===0?<p className="muted">{sectionEmptyMessage(5,'Nenhum trabalho concluído.')}</p>:<div className="tableWrap"><table><thead><tr><th>Trabalho</th><th>Profissional</th><th>Conclusão</th><th>Avaliação</th><th>Pagamento</th></tr></thead><tbody>{completed.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.professionalName}</td><td>{x.completedAt?new Date(x.completedAt).toLocaleString('pt-BR'):'—'}</td><td>{x.ratingScore??'Pendente'}</td><td><button type="button" className="pixLink" onClick={()=>{setPixFor(x);setContaView('pagamentos');setArea('conta');}}>Pix</button></td></tr>)}</tbody></table></div>}</section>
     <section className="card tableCard"><h2>Planner</h2>{sectionReadState(2)!=='ready'||planner.length===0?<p className="muted">{sectionEmptyMessage(2,'Nenhuma vaga no planner.')}</p>:<div className="tableWrap"><table><thead><tr><th>Vaga</th><th>Status</th><th>Cidade</th><th>Interesse</th><th>Confirmados</th><th>Ativos</th><th>Concluídos</th></tr></thead><tbody>{planner.map(x=><tr key={x.id}><td>{x.title}</td><td>{x.jobStatus}</td><td>{x.workCity||'—'}</td><td>{x.interestCount}</td><td>{x.confirmedCount}</td><td>{x.activeCount}</td><td>{x.completedCount}</td></tr>)}</tbody></table></div>}</section>
     </div>
     <div className="area" hidden={area!=='equipe'}>
@@ -356,12 +358,30 @@ export default function Home(){
     </section>
     </div>
     <div className="area" hidden={area!=='conta'}>
+    <div className="contaLayout">
+      <nav className="appCard contaMenu" aria-label="Conta">
+        <p className="menuSection">Empresa</p>
+        {([['pagamentos','Pagamentos'],['cobranca','Dados de cobrança']] as const).map(([key,label])=><button key={key} type="button" className={'menuRow'+(contaView===key?' active':'')} aria-current={contaView===key?'page':undefined} onClick={()=>setContaView(key)}><span>{label}</span><span aria-hidden="true">›</span></button>)}
+        {isAdminRole(membership?.role)?<><p className="menuSection">Suporte</p><button type="button" className={'menuRow'+(contaView==='seguranca'?' active':'')} aria-current={contaView==='seguranca'?'page':undefined} onClick={()=>setContaView('seguranca')}><span>Relatos de segurança</span><span aria-hidden="true">›</span></button></>:null}
+      </nav>
+      <div className="contaScreen">
+      <div hidden={contaView!=='pagamentos'}>
+      <h2 className="screenTitle">Pagamentos</h2>
     {pixFor&&session&&tenantId?<PixPanel api={API} token={session.accessToken} tenantId={tenantId} assignmentId={pixFor.id} title={pixFor.title} professionalName={pixFor.professionalName} onClose={()=>setPixFor(null)}/>:null}
-    {session&&tenantId?<InvoicesPanel api={API} token={session.accessToken} tenantId={tenantId} onDirectPix={item=>setPixFor(completed.find(c=>c.id===item.id)??{id:item.id,title:item.title,professionalName:item.professionalName,professionalId:''})}/>:null}
+    {session&&tenantId?<PaymentsPanel api={API} token={session.accessToken} tenantId={tenantId} history={payments} historyReady={sectionReadState(9)==='ready'} onBillingProfile={()=>setContaView('cobranca')} onDirectPix={item=>setPixFor(completed.find(c=>c.id===item.id)??{id:item.id,title:item.title,professionalName:item.professionalName,professionalId:''})}/>:null}
+      </div>
+      <div hidden={contaView!=='cobranca'}>
+      <h2 className="screenTitle">Dados de cobrança</h2>
+      {session&&tenantId?<BillingProfilePanel api={API} token={session.accessToken} tenantId={tenantId}/>:null}
+      </div>
+      <div hidden={contaView!=='seguranca'}>
     {isAdminRole(membership?.role)&&<section className="grid">
       <article className="card"><h2>Revisão Safety</h2>{safetyCases.length===0?<p className="muted">Nenhum caso de segurança para revisar. Os casos aparecem aqui quando um profissional relata um problema pelo aplicativo.</p>:<form onSubmit={updateSafetyCase}><label>Caso<select name="caseId" required><option value="">Selecione</option>{safetyCases.map(x=><option key={x.id} value={x.id}>{x.category||'Caso'} · {x.status}</option>)}</select></label><label>Novo status<select name="status"><option value="reviewing">Em revisão</option><option value="resolved">Resolvido</option><option value="dismissed">Descartado</option><option value="open">Reabrir</option></select></label><label>Nota de revisão<textarea name="note" maxLength={2000} required/></label><button disabled={loading}>Registrar decisão humana</button></form>}</article>
       <article className="card"><h2>Revisão de recurso</h2>{safetyAppeals.length===0?<p className="muted">Nenhum recurso para revisar. Os recursos aparecem aqui quando um profissional contesta a decisão de um caso.</p>:<form onSubmit={updateSafetyAppeal}><label>Recurso<select name="appealId" required><option value="">Selecione</option>{safetyAppeals.map(x=><option key={x.id} value={x.id}>{x.safetyCaseId} · {x.status}</option>)}</select></label><label>Novo status<select name="status"><option value="reviewing">Em revisão</option><option value="upheld">Mantido</option><option value="modified">Modificado</option><option value="reversed">Revertido</option></select></label><label>Nota de revisão<textarea name="note" maxLength={2000} required/></label><button disabled={loading}>Registrar revisão humana</button></form>}</article>
     </section>}
+      </div>
+      </div>
+    </div>
     </div>
     </div>
   </main>;

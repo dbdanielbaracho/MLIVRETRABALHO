@@ -178,6 +178,14 @@ async function capture(label){
  assert.equal(new Set(responses.slice(beforeRecovery).filter(x=>x.method==='GET'&&x.status===200).map(x=>x.path)).size,12,'Recovery requires twelve new real API reads');assert.equal(noDataWrites(),postsBeforeFault);
  await go('Trabalhos');
  assert.ok(await evaluate('document.body.innerText.includes('+JSON.stringify(jobTitle)+')'),'Read recovery must preserve the actual persisted job');await capture('company-a-team-read-recovered');
+ // Conta › Pagamentos and Dados de cobrança in the app layout (no extra reads: panels load once on sign-in).
+ const beforeConta=responses.length;await go('Conta');
+ await until('document.body.innerText.includes("Fatura atual")&&document.body.innerText.includes("Faturas anteriores")&&!!Array.from(document.querySelectorAll("[role=tab]")).find(x=>x.textContent==="Faturas"&&x.getAttribute("aria-selected")==="true")','payments in app layout');
+ await capture('company-a-conta-pagamentos');
+ await click('Array.from(document.querySelectorAll(".menuRow")).find(x=>x.textContent.startsWith("Dados de cobrança"))');
+ await until('Array.from(document.querySelectorAll("h2.screenTitle")).some(x=>x.textContent==="Dados de cobrança"&&x.offsetParent!==null)','billing profile screen');
+ await capture('company-a-conta-cobranca');
+ assert.equal(responses.slice(beforeConta).filter(x=>x.method==='GET').length,0,'Opening Conta must not add API reads');
  console.log('WEB_SECTION_AVAILABILITY_BROWSER_PASS '+JSON.stringify({injection:'one local teams GET503; not a real outage',loadingUnknown:true,unavailableCount:'—',otherRealReadCount:otherReadPaths.size,recoveredRealTeamCount:1,newRecoveryReads:12,extraPosts:0}));
  const signinCount=responses.filter(x=>x.path==='/v1/auth/signin').length;
  const previousTimeOrigin=await evaluate('performance.timeOrigin');
