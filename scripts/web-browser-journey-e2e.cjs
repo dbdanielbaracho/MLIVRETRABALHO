@@ -76,6 +76,10 @@ async function go(label){
  const link='Array.from(document.querySelectorAll(".areaLink")).find(x=>x.querySelector("b")?.textContent==='+JSON.stringify(label)+')';
  await click(link);await until(link+'?.getAttribute("aria-current")==="page"&&document.querySelector("h1")?.textContent==='+JSON.stringify(label),'area '+label);
 }
+async function tab(label){
+ const button='Array.from(document.querySelectorAll("[role=tab]")).find(x=>x.textContent.startsWith('+JSON.stringify(label)+')&&x.offsetParent!==null)';
+ await click(button);await until(button+'?.getAttribute("aria-selected")==="true"','tab '+label);
+}
 async function dashboard(email){
  await until('!!document.querySelector(".sidebar")&&document.body.innerText.includes('+JSON.stringify(email)+')&&!document.body.innerText.includes("Atualizando dados…")&&document.querySelectorAll(".metrics strong").length===4&&Array.from(document.querySelectorAll(".metrics strong")).every(x=>/^\\d+$/.test(x.textContent))','loaded dashboard');
  assert.equal(await evaluate('document.querySelector("[role=alert]")?.textContent||""'),'','No partial/fabricated dashboard success');
@@ -148,10 +152,17 @@ async function capture(label){
  await until('Array.from(document.querySelectorAll("option")).some(x=>x.textContent.includes('+JSON.stringify(teamName)+'))','created team rendered');
  const start=new Date(Date.now()+86400000).toISOString().slice(0,16),end=new Date(Date.now()+115200000).toISOString().slice(0,16);
  await go('Trabalhos');
- for(const [name,value] of Object.entries({title:jobTitle,requiredRole:'Garçom',location:'Fixture local',workCity:'São Paulo',payReais:'123.45'}))await fill('input[name='+name+']',value);
- for(const [name,value] of Object.entries({startsAt:start,endsAt:end}))await evaluate('(()=>{const e=document.querySelector('+JSON.stringify('input[name='+name+']')+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))})()');
- await click(card('Nova vaga')+'.querySelector("form button")');
+ // "Publicar trabalho" in the app layout: Função, Data, Início, Fim, Quantidade, Local, Valor por profissional.
+ await tab('Publicar trabalho');
+ for(const [name,value] of Object.entries({requiredRole:jobTitle,location:'Fixture local',workCity:'São Paulo',payReais:'123.45'}))await fill('input[name='+name+']',value);
+ for(const [name,value] of Object.entries({date:start.slice(0,10),startTime:start.slice(11,16),endTime:end.slice(11,16)}))await evaluate('(()=>{const e=document.querySelector('+JSON.stringify('input[name='+name+']')+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))})()');
+ await capture('company-a-publicar');
+ await click(card('Publicar trabalho')+'.querySelector("form button")');
  await until('Array.from(document.querySelectorAll("td")).some(x=>x.textContent==='+JSON.stringify(jobTitle)+')','created job rendered');
+ assert.ok(await evaluate('!!Array.from(document.querySelectorAll("[role=tab]")).find(x=>x.textContent==="Vagas"&&x.getAttribute("aria-selected")==="true")'),'Publishing returns to Vagas');
+ await tab('Completar equipe');await capture('company-a-completar');
+ await tab('Acompanhar');await until('Array.from(document.querySelectorAll(".counter b")).length===3','tracking counters');await capture('company-a-acompanhar');
+ await tab('Vagas');
  const jobs=await apiCall('/v1/company/jobs',{token:accounts[0].token,tenant:accounts[0].tenant});
  const teams=await apiCall('/v1/company/teams',{token:accounts[0].token,tenant:accounts[0].tenant});
  const job=jobs.find(x=>x.title===jobTitle),team=teams.find(x=>(x.name||x.displayName)===teamName);
@@ -168,7 +179,7 @@ async function capture(label){
  const noDataWrites=()=>apiPostRequests.length;
  const beforeFault=responses.length,postsBeforeFault=noDataWrites();teamReadFault={requestId:null};
  await click(refreshButton);
- await until(teamCount+'==="—"&&Array.from(document.querySelectorAll(".tableCard")).filter(x=>["Vagas","Assignments ativos","Substituições","Concluídos recentes","Planner"].includes(x.querySelector("h2")?.textContent)).every(x=>x.innerText.includes("Carregando dados…"))','pending reads are not zero or empty');
+ await until(teamCount+'==="—"&&Array.from(document.querySelectorAll(".tableCard")).filter(x=>["Vagas","Check-ins em tempo real","Substituições","Concluídos recentes","Agenda das vagas"].includes(x.querySelector("h2")?.textContent)).every(x=>x.innerText.includes("Carregando dados…"))','pending reads are not zero or empty');
  const faultWait=Date.now()+10000;while(!teamReadFault.requestId&&Date.now()<faultWait)await sleep(20);
  assert.ok(teamReadFault.requestId,'Exactly one local teams GET must reach the fault fixture');
  await cdp('Fetch.fulfillRequest',{requestId:teamReadFault.requestId,responseCode:503,responseHeaders:[{name:'content-type',value:'application/json'},{name:'access-control-allow-origin',value:web.origin},{name:'cache-control',value:'no-store'}],body:Buffer.from('{"fixture":"teams-read-unavailable"}').toString('base64')});teamReadFault=null;

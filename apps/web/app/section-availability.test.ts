@@ -20,7 +20,7 @@ const rateExpressions=['Interesse → confirmação: ','Taxa de conclusão: '].m
  const start=source.indexOf(label+'<b>{');assert.ok(start>=0,label);
  return source.slice(start+label.length+4,source.indexOf('}</b>',start));
 });
-const tables=['Vagas','Assignments ativos','Substituições','Concluídos recentes','Planner'];
+const tables=['Vagas','Check-ins em tempo real','Substituições','Concluídos recentes','Agenda das vagas'];
 const emptyExpressions=tables.map(title=>{
  const marker='<section className="card tableCard"><h2>'+title+'</h2>{';
  const start=source.indexOf(marker);assert.ok(start>=0,title);
