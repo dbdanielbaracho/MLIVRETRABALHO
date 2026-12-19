@@ -6,6 +6,9 @@ Plataforma de trabalho sob demanda (profissionais ↔ empresas). Responsável le
 - Regras do produto: `docs/roadmap/PLANO_MESTRE_EXECUCAO.md`. O app mobile é o produto principal; o web é o console complementar da empresa.
 - Cada capacidade é uma fatia vertical: jornada mobile → API → banco → testes → deploy.
 - Decisões vigentes: `docs/DECISOES.md` (curto, uma linha por decisão). Registre ali toda decisão nova.
+- Layout: toda tela segue a Figura 1 do documento mestre (`docs/referencias/baseline-mobile-original.png`). O web segue o mesmo layout, adaptado ao computador (menu lateral com Início, Trabalhos, Equipe, Conta). Nada de layout inventado.
+- Verificação visual: os testes do CI tiram prints reais (`WEB_BROWSER_CAPTURE` no job foundation; `NATIVE_SCREENSHOT_CHUNK` no job native-support-fixture). Confira as telas por esses prints antes de dar algo por pronto.
+- Pagamentos: só Pix, em duas formas à escolha da empresa — Pix pela plataforma (Asaas) e Pix direto ao profissional.
 
 ## Stack
 - Monorepo pnpm + Turborepo. `apps/api` (NestJS + Fastify), `apps/mobile` (Expo/React Native), `apps/web` (Next.js), `packages/db/migrations` (SQL, PostgreSQL com RLS por tenant).
