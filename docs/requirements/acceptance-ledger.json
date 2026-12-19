@@ -299,7 +299,7 @@
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
+          "sha": "145cb464d3a20a47549e3d90911c6f20d272817b",
           "mode": "100644"
         }
       ],
@@ -797,7 +797,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
+          "sha": "145cb464d3a20a47549e3d90911c6f20d272817b",
           "mode": "100644"
         },
         {
@@ -2600,7 +2600,7 @@
         },
         {
           "path": "apps/mobile/app/ganhos.tsx",
-          "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
+          "sha": "145cb464d3a20a47549e3d90911c6f20d272817b",
           "mode": "100644"
         }
       ],
@@ -3416,7 +3416,7 @@
     },
     {
       "path": "apps/mobile/app/ganhos.tsx",
-      "sha": "14f7a90f7ce3cd213549d507954c0e4cef54e84f",
+      "sha": "145cb464d3a20a47549e3d90911c6f20d272817b",
       "mode": "100644"
     },
     {
@@ -3456,7 +3456,7 @@
     },
     {
       "path": "apps/mobile/app/profissional-inicio.tsx",
-      "sha": "a71b7c6ba11bf4cd35a6996448dda71ee598e731",
+      "sha": "ebf10d45fe29e5f50757cbda9c58bf550f71f422",
       "mode": "100644"
     },
     {
