@@ -151,8 +151,13 @@ async function fill(selector,text){
 async function signin(email,pw=password){
  await fill('input[name=email]',email);await fill('input[name=password]',pw);await click('document.querySelector("form button")');
 }
+// Company console areas (same four as the app): Início, Trabalhos, Equipe, Conta.
+async function go(label){
+ const link='Array.from(document.querySelectorAll(".areaLink")).find(x=>x.querySelector("b")?.textContent==='+JSON.stringify(label)+')';
+ await click(link);await until(link+'?.getAttribute("aria-current")==="page"&&document.querySelector("h1")?.textContent==='+JSON.stringify(label),'area '+label);
+}
 async function dashboard(email){
- await until('document.querySelector("h1")?.textContent==="Operação"&&document.body.innerText.includes('+JSON.stringify(email)+')&&!document.body.innerText.includes("Atualizando dados…")&&document.querySelectorAll(".metrics strong").length===4&&Array.from(document.querySelectorAll(".metrics strong")).every(x=>/^\\d+$/.test(x.textContent))','loaded dashboard');
+ await until('!!document.querySelector(".sidebar")&&document.body.innerText.includes('+JSON.stringify(email)+')&&!document.body.innerText.includes("Atualizando dados…")&&document.querySelectorAll(".metrics strong").length===4&&Array.from(document.querySelectorAll(".metrics strong")).every(x=>/^\\d+$/.test(x.textContent))','loaded dashboard');
  assert.equal(await evaluate('document.querySelector("[role=alert]")?.textContent||""'),'','No partial/fabricated dashboard success');
 }
 async function capture(label){
@@ -244,13 +249,16 @@ async function capture(label){
  await until('!!document.querySelector("[role=alert]")&&!document.querySelector("form button").disabled','invalid login feedback');
  assert.ok(responses.some(x=>x.path==='/v1/auth/signin'&&x.status===401),'Actual401 required');
  await signin(accounts[0].email);await dashboard(accounts[0].email);
+ await go('Trabalhos');
  assert.ok(await evaluate('document.body.innerText.includes("Nenhuma vaga cadastrada.")'),'Empty jobs state');
  const teamName='Browser team '+stamp,jobTitle='Browser job '+stamp;
+ await go('Equipe');
  await fill('input[name=name]',teamName);
  const card=title=>'Array.from(document.querySelectorAll("article")).find(x=>x.querySelector("h2")?.textContent==='+JSON.stringify(title)+')';
  await click(card('Nova equipe')+'.querySelector("form button")');
  await until('Array.from(document.querySelectorAll("option")).some(x=>x.textContent.includes('+JSON.stringify(teamName)+'))','created team rendered');
  const start=new Date(Date.now()+86400000).toISOString().slice(0,16),end=new Date(Date.now()+115200000).toISOString().slice(0,16);
+ await go('Trabalhos');
  for(const [name,value] of Object.entries({title:jobTitle,requiredRole:'Garçom',location:'Fixture local',workCity:'São Paulo',payReais:'123.45'}))await fill('input[name='+name+']',value);
  for(const [name,value] of Object.entries({startsAt:start,endsAt:end}))await evaluate('(()=>{const e=document.querySelector('+JSON.stringify('input[name='+name+']')+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))})()');
  await click(card('Nova vaga')+'.querySelector("form button")');
@@ -273,7 +281,7 @@ async function capture(label){
  for(let reload=1;reload<=5;reload++){
   console.log('WEB_BROWSER_RELOAD_START '+JSON.stringify({reload}));
   const{previousTimeOrigin,currentTimeOrigin}=await reloadDocument();
-  await dashboard(accounts[0].email);
+  await dashboard(accounts[0].email);await go('Trabalhos');
   assert.notEqual(currentTimeOrigin,previousTimeOrigin,'Reload assertion must observe a new document, not the previous dashboard DOM');
   assert.ok(await evaluate('document.body.innerText.includes('+JSON.stringify(jobTitle)+')'),'Reload lost persisted own data');
   assert.equal(responses.filter(x=>x.path==='/v1/auth/signin').length,signinCount,'Reload must reuse tab session, not invent signin retry');
@@ -283,9 +291,11 @@ async function capture(label){
  assert.ok(typeof browserToken==='string'&&browserToken.length>0&&browserToken!==accounts[0].token,'Browser session must be distinct from fixture session');
  await click('Array.from(document.querySelectorAll("button")).find(x=>x.textContent==="Sair")');
  await until('!!document.querySelector("input[name=email]")','local signout');
- await until('!document.body.innerText.includes('+JSON.stringify(jobTitle)+')','old tenant removed');
+ await until('!document.body.textContent.includes('+JSON.stringify(jobTitle)+')','old tenant removed');
  await signin(accounts[1].email);await dashboard(accounts[1].email);
- assert.ok(await evaluate('document.body.innerText.includes("Nenhuma vaga cadastrada.")&&!document.body.innerText.includes('+JSON.stringify(jobTitle)+')&&!document.body.innerText.includes('+JSON.stringify(teamName)+')'),'Foreign identity data leaked into DOM');
+ await go('Trabalhos');
+ // textContent also covers the hidden areas, so no foreign data may exist anywhere in the DOM.
+ assert.ok(await evaluate('document.body.innerText.includes("Nenhuma vaga cadastrada.")&&!document.body.textContent.includes('+JSON.stringify(jobTitle)+')&&!document.body.textContent.includes('+JSON.stringify(teamName)+')'),'Foreign identity data leaked into DOM');
  assert.deepEqual(await apiCall('/v1/company/jobs',{token:accounts[1].token,tenant:accounts[1].tenant}),[]);
  assert.deepEqual(await apiCall('/v1/company/teams',{token:accounts[1].token,tenant:accounts[1].tenant}),[]);
  await capture('company-b-isolated');
