@@ -257,6 +257,12 @@ try:
     # Font settings changed through adb do not supply the normal Settings/activity lifecycle.
     # Start only our package cold at each scale; retain its real session and SecureStore.
     # This proves launch-time accessibility layout, not an in-place hot-font transition.
+    # Professional screens for the visual audit against the master document (Figura 1, profissional).
+    stage='professional-screens';command('seed-company-job')
+    open_route('profissional-inicio');time.sleep(3);screenshot('41-professional-home',True)
+    open_route('trabalhos');time.sleep(2);screenshot('42-professional-jobs',True)
+    open_route('ganhos');time.sleep(2);screenshot('43-professional-earnings',True)
+    open_route('perfil');wait('sem vínculo com empresa',scroll=True);screenshot('44-professional-profile',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')
     assert adb('shell','settings','get','system','font_scale').strip()=='1.3'
     adb('shell','am','force-stop',PACKAGE);open_route('ajuda-plataforma');wait('Ajuda à plataforma');screenshot('12-large-font')
@@ -274,6 +280,11 @@ try:
     assert not matching(tree(),'Native_recovery_request');screenshot('13-session-expired')
     stage='company-isolation';signin('company');wait('Nenhuma solicitação registrada nesta conta',scroll=True);assert not matching(tree(),'Native_first_request');screenshot('14-company-own-empty')
     tap('Voltar ao perfil',True,up=True);wait('sem vínculo com empresa',scroll=True);wait('Ajuda e suporte',scroll=True);tap('Ajuda e suporte',True);screenshot('15-company-legacy-preserved')
+    # Company Início in the agreed app layout (documento mestre, Figura 1, empresa › 1. Início).
+    stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta 1 profissional');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
+    wait('Atalhos',scroll=True);wait('Pagamento pendente',scroll=True);screenshot('32-company-home-shortcuts-payment',True)
+    open_route('empresa');wait('Publicar trabalho');wait('Valor por profissional',scroll=True);screenshot('33-company-publish-app-layout',True)
+    open_route('candidatos');wait('Completar equipe');wait('Garçom');tap('Garçom',True);wait('Nenhum interessado ainda.');screenshot('34-company-complete-team-app-layout',True)
     fatal=adb('logcat','-d');assert not re.search(r'FATAL EXCEPTION|Fatal signal|ReactNativeJS.*(?:TypeError|ReferenceError|Invariant Violation)',fatal)
     (OUT/'native-logcat.txt').write_text(fatal);(OUT/'traffic.json').write_text(json.dumps(traffic(),indent=2))
     receipt={'states':states,'nativePackage':PACKAGE,'syntheticLocalAPI':PUBLIC['api'],'timeoutSinglePOSTAndRecovery':True,'preparedExplicitRetrySameKey':True,'acceleratedExpirySeconds':12,'companyAndUnlinked':True,'canonicalUntouched':True,'production':False,'metroRequired':False}

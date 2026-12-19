@@ -4,6 +4,7 @@ import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'rea
 import { authenticatedTenantHeaders, clearSessionForAuthorization } from '../lib/session';
 import { apiUrl } from '../lib/api';
 import { CompanyNav } from '../components/CompanyNav';
+import { CompanyHomeCards } from '../components/CompanyHomeCards';
 
 import { loadCompanyDashboard,loadingCompany } from '../lib/company-dashboard';
 import {sameCompanyContext,rateCompletedAssignment,preferProfessional} from '../lib/company-dashboard-actions';
@@ -86,23 +87,18 @@ export default function EmpresaInicio() {
   return (
     <SafeAreaView style={s.screen}>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.brand}>MLIVRE<Text style={s.purple}>TRABALHO</Text></Text><Text style={s.title}>Painel da empresa</Text><Text style={s.subtitle}>Resumo da sua operação</Text>
+        <CompanyHomeCards/>
+        <Text style={s.heading}>Resumo da operação</Text>
         <Pressable accessibilityRole="button" disabled={signingOut||pending.length>0} onPress={()=>void load()}><Text>{[data.dashboard,data.active,data.completed].some(section=>section.status==='error')?'Falha ao carregar parte do painel. Toque para tentar novamente.':'Atualizar painel'}</Text></Pressable>
-        <View style={s.summaryCard}>
-          <Text style={s.summaryLabel}>TRABALHOS ABERTOS</Text>
-          <Text style={s.summaryValue}>{dashboard?.openJobs ?? '—'}</Text>
-          <Text style={s.summaryText}>{dashboard ? `${dashboard.confirmedWorkers} confirmados · ${dashboard.activeWorkers} trabalhando agora`  : data.dashboard.status==='loading'?'Carregando sua operação…':'Resumo indisponível.'}</Text>
-        </View>
-        <View style={s.primaryActions}>
-          <Link href="/empresa" style={s.primaryAction}>+ Publicar trabalho</Link>
-          <Link href="/candidatos" style={s.secondaryAction}>Ver interessados</Link>
-          <Link href="/copilot" style={s.secondaryAction}>Assistente</Link>
-        </View>
-
         <View style={s.metricsRow}>
           <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.confirmedWorkers ?? '—'}</Text><Text style={s.metricLabel}>Confirmados</Text></View>
           <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.activeWorkers ?? '—'}</Text><Text style={s.metricLabel}>Agora</Text></View>
           <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.completedAssignments ?? '—'}</Text><Text style={s.metricLabel}>Concluídos</Text></View>
+        </View>
+
+        <View style={s.primaryActions}>
+          <Link href="/candidatos" style={s.secondaryAction}>Ver interessados</Link>
+          <Link href="/copilot" style={s.secondaryAction}>Assistente</Link>
         </View>
 
         <Text style={s.heading}>Trabalhos ativos</Text>

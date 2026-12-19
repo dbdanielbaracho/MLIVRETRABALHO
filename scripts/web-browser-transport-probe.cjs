@@ -256,7 +256,7 @@ async function capture(label){
  await go('Trabalhos');
  assert.ok(await evaluate('document.body.innerText.includes("Nenhuma vaga cadastrada.")'),'Empty jobs state');
  const teamName='Browser team '+stamp,jobTitle='Browser job '+stamp;
- await go('Equipe');
+ await go('Equipe');await tab('Equipes');
  await fill('input[name=name]',teamName);
  const card=title=>'Array.from(document.querySelectorAll("article")).find(x=>x.querySelector("h2")?.textContent==='+JSON.stringify(title)+')';
  await click(card('Nova equipe')+'.querySelector("form button")');

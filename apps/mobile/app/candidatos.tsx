@@ -1,5 +1,5 @@
 import { useCallback,useRef,useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { router,useFocusEffect } from 'expo-router';
 import { Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View } from 'react-native';
 import { authenticatedTenantHeaders } from '../lib/session';
 import {runForSession} from '../lib/session-context';
@@ -54,61 +54,69 @@ export default function Candidatos(){
   return (
     <SafeAreaView style={s.screen}>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Interessados</Text>
+        <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-inicio')}><Text style={s.back}>‹</Text></Pressable><Text style={s.title}>Completar equipe</Text><View style={s.headerSpace}/></View>
+        <Text style={s.intro}>A plataforma ordena os interessados pela compatibilidade com o trabalho. Você confirma.</Text>
         <Text style={s.heading}>Escolha um trabalho</Text>
-        <Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Atualizar trabalhos</Text></Pressable>
-        {jobsState.status==='loading'?<Text>Carregando trabalhos…</Text>:jobsState.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text>Não foi possível carregar trabalhos. Tentar novamente.</Text></Pressable>:jobs.length === 0 ? <Text>Nenhum trabalho aberto.</Text> : jobs.map(job => (
+        {jobsState.status==='loading'?<Text style={s.muted}>Carregando trabalhos…</Text>:jobsState.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Não foi possível carregar trabalhos. Tentar novamente.</Text></Pressable>:jobs.length === 0 ? <Text style={s.muted}>Nenhum trabalho aberto.</Text> : jobs.map(job => (
           <Pressable key={job.id} style={[s.jobCard, jobId === job.id && s.selected]} disabled={!!pendingId} accessibilityRole="button" accessibilityState={{selected:jobId===job.id,disabled:!!pendingId}} onPress={() => void selectJob(job.id)}>
             <Text style={s.name}>{job.title}</Text>
-            <Text>{job.workCity ?? job.location ?? 'Local não informado'}</Text>
+            <Text style={s.muted}>{job.workCity ?? job.location ?? 'Local não informado'}</Text>
           </Pressable>
         ))}
+        <Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Atualizar trabalhos</Text></Pressable>
 
         {jobId ? (
           <>
-            <Text style={s.heading}>Profissionais interessados</Text>
-            <Text>Os mais compatíveis aparecem primeiro. A recomendação apoia sua decisão, mas não confirma ninguém automaticamente.</Text>
-            {data.recommendations.status==='loading'?<Text>Carregando recomendações…</Text>:data.recommendations.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text>Não foi possível carregar recomendações. Tentar novamente.</Text></Pressable>:null}
-            {data.candidates.status==='loading'?<Text>Carregando interessados…</Text>:data.candidates.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text>Não foi possível carregar interessados. Tentar novamente.</Text></Pressable>:items.length === 0 ? <Text>Nenhum interessado ainda.</Text> : items.map(item => {
-              const recommendation = recommendations.get(item.professionalId);
-              return (
-                <View key={item.professionalId} style={s.card}>
-                  <Text style={s.name}>{item.displayName}</Text>
-                  <Text>{item.homeCity ?? 'Cidade não informada'}</Text>
-                  <Text>{item.status}</Text>
-                  {recommendation ? (
-                    <View style={s.matchBox}>
-                      <Text style={s.score}>Compatibilidade: {recommendation.score}/100</Text>
-                      {recommendation.reasons.length > 0 ? <Text>{recommendation.reasons.join(' • ')}</Text> : <Text>Sem sinal adicional de destaque.</Text>}
-                    </View>
-                  ) : (
-                    <Text style={s.muted}>{data.recommendations.status==='ready'?'Sem recomendação automática para este trabalho.':'Recomendação indisponível no momento.'}</Text>
-                  )}
-                  <Pressable disabled={!!pendingId||item.status!=='interested'} accessibilityRole="button" accessibilityState={{disabled:!!pendingId||item.status!=='interested',busy:pendingId===item.professionalId}} onPress={() => void confirm(item.professionalId)}>
-                    <Text style={s.action}>{pendingId===item.professionalId?'Confirmando…':item.status==='confirmed'?'Profissional confirmado':item.status==='interested'?'Confirmar profissional':'Confirmação indisponível'}</Text>
-                  </Pressable>
-                </View>
-              );
-            })}
+            {data.recommendations.status==='loading'?<Text style={s.muted}>Carregando recomendações…</Text>:data.recommendations.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text style={s.action}>Não foi possível carregar recomendações. Tentar novamente.</Text></Pressable>:null}
+            {data.candidates.status==='loading'?<Text style={s.muted}>Carregando interessados…</Text>:data.candidates.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text style={s.action}>Não foi possível carregar interessados. Tentar novamente.</Text></Pressable>:items.length === 0 ? <Text style={s.muted}>Nenhum interessado ainda.</Text> : <>
+              {(()=>{const recommendedItems=items.filter(x=>recommendations.has(x.professionalId)),otherItems=items.filter(x=>!recommendations.has(x.professionalId));const row=(item:typeof items[number])=><CandidateRow key={item.professionalId} name={item.displayName} city={item.homeCity??null} status={item.status} recommendation={recommendations.get(item.professionalId)} pending={pendingId===item.professionalId} disabled={!!pendingId||item.status!=='interested'} onConfirm={()=>void confirm(item.professionalId)}/>;return <>
+              <Text style={s.heading}>Recomendados ({recommendedItems.length})</Text>
+              {recommendedItems.length===0?<Text style={s.muted}>{data.recommendations.status==='ready'?'Sem recomendação automática para este trabalho.':'Recomendação indisponível no momento.'}</Text>:recommendedItems.map(row)}
+              {otherItems.length>0?<><Text style={s.heading}>Outros disponíveis ({otherItems.length})</Text>{otherItems.map(row)}</>:null}
+              </>;})()}
+            </>}
           </>
         ) : null}
-        {message ? <Text>{message}</Text> : null}
+        {message ? <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text> : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const initials=(n:string)=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+function CandidateRow({name,city,status,recommendation,pending,disabled,onConfirm}:{name:string;city:string|null;status:string;recommendation?:{score:number;reasons:string[]};pending:boolean;disabled:boolean;onConfirm:()=>void}){
+  return <View style={s.person}>
+    <View style={s.avatar}><Text style={s.avatarText}>{initials(name)}</Text></View>
+    <View style={s.personInfo}><Text style={s.name}>{name}</Text><Text style={s.muted}>{city ?? 'Cidade não informada'}{status==='confirmed'?' · Confirmado':''}</Text>
+      {recommendation?<Text style={s.score}>Compatibilidade {recommendation.score}/100{recommendation.reasons.length>0?' · '+recommendation.reasons.join(' • '):''}</Text>:null}
+    </View>
+    <Pressable style={[s.confirm,disabled&&s.confirmOff]} disabled={disabled} accessibilityRole="button" accessibilityLabel={status==='interested'?'Confirmar profissional':'Confirmação indisponível'} accessibilityState={{disabled,busy:pending}} onPress={onConfirm}>
+      <Text style={s.confirmText}>{pending?'…':status==='confirmed'?'✓':'CONFIRMAR'}</Text>
+    </Pressable>
+  </View>;
+}
+
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
-  content: { padding: 24, gap: 14 },
-  title: { fontSize: 30, fontWeight: '800' },
-  heading: { fontSize: 20, fontWeight: '800', marginTop: 4 },
-  jobCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 5 },
-  selected: { borderWidth: 2 },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 7 },
-  name: { fontSize: 19, fontWeight: '800' },
-  matchBox: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 4, marginTop: 3 },
-  score: { fontWeight: '800' },
-  muted: { opacity: 0.65 },
-  action: { fontSize: 17, fontWeight: '800', marginTop: 6 }
+  content: { padding: 20, gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  back: { fontSize: 30, color: '#111A35', width: 28 },
+  headerSpace: { width: 28 },
+  title: { fontSize: 18, fontWeight: '900', color: '#111A35' },
+  intro: { fontSize: 13, color: '#5B6475', textAlign: 'center' },
+  heading: { fontSize: 15, fontWeight: '900', color: '#111A35', marginTop: 6 },
+  jobCard: { borderWidth: 1, borderColor: '#E7EAF0', borderRadius: 14, padding: 14, gap: 3 },
+  selected: { borderWidth: 2, borderColor: '#651FFF', backgroundColor: '#F6F3FF' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EEF0F4', paddingVertical: 10 },
+  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#F0EBFF', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#651FFF', fontWeight: '900' },
+  personInfo: { flex: 1, gap: 2 },
+  name: { fontSize: 16, fontWeight: '800', color: '#111A35' },
+  score: { fontSize: 12, fontWeight: '800', color: '#B7791F' },
+  muted: { fontSize: 13, color: '#788399' },
+  confirm: { backgroundColor: '#651FFF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
+  confirmOff: { opacity: 0.45 },
+  confirmText: { color: '#FFF', fontWeight: '900', fontSize: 12 },
+  action: { fontSize: 14, fontWeight: '800', color: '#651FFF' },
+  message: { fontWeight: '700', color: '#111A35' }
 });
