@@ -67,3 +67,11 @@ export function assignmentSchedule(assignment: Assignment): string {
  const end = new Date(assignment.endsAt ?? '');
  return Number.isFinite(end.getTime()) && end > start ? `${text} – ${end.toLocaleDateString('pt-BR') === start.toLocaleDateString('pt-BR') ? '' : end.toLocaleDateString('pt-BR')+' · '}${end.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}` : text;
 }
+
+// Opportunities exclude work already in the professional's schedule. Assignments carry no job id
+// on this screen, so the same title, start and place identify the same job.
+export function opportunitiesNotScheduled<T extends {title:string;startsAt?:string|null;location?:string|null}>(jobs:T[],assignments:Assignment[]):T[]{
+  const key=(x:{title:string;startsAt?:string|null;location?:string|null})=>[x.title.trim(),x.startsAt??'',(x.location??'').trim()].join('\u0000');
+  const mine=new Set(assignments.filter(a=>a.status!=='cancelled').map(key));
+  return jobs.filter(j=>!mine.has(key(j)));
+}
