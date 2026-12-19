@@ -541,7 +541,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/candidatos.tsx",
-          "sha": "e5f68ec17a307d71d0c115e191c3be480e24cd6b",
+          "sha": "0a3e2f5ffbaab1efee95bfa132462de4db434728",
           "mode": "100644"
         },
         {
@@ -572,7 +572,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/empresa.tsx",
-          "sha": "b34777148cfab0b167f1d4d6b61777e44a087900",
+          "sha": "3e47ba8d74c3c3206c6095127a36a87afd2874f7",
           "mode": "100644"
         },
         {
@@ -2304,7 +2304,7 @@
         },
         {
           "path": "apps/mobile/app/empresa.tsx",
-          "sha": "b34777148cfab0b167f1d4d6b61777e44a087900",
+          "sha": "3e47ba8d74c3c3206c6095127a36a87afd2874f7",
           "mode": "100644"
         }
       ],
@@ -2419,7 +2419,7 @@
         },
         {
           "path": "apps/mobile/app/candidatos.tsx",
-          "sha": "e5f68ec17a307d71d0c115e191c3be480e24cd6b",
+          "sha": "0a3e2f5ffbaab1efee95bfa132462de4db434728",
           "mode": "100644"
         }
       ],
@@ -3356,7 +3356,7 @@
     },
     {
       "path": "apps/mobile/app/candidatos.tsx",
-      "sha": "e5f68ec17a307d71d0c115e191c3be480e24cd6b",
+      "sha": "0a3e2f5ffbaab1efee95bfa132462de4db434728",
       "mode": "100644"
     },
     {
@@ -3401,7 +3401,7 @@
     },
     {
       "path": "apps/mobile/app/empresa.tsx",
-      "sha": "b34777148cfab0b167f1d4d6b61777e44a087900",
+      "sha": "3e47ba8d74c3c3206c6095127a36a87afd2874f7",
       "mode": "100644"
     },
     {
