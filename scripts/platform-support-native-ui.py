@@ -263,6 +263,9 @@ try:
     open_route('trabalhos');time.sleep(2);screenshot('42-professional-jobs',True)
     open_route('ganhos');time.sleep(2);screenshot('43-professional-earnings',True)
     open_route('perfil');wait('sem vínculo com empresa',scroll=True);screenshot('44-professional-profile',True)
+    command('seed-professional-assignment')
+    open_route('profissional-inicio');wait('Bartender',scroll=True);screenshot('45-professional-home-confirmed',True)
+    open_route('agenda');wait('Bartender');screenshot('46-professional-day-of-work',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')
     assert adb('shell','settings','get','system','font_scale').strip()=='1.3'
     adb('shell','am','force-stop',PACKAGE);open_route('ajuda-plataforma');wait('Ajuda à plataforma');screenshot('12-large-font')

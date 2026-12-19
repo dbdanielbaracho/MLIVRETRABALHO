@@ -6,7 +6,7 @@ import { authHeaders } from '../lib/session';
 import { apiUrl } from '../lib/api';
 import {runForSession} from '../lib/session-context';
 import { loadHomeCards,loadingHomeCards } from '../lib/home-cards';
-import { assignmentSchedule, assignmentsToday, availabilityState, loadProfessionalHome, loadingHome, nextAssignment, weeklyEarnings } from '../lib/professional-home';
+import { assignmentSchedule, availabilityState, loadProfessionalHome, loadingHome, nextAssignment, weeklyEarnings } from '../lib/professional-home';
 
 export default function ProfissionalInicio(){
  const [data,setData]=useState(loadingHome),[cards,setCards]=useState(loadingHomeCards),[retry,setRetry]=useState(0);
@@ -29,11 +29,10 @@ export default function ProfissionalInicio(){
  const failed=[...Object.values(data),...Object.values(cards)].some(section=>section.status==='error');
  const money=(cents:number)=>'R$ '+(cents/100).toFixed(2).replace('.',',');
  return <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.content}>
- <View style={s.brandRow}><Text style={s.brand}>MLIVRE<Text style={s.purple}>TRABALHO</Text></Text><Link href="/notificacoes" asChild><Pressable accessibilityRole="button" accessibilityLabel="Abrir notificações"><Text style={s.bell}>♧</Text></Pressable></Link></View>
- <Text style={s.greeting}>{name?'Olá, '+name+'!':'Olá!'}</Text><Text style={s.subtitle}>{now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</Text>
+ <View style={s.brandRow}><Text style={s.brand}>MLIVRE<Text style={s.purple}>TRABALHO</Text></Text><Link href="/notificacoes" asChild><Pressable accessibilityRole="button" accessibilityLabel="Abrir notificações"><Text style={s.bell}>🔔</Text></Pressable></Link></View>
+ <Text style={s.greeting}>{name?'Olá, '+name+'! 👋':'Olá! 👋'}</Text><Text style={s.subtitle}>{(d=>d.charAt(0).toUpperCase()+d.slice(1))(now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}).replace('.',''))}</Text>
  {data.profile.status==='loading'&&<Text style={s.small}>Carregando perfil…</Text>}
  {data.profile.status==='error'&&<Text style={s.error}>Não foi possível carregar seu perfil.</Text>}
- {data.assignments.status==='ready'?<Text style={s.small}>{assignmentsToday(data.assignments.data,now)} trabalhos hoje</Text>:null}
  {failed&&<View accessibilityLiveRegion="polite"><Text style={s.error}>Alguns dados não puderam ser carregados.</Text><Pressable accessibilityRole="button" onPress={()=>setRetry(value=>value+1)} style={s.retry}><Text style={s.purple}>Tentar novamente</Text></Pressable></View>}
  <Text style={s.heading}>Próximo trabalho</Text>
  {data.assignments.status==='ready'?<Link href="/agenda" asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={next?'Abrir agenda: '+next.title:'Abrir agenda'}>

@@ -32,6 +32,18 @@ async function command(name){
    const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
    await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) SELECT $1,'Garçom','open','Garçom','São Paulo','Native synthetic venue',date_trunc('day',now())+interval '1 day 21 hours',date_trunc('day',now())+interval '2 days 4 hours',28000 WHERE NOT EXISTS(SELECT 1 FROM company_jobs WHERE tenant_id=$1)",[tenant.tenant_id]);
   }
+  else if(name==='seed-professional-assignment'){
+   // Confirmed work for the synthetic professional through the real API: profile, interest, company confirmation.
+   const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
+   await request(info.actual,info.accounts.pro,'PUT','/v1/professional-profile',{displayName:'Native Professional',homeCity:'São Paulo',primaryRole:'Bartender'});
+   const job=(await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) SELECT $1,'Bartender','open','Bartender','São Paulo','Native synthetic venue',date_trunc('day',now())+interval '1 day 18 hours',date_trunc('day',now())+interval '2 days 1 hour',25000 WHERE NOT EXISTS(SELECT 1 FROM company_jobs WHERE tenant_id=$1 AND title='Bartender') RETURNING id",[tenant.tenant_id])).rows[0];
+   if(job){
+    await request(info.actual,info.accounts.pro,'POST','/v1/jobs/'+job.id+'/interest',undefined);
+    const profile=(await db.query('SELECT id FROM professional_profiles WHERE identity_id=$1',[info.accounts.pro.id])).rows[0];assert.ok(profile);
+    const r=await fetch(info.actual+'/v1/company/jobs/'+job.id+'/confirm',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+info.accounts.company.token,'x-tenant-id':tenant.tenant_id,'content-type':'application/json'},body:JSON.stringify({professionalId:profile.id})});
+    assert.ok(r.status===200||r.status===201,'company_confirm_'+r.status);
+   }
+  }
   else if(name==='seed-history'){
    for(let i=0;i<21;i++){const body={category:'other',description:'Native_history_'+i},intent=await request(info.actual,info.accounts.pro,'POST','/v1/me/platform-support/intent',body);const r=await fetch(info.actual+'/v1/me/platform-support',{method:'POST',headers:{authorization:'Bearer '+info.accounts.pro.token,'content-type':'application/json','idempotency-key':intent.requestKey},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});assert.equal(r.status,201);}
   }else if(name==='check-recovery'){
