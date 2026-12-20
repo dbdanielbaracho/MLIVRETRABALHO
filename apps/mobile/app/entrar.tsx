@@ -40,6 +40,7 @@ export default function Entrar() {
         <TextInput accessibilityLabel="Senha" secureTextEntry editable={!busy} maxLength={128} value={password} onChangeText={setPassword} placeholder="Senha" placeholderTextColor="#7A8495" style={s.input} />
         <Pressable disabled={busy} accessibilityState={{disabled:busy,busy}} onPress={() => void signin()} style={s.button} accessibilityRole="button"><Text style={s.buttonText}>{busy?'Entrando…':'Entrar'}</Text></Pressable>
         {message ? <Text style={s.message}>{message}</Text> : null}
+        <Link href="/esqueci-senha" style={s.forgot}>Esqueci minha senha</Link>
         <Link href="/" style={s.back}>Voltar</Link>
       </ScrollView>
     </SafeAreaView>
@@ -58,6 +59,7 @@ const s = StyleSheet.create({
   button: { padding: 16, backgroundColor: '#651FFF', borderRadius: 12, alignItems: 'center', marginTop: 4 },
   buttonText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
   message: { color: '#B42318', fontSize: 14 },
+  forgot: { color: '#651FFF', fontSize: 15, fontWeight: '800' },
   back: { color: '#651FFF', fontSize: 15, fontWeight: '800', textAlign: 'center', padding: 10 }
 });
 

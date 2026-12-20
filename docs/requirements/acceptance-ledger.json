@@ -232,7 +232,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
+          "sha": "29868fcff1c1c68c30c7c7f8d7624fe930fad7bc",
           "mode": "100644"
         }
       ],
@@ -263,7 +263,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
+          "sha": "29868fcff1c1c68c30c7c7f8d7624fe930fad7bc",
           "mode": "100644"
         }
       ],
@@ -1236,7 +1236,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
+          "sha": "8a49d1f57a343529fe7d07e7ca12fd1fc21ab506",
           "mode": "100644"
         },
         {
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "f361916ad1cc22b949230afebff178e53868b874",
+          "sha": "2d5f4aac82ee1940a32959950226ae80fdaa09e5",
           "mode": "100644"
         }
       ],
@@ -1537,7 +1537,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
+          "sha": "29868fcff1c1c68c30c7c7f8d7624fe930fad7bc",
           "mode": "100644"
         }
       ],
@@ -2719,7 +2719,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
+          "sha": "29868fcff1c1c68c30c7c7f8d7624fe930fad7bc",
           "mode": "100644"
         }
       ],
@@ -3321,7 +3321,7 @@
   "protectedInputs": [
     {
       "path": ".github/workflows/ci.yml",
-      "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
+      "sha": "8a49d1f57a343529fe7d07e7ca12fd1fc21ab506",
       "mode": "100644"
     },
     {
@@ -3406,7 +3406,7 @@
     },
     {
       "path": "apps/mobile/app/entrar.tsx",
-      "sha": "ec7c7914f5f2f310e905bff8b81103c4be433357",
+      "sha": "fcaa4bb8e81984f954c25d79958377a28a5e380f",
       "mode": "100644"
     },
     {
@@ -6279,7 +6279,7 @@
         },
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "60edd92ab09765c82c37fa41f03f6bbada3bccc2",
+          "sha": "29868fcff1c1c68c30c7c7f8d7624fe930fad7bc",
           "mode": "100644",
           "type": "blob"
         },
@@ -6461,7 +6461,7 @@
         },
         {
           "path": "apps/api/src/app.module.ts",
-          "sha": "c9e22455660ee1603220acb92ba53731c852f4c4",
+          "sha": "de437ec616ce9bc0d9bc81b3293960dea35a70a5",
           "mode": "100644",
           "type": "blob"
         },
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "11833e22916aeb044e32f7289aed9c404bee8bb6",
+            "sha": "d05c1c638ccae88e49e62b78d1a1b5ad6f14411a",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "f361916ad1cc22b949230afebff178e53868b874",
+            "sha": "2d5f4aac82ee1940a32959950226ae80fdaa09e5",
             "mode": "100644",
             "type": "blob"
           },
@@ -7103,7 +7103,7 @@
           },
           {
             "path": ".github/workflows/ci.yml",
-            "sha": "6a876c721e895c1c99f9cf7696d5df8c7b2a7f1c",
+            "sha": "8a49d1f57a343529fe7d07e7ca12fd1fc21ab506",
             "mode": "100644",
             "type": "blob"
           }

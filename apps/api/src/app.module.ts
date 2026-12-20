@@ -13,6 +13,7 @@ import { ProfessionalProfileController } from './professional-profile.controller
 import { PreferencesController } from './preferences.controller';
 import { PixKeyController } from './pix-key.controller';
 import { AsaasWebhookController, CompanyInvoicesController, PlatformPixService } from './platform-pix.controller';
+import { PasswordResetController, PasswordResetMailer } from './password-reset.controller';
 import { CompanyPixSettlementController, ProfessionalPixConfirmationController } from './pix-settlement.controller';
 import { WorkAssignmentsController } from './work-assignments.controller';
 import { EarningsController } from './earnings.controller';
@@ -68,6 +69,7 @@ import { CancellationController } from './cancellation.controller';
     ProfessionalPixConfirmationController,
     CompanyInvoicesController,
     AsaasWebhookController,
+    PasswordResetController,
     WorkAssignmentsController,
     EarningsController,
     WorkPassportController,
@@ -107,7 +109,7 @@ import { CancellationController } from './cancellation.controller';
     VerticalPacksController,
     CancellationController
   ],
-  providers: [DatabaseService, AuthService, PlatformSupportDatabases, PlatformPixService]
+  providers: [DatabaseService, AuthService, PlatformSupportDatabases, PlatformPixService, PasswordResetMailer]
 })
 export class AppModule {}
 

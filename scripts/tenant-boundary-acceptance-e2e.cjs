@@ -11,7 +11,7 @@ const tenantTables=['assignment_cancellations','assignment_pix_settlements','com
 // These are not assigned an artificial tenant: authentication/identity APIs enforce their owner.
 const otherScopes={
  platform_support_administrators:'PLATFORM',platform_support_capability:'PLATFORM',platform_support_operators:'PLATFORM',platform_support_intents:'PROFESSIONAL_OWNED',platform_support_cases:'PROFESSIONAL_OWNED',platform_support_assignments:'PLATFORM',platform_support_responses:'PLATFORM',platform_support_audit:'PLATFORM',
- tenants:'PLATFORM',identities:'PLATFORM',sessions:'PLATFORM',auth_signin_limits:'PLATFORM',terms_acceptances:'PLATFORM',taxonomy_roles:'PLATFORM',schema_migrations:'PLATFORM',
+ tenants:'PLATFORM',identities:'PLATFORM',sessions:'PLATFORM',auth_signin_limits:'PLATFORM',password_reset_codes:'PLATFORM',terms_acceptances:'PLATFORM',taxonomy_roles:'PLATFORM',schema_migrations:'PLATFORM',
  privacy_legal_holds:'PLATFORM',privacy_requests:'PLATFORM',privacy_retention_runs:'PLATFORM',privacy_legal_hold_reviews:'PLATFORM',
  professional_profiles:'PROFESSIONAL_OWNED',professional_preferences:'PROFESSIONAL_OWNED',professional_pix_keys:'PROFESSIONAL_OWNED',professional_capabilities:'PROFESSIONAL_OWNED',professional_availability_network:'PROFESSIONAL_OWNED',
  marketplace_jobs:'NETWORK_SHARED',marketplace_interests:'NETWORK_SHARED',marketplace_company_reputation:'NETWORK_SHARED'
@@ -38,7 +38,7 @@ function inventory(){
  const registered=module.match(/controllers:\s*\[([^\]]+)\]/s)?.[1].match(/\w+Controller/g);
  assert.deepEqual([...controllers].sort(),[...registered].sort(),'Every registered controller must be inventoried');
  check(new Set(routes.map(r=>r.method+' '+r.path)).size===routes.length,'unique_routes');
- check(controllers.length===52&&routes.length===130&&routes.filter(r=>r.tenantHeader).length===82,'review_scope_drift_requires_explicit_reconciliation');
+ check(controllers.length===53&&routes.length===132&&routes.filter(r=>r.tenantHeader).length===82,'review_scope_drift_requires_explicit_reconciliation');
  return{controllers,routes,sources};
 }
 async function main(){
