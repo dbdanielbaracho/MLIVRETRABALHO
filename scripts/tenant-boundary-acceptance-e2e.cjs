@@ -38,7 +38,7 @@ function inventory(){
  const registered=module.match(/controllers:\s*\[([^\]]+)\]/s)?.[1].match(/\w+Controller/g);
  assert.deepEqual([...controllers].sort(),[...registered].sort(),'Every registered controller must be inventoried');
  check(new Set(routes.map(r=>r.method+' '+r.path)).size===routes.length,'unique_routes');
- check(controllers.length===53&&routes.length===132&&routes.filter(r=>r.tenantHeader).length===82,'review_scope_drift_requires_explicit_reconciliation');
+ check(controllers.length===53&&routes.length===133&&routes.filter(r=>r.tenantHeader).length===82,'review_scope_drift_requires_explicit_reconciliation');
  return{controllers,routes,sources};
 }
 async function main(){

@@ -182,33 +182,45 @@ export default function Home(){
   const [trabalhosView,setTrabalhosView]=useState<TrabalhosView>('vagas');
   const [teamTab,setTeamTab]=useState<'recomendados'|'disponiveis'>('recomendados');
   const [equipeView,setEquipeView]=useState<'profissionais'|'favoritos'|'equipes'>('profissionais');
-  const [resetStep,setResetStep]=useState<'email'|'code'>('email');
+  const [resetStep,setResetStep]=useState<'email'|'code'|'password'>('email');
   const [resetEmail,setResetEmail]=useState('');
   const [authNotice,setAuthNotice]=useState('');
-  // "Esqueci minha senha": e-mail → 6-digit code → new password (API answers the same for unknown e-mails).
+  // "Esqueci minha senha" in 3 steps: e-mail → code (checked by the API) → new password.
+  // The API answers the same for unknown e-mails, and the new password is accepted only with the right code.
   async function requestReset(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setError('');setAuthNotice('');const email=String(new FormData(event.currentTarget).get('email')??'').trim();
     setLoading(true);
     try{
       const response=await fetch(`${API}/v1/auth/password-reset/request`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email}),signal:AbortSignal.timeout(READ_TIMEOUT_MS)});
-      if(response.status===202){setResetEmail(email);setResetStep('code');setAuthNotice('Se houver uma conta com este e-mail, enviamos um código de 6 dígitos. Confira também a caixa de spam.');}
+      if(response.status===202){setResetEmail(email);setResetCode('');setResetStep('code');setAuthNotice('Se houver uma conta com este e-mail, enviamos um código de 6 dígitos. Confira também a caixa de spam.');}
       else setError(response.status===400?'Confira o e-mail digitado.':response.status===503?'A recuperação de senha está indisponível no momento. Tente mais tarde.':'Não foi possível enviar agora. Tente novamente.');
     }catch{setError('Não foi possível enviar agora. Tente novamente.');}finally{setLoading(false);}
   }
-  async function confirmReset(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();setError('');const fd=new FormData(event.currentTarget);const code=String(fd.get('code')??'').trim(),newPassword=String(fd.get('newPassword')??''),confirmPassword=String(fd.get('confirmPassword')??'');
+  async function verifyReset(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();setError('');setAuthNotice('');const code=String(new FormData(event.currentTarget).get('code')??'').trim();
     if(!/^\d{6}$/.test(code)){setError('O código tem 6 dígitos.');return;}
+    setLoading(true);
+    try{
+      const response=await fetch(`${API}/v1/auth/password-reset/verify`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:resetEmail,code}),signal:AbortSignal.timeout(READ_TIMEOUT_MS)});
+      if(response.ok){setResetCode(code);setResetStep('password');setAuthNotice('Código confirmado. Agora crie a nova senha.');}
+      else setError('Código inválido ou vencido. Confira o e-mail ou peça um novo código.');
+    }catch{setError('Não foi possível conferir o código agora. Tente novamente.');}finally{setLoading(false);}
+  }
+  async function confirmReset(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();setError('');const fd=new FormData(event.currentTarget);const newPassword=String(fd.get('newPassword')??''),confirmPassword=String(fd.get('confirmPassword')??'');
+    if(!/^\d{6}$/.test(resetCode)){setResetStep('code');return;}
     if(newPassword.length<8){setError('A nova senha precisa ter pelo menos 8 caracteres.');return;}
     if(newPassword!==confirmPassword){setError('As senhas não conferem.');return;}
     setLoading(true);
     try{
-      const response=await fetch(`${API}/v1/auth/password-reset/confirm`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:resetEmail,code,newPassword}),signal:AbortSignal.timeout(READ_TIMEOUT_MS)});
-      if(response.ok){setAuthMode('signin');setResetStep('email');setAuthNotice('Senha alterada. Entre com a nova senha.');}
-      else setError('Código inválido ou vencido. Peça um novo código se precisar.');
-    }catch{setError('Não foi possível confirmar agora. Tente novamente.');}finally{setLoading(false);}
+      const response=await fetch(`${API}/v1/auth/password-reset/confirm`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:resetEmail,code:resetCode,newPassword}),signal:AbortSignal.timeout(READ_TIMEOUT_MS)});
+      if(response.ok){setResetCode('');setAuthMode('signin');setResetStep('email');setAuthNotice('Senha alterada. Entre com a nova senha.');}
+      else{setResetCode('');setResetStep('code');setAuthNotice('');setError('O código venceu ou já foi usado. Peça um novo código.');}
+    }catch{setError('Não foi possível salvar agora. Tente novamente.');}finally{setLoading(false);}
   }
   const [companyNames,setCompanyNames]=useState<Record<string,string>>({});
   const [paymentSummary,setPaymentSummary]=useState<PaymentSummary|null>(null);
+  const [resetCode,setResetCode]=useState('');
   async function signin(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
@@ -360,15 +372,16 @@ export default function Home(){
   if(!session)return <main className="authPage"><section className="authCard">
     <p className="brand">MLIVRE<span>TRABALHO</span></p>
     <h1>{authMode==='signin'?'Entrar':authMode==='signup'?'Criar conta de empresa':'Esqueci minha senha'}</h1>
-    <p className="muted">{authMode==='reset'?(resetStep==='email'?'Informe o e-mail da sua conta. Vamos enviar um código de 6 dígitos.':`Digite o código enviado para ${resetEmail} e crie uma nova senha.`):'Console da empresa'}</p>
+    <p className="muted">{authMode==='reset'?(resetStep==='email'?'Informe o e-mail da sua conta. Vamos enviar um código de 6 dígitos.':resetStep==='code'?`Digite o código de 6 dígitos enviado para ${resetEmail}.`:'Crie a nova senha da sua conta.'):'Console da empresa'}</p>
     {authMode==='signin'?<form onSubmit={signin}><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="current-password"/></label><button className="appButton" disabled={loading}>{loading?'ENTRANDO…':'ENTRAR'}</button></form>
     :authMode==='signup'?<form onSubmit={signup}><label>Nome da empresa<input name="workspaceName" required maxLength={120} autoComplete="organization"/></label><label>E-mail<input name="email" type="email" required autoComplete="username"/></label><label>Senha<input name="password" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button className="appButton" disabled={loading}>{loading?'CRIANDO CONTA…':'CRIAR CONTA DE EMPRESA'}</button></form>
     :resetStep==='email'?<form onSubmit={requestReset}><label>E-mail<input name="email" type="email" required autoComplete="username" defaultValue={resetEmail}/></label><button className="appButton" disabled={loading}>{loading?'ENVIANDO…':'ENVIAR CÓDIGO'}</button></form>
-    :<form onSubmit={confirmReset}><label>Código<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" placeholder="000000"/></label><label>Nova senha<input name="newPassword" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar nova senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button className="appButton" disabled={loading}>{loading?'SALVANDO…':'SALVAR NOVA SENHA'}</button></form>}
+    :resetStep==='code'?<form onSubmit={verifyReset}><label>Código<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="one-time-code" placeholder="000000"/></label><button className="appButton" disabled={loading}>{loading?'CONFERINDO…':'CONFIRMAR CÓDIGO'}</button></form>
+    :<form onSubmit={confirmReset}><label>Nova senha<input name="newPassword" type="password" required minLength={8} autoComplete="new-password"/></label><label>Confirmar nova senha<input name="confirmPassword" type="password" required minLength={8} autoComplete="new-password"/></label><button className="appButton" disabled={loading}>{loading?'SALVANDO…':'SALVAR NOVA SENHA'}</button></form>}
     {authNotice&&<p className="notice" aria-live="polite">{authNotice}</p>}{error&&<p role="alert" className="error">{error}</p>}
     <div className="authLinks">
-      {authMode==='signin'?<button type="button" className="textButton" disabled={loading} onClick={()=>{setError('');setAuthNotice('');setResetStep('email');setAuthMode('reset');}}>Esqueci minha senha</button>:null}
-      {authMode==='reset'&&resetStep==='code'?<button type="button" className="textButton" disabled={loading} onClick={()=>{setError('');setAuthNotice('');setResetStep('email');}}>Enviar outro código</button>:null}
+      {authMode==='signin'?<button type="button" className="textButton" disabled={loading} onClick={()=>{setError('');setAuthNotice('');setResetCode('');setResetStep('email');setAuthMode('reset');}}>Esqueci minha senha</button>:null}
+      {authMode==='reset'&&resetStep!=='email'?<button type="button" className="textButton" disabled={loading} onClick={()=>{setError('');setAuthNotice('');setResetCode('');setResetStep('email');}}>Enviar outro código</button>:null}
       <button type="button" className="textButton" disabled={loading} onClick={()=>{setError('');setAuthNotice('');setAuthMode(authMode==='signin'?'signup':'signin');}}>{authMode==='signin'?'Não tem conta? Criar conta de empresa':'Voltar para entrar'}</button>
     </div>
   </section></main>;

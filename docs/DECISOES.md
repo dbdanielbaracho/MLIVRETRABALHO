@@ -3,6 +3,7 @@
 Uma linha por decisão, mais recente no topo. Formato: data — decisão — motivo.
 
 - 2026-12-19 — "Esqueci minha senha" por código de 6 dígitos enviado por e-mail (Resend, domínio mlivretrabalho.predibeacon.com): vale 15 min, 5 tentativas, uso único, até 3 por hora; mesma resposta para e-mail inexistente; ao trocar a senha todas as sessões são encerradas. — Não havia recuperação de senha.
+- 2026-12-20 — Recuperação de senha em 3 telas separadas: e-mail → código (conferido pela API em `/v1/auth/password-reset/verify`, sem consumir; erros contam nas 5 tentativas) → nova senha. — Pedir código e senha na mesma tela parecia pular a verificação.
 - 2026-12-19 — Verificação visual das telas é feita com prints reais tirados pelo CI: navegador (console web) e emulador Android (app). — Cumpre o "Visual Truth Gate" sem depender de aparelho físico.
 - 2026-12-19 — Uma vaga é uma posição (um profissional). "Quantidade" no Publicar trabalho do web cria N vagas iguais; "Faltam N profissionais" conta vagas abertas sem profissional. No app, a quantidade ainda é 1 por publicação. — O banco não tem quantidade por vaga; nada de número inventado.
 - 2026-12-19 — Itens do desenho que o sistema não tem ficam fora até existirem: "Repete este trabalho", "Enviar lembrete", nota/quantidade de trabalhos por candidato e "Pagamento garantido em até 2h". — Não prometer o que não funciona.

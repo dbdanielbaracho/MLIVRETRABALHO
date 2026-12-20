@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Mailer,MailerError,passwordResetMail} from './mailer';
-import {codeHash,resetConfirmInput,resetEmailInput} from './password-reset.controller';
+import {codeHash,resetConfirmInput,resetEmailInput,resetVerifyInput} from './password-reset.controller';
 
 const json=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 
@@ -34,5 +34,7 @@ test('reset inputs are validated and normalized',()=>{
   assert.deepEqual(resetConfirmInput({email:'A@b.co',code:' 012345 ',newPassword:'nova-senha-1'}),{email:'a@b.co',code:'012345',newPassword:'nova-senha-1'});
   for(const bad of [{email:'a@b.co',code:'12345',newPassword:'nova-senha-1'},{email:'a@b.co',code:'abcdef',newPassword:'nova-senha-1'},{email:'a@b.co',code:'123456',newPassword:'curta'},{email:'a@b.co',code:'123456',newPassword:'nova-senha-1',extra:1},null,[]])
     assert.equal(resetConfirmInput(bad),null,JSON.stringify(bad));
+  assert.deepEqual(resetVerifyInput({email:'A@b.co',code:'012345'}),{email:'a@b.co',code:'012345'});
+  for(const bad of [{email:'a@b.co',code:'1234'},{email:'a@b.co',code:'123456',newPassword:'nova-senha-1'},{code:'123456'},null])assert.equal(resetVerifyInput(bad),null,JSON.stringify(bad));
   assert.equal(codeHash('s','123456').length,64);assert.notEqual(codeHash('s1','123456'),codeHash('s2','123456'));
 });
