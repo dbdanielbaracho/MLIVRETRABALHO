@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "5847c71d1bebc522b7f524ab8486b3ce39f87c80",
+          "sha": "c7f0c9c29c8118106f69a480e9dc74678e62d98c",
           "mode": "100644"
         }
       ],
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "5847c71d1bebc522b7f524ab8486b3ce39f87c80",
+            "sha": "c7f0c9c29c8118106f69a480e9dc74678e62d98c",
             "mode": "100644",
             "type": "blob"
           },
