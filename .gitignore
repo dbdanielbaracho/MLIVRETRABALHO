@@ -11,3 +11,4 @@ coverage/
 .expo/
 apps/mobile/android/
 artifacts/
+__pycache__/
