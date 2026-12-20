@@ -239,7 +239,7 @@ async function main(){
   for(const [method,path,body]of [['GET','/v1/company/members'],['GET','/v1/company/payment-events'],['GET','/v1/company/safety-cases'],['POST','/v1/verification/business/request'],['POST','/v1/company/integrity/cases',{assignmentId:assignment,kind:'other',evidence:'fixture'}]])await negative(pro,method,path,body,403);
   assert.deepEqual(await snapshot(owner.tenant),ownBefore,'Rejected commands must not change owned tenant rows');assert.deepEqual(await snapshot(foreign.tenant),foreignBefore,'Other tenant rows must remain byte-equivalent');assert.deepEqual(await security(),policiesBefore,'No security policy changes');
   scalar(await call(pro,'POST','/v1/auth/signout'),'ok',true);await negative(pro,'GET','/v1/me',undefined,401);await negative(retired,'GET','/v1/me',undefined,401);
-  assert.equal(positives.size,132);
+  assert.equal(positives.size,133);
   console.log('BACKEND_CONTRACT_COVERAGE_OBSERVED '+JSON.stringify({controllers:53,routes:133,positiveRoutes:positives.size,negativeCases:negatives.length,requests,violations,routeContracts:catalog.routes.map(r=>({method:r.method,path:r.path,positiveRequests:positives.get(r.method+' '+r.path)})),controllerGitBlobs:catalog.sources}));
   assert.equal(violations.length,0,'Real HTTP contract violations require correction');
   openapi.finish(requests);
