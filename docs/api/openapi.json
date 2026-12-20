@@ -6973,6 +6973,96 @@
         },
         "description": "Payment provider callback authenticated by the asaas-access-token header (constant-time compare). PAYMENT_RECEIVED/PAYMENT_CONFIRMED mark the invoice paid, record captured events and send payouts; TRANSFER_DONE/TRANSFER_FAILED record payout_paid/payout_failed. Idempotent; unknown events are acknowledged with handled=false. 403 webhook_unauthorized; 400 webhook_amount_mismatch."
       }
+    },
+    "/v1/auth/password-reset/request": {
+      "post": {
+        "operationId": "post_v1_auth_password_reset_request",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "POST /v1/auth/password-reset/request",
+        "x-nest-controller": "PasswordResetController",
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetAccepted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Sends a 6-digit code by e-mail (15 minutes, single use, at most 3 per hour). Always 202 for a well-formed e-mail, whether or not an account exists. 400 invalid_email; 503 password_reset_unavailable when e-mail is not configured."
+      }
+    },
+    "/v1/auth/password-reset/confirm": {
+      "post": {
+        "operationId": "post_v1_auth_password_reset_confirm",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "POST /v1/auth/password-reset/confirm",
+        "x-nest-controller": "PasswordResetController",
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetDone"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "JSON error: invalid input/state, denied identity/role/membership, missing resource, conflict, throttle or unavailable dependency. Status and message remain the NestJS runtime contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Sets a new password with the code (5 attempts). Ends every session and clears the sign-in lock. 400 invalid_reset | invalid_or_expired_code (same answer for unknown e-mail, wrong or expired code)."
+      }
     }
   },
   "components": {
@@ -10679,6 +10769,67 @@
           "handled"
         ],
         "additionalProperties": true
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": true
+      },
+      "PasswordResetAccepted": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": true
+      },
+      "PasswordResetConfirm": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "8 to 128 characters.",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "newPassword"
+        ],
+        "additionalProperties": true
+      },
+      "PasswordResetDone": {
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "reset"
+        ],
+        "additionalProperties": true
       }
     }
   },
@@ -10703,6 +10854,7 @@
       "jobs.controller.ts": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
       "me.controller.ts": "5e655898870718c4644998d76e1524c4af6d2c15",
       "notifications.controller.ts": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+      "password-reset.controller.ts": "d5d2e2b5bf4f80ae22526192dcaa9c02c2bcba37",
       "payment-events.controller.ts": "3030f292e35b5fbeb7c1c1bc0cd74149ea6d6313",
       "payment-webhook.controller.ts": "81d39a81a9a93d556a8651d3492abc937f65a0f9",
       "pix-key.controller.ts": "bbab338ffbda71300525ebb04742a55b6c826409",

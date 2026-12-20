@@ -138,6 +138,12 @@ async function capture(label){
  await cdp('Page.navigate',{url:web.href});
  await until('!!document.querySelector("input[name=email]")','login render');
  await capture('login');
+ // "Esqueci minha senha" screen (app style); no request is sent here.
+ await click('Array.from(document.querySelectorAll("button")).find(x=>x.textContent==="Esqueci minha senha")');
+ await until('document.querySelector("h1")?.textContent==="Esqueci minha senha"&&!!document.querySelector("input[name=email]")','reset screen');
+ await capture('forgot-password');
+ await click('Array.from(document.querySelectorAll("button")).find(x=>x.textContent==="Voltar para entrar")');
+ await until('document.querySelector("h1")?.textContent==="Entrar"','back to sign in');
  await signin(accounts[0].email,'WrongFixture123!');
  await until('!!document.querySelector("[role=alert]")&&!document.querySelector("form button").disabled','invalid login feedback');
  assert.ok(responses.some(x=>x.path==='/v1/auth/signin'&&x.status===401),'Actual401 required');

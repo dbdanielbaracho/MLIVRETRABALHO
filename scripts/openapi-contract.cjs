@@ -60,9 +60,9 @@ function contract(catalog,spec=JSON.parse(readFileSync(resolve(__dirname,'../doc
   for(const p of params){assert.ok(['path','query','header'].includes(p.in));if(p.in==='path')assert.equal(p.required,true);shape(p.schema,key+'/parameter');}
   assert.equal(params.some(p=>p.in==='header'&&p.name==='x-tenant-id'),row.tenantHeader,'Tenant parameter drift');
   if(row.tenantHeader){const optional=['GET /v1/assignments/mine','GET /v1/earnings/mine','GET /v1/notifications/mine','GET /v1/notifications/unread-count','GET /v1/safety-cases/mine','GET /v1/safety-appeals/mine','GET /v1/work-passport/mine','POST /v1/copilot/read'];assert.equal(params.find(p=>p.name==='x-tenant-id'&&p.in==='header').required,!optional.includes(key),'Tenant requiredness drift');}
-  const anonymous=['GET /v1/health/ready','GET /v1/vertical-packs','GET /v1/vertical-packs/:id','GET /v1/taxonomy/roles','POST /v1/auth/signup','POST /v1/auth/signin'].includes(key);
+  const anonymous=['GET /v1/health/ready','GET /v1/vertical-packs','GET /v1/vertical-packs/:id','GET /v1/taxonomy/roles','POST /v1/auth/signup','POST /v1/auth/signin','POST /v1/auth/password-reset/request','POST /v1/auth/password-reset/confirm'].includes(key);
   const expected=anonymous?[]:key==='POST /v1/payments/webhook'?[{webhookSignature:[],webhookTimestamp:[]}]:key==='POST /v1/webhooks/asaas'?[{asaasAccessToken:[]}]:[{session:[]}];assert.deepEqual(op.security??spec.security,expected,'Authentication contract drift');
-  const success=method==='post'&&nest!=='/v1/privacy/deactivate'&&nest!=='/v1/webhooks/asaas'?'201':'200';assert.ok(op.responses[success]?.content?.['application/json']?.schema,'Successful JSON contract required');
+  const success=nest==='/v1/auth/password-reset/request'?'202':method==='post'&&nest!=='/v1/privacy/deactivate'&&nest!=='/v1/webhooks/asaas'&&nest!=='/v1/auth/password-reset/confirm'?'201':'200';assert.ok(op.responses[success]?.content?.['application/json']?.schema,'Successful JSON contract required');
   for(const [status,res]of Object.entries(op.responses)){assert.ok(status==='default'||/^[1-5]\d{2}$/.test(status));assert.ok(res.description);shape(res.content['application/json'].schema,key+'/response/'+status);}
   if(op.requestBody)shape(op.requestBody.content['application/json'].schema,key+'/body');
  }
