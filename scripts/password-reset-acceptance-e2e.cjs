@@ -39,6 +39,15 @@ async function passwordResetJourney({db,call,negative}){
  await negative(null,'POST','/v1/auth/password-reset/confirm',{email,code:first.code,newPassword:'curta'},400);
  await call(actor,'GET','/v1/me',undefined,200);
 
+ // Step 2 of the screen: the code is checked before any new password is asked.
+ // A wrong code is refused (and counts as an attempt); the right one is accepted without being used up.
+ await negative(null,'POST','/v1/auth/password-reset/verify',{email,code:wrong},400);
+ await negative(null,'POST','/v1/auth/password-reset/verify',{email:unknown,code:first.code},400);
+ await negative(null,'POST','/v1/auth/password-reset/verify',{email,code:first.code,newPassword},400);
+ assert.deepEqual(await call(null,'POST','/v1/auth/password-reset/verify',{email,code:first.code},200),{valid:true});
+ assert.equal((await db.query("SELECT attempts FROM password_reset_codes c JOIN identities i ON i.id=c.identity_id WHERE i.email=$1 AND c.used_at IS NULL",[email])).rows[0].attempts,2);
+ await call(actor,'GET','/v1/me',undefined,200);
+
  // Confirm: new password works, old password and old sessions do not, the code is single use.
  assert.deepEqual(await call(null,'POST','/v1/auth/password-reset/confirm',{email,code:first.code,newPassword},200),{reset:true});
  await negative(actor,'GET','/v1/me',undefined,401);
@@ -54,9 +63,10 @@ async function passwordResetJourney({db,call,negative}){
 
  // Five wrong attempts retire the code.
  const second=await codeFor();
- for(let i=0;i<5;i++)await negative(null,'POST','/v1/auth/password-reset/confirm',{email,code:second.code==='999999'?'888888':'999999',newPassword:'mais-uma-senha'},400);
+ for(let i=0;i<5;i++)await negative(null,'POST',i%2?'/v1/auth/password-reset/verify':'/v1/auth/password-reset/confirm',i%2?{email,code:second.code==='999999'?'888888':'999999'}:{email,code:second.code==='999999'?'888888':'999999',newPassword:'mais-uma-senha'},400);
+ await negative(null,'POST','/v1/auth/password-reset/verify',{email,code:second.code},400);
  await negative(null,'POST','/v1/auth/password-reset/confirm',{email,code:second.code,newPassword:'mais-uma-senha'},400);
  await call(null,'POST','/v1/auth/signin',{email,password:newPassword},201);
- console.log('PASSWORD_RESET_HTTP_PG_PASS '+JSON.stringify({noEnumeration:true,providerFailureRetiresCode:true,hashedCodes:true,singleUse:true,sessionsRevoked:true,hourlyLimit:true,attemptLimit:true,simulatedProvider:true,production:false}));
+ console.log('PASSWORD_RESET_HTTP_PG_PASS '+JSON.stringify({noEnumeration:true,codeCheckedBeforePassword:true,providerFailureRetiresCode:true,hashedCodes:true,singleUse:true,sessionsRevoked:true,hourlyLimit:true,attemptLimit:true,simulatedProvider:true,production:false}));
 }
 module.exports={passwordResetJourney};
