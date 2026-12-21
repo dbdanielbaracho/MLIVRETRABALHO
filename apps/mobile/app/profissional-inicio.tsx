@@ -50,7 +50,7 @@ export default function ProfissionalInicio(){
  </Pressable></Link>:<View style={s.card}><Text style={data.assignments.status==='error'?s.error:s.place}>{data.assignments.status==='loading'?'Carregando…':'Não foi possível carregar seu próximo trabalho.'}</Text></View>}
 
  <View style={s.sectionRow}><Text style={s.section}>Oportunidades para você</Text><Link href="/trabalhos" style={s.seeAll}>Ver todas</Link></View>
- {cards.opportunities.status==='ready'?opportunity?<Link href="/trabalhos" asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={'Ver oportunidade: '+opportunity.title}>
+ {cards.opportunities.status==='ready'?opportunity?<Link href={{pathname:'/oportunidade',params:{id:opportunity.id}}} asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={'Ver oportunidade: '+opportunity.title}>
    <View style={s.oppTop}><Text style={s.oppWhen}>{opportunityWhen(opportunity.startsAt,opportunity.endsAt,now)??'Data a confirmar'}</Text><Pressable accessibilityRole="button" accessibilityLabel="Ocultar esta oportunidade" hitSlop={10} onPress={()=>setHidden(list=>[...list,opportunity.id])}><Icon name="close" size={16} color={FIG.muted}/></Pressable></View>
    <Text style={s.jobTitle}>{opportunity.title}</Text>
    {opportunity.location?.trim()?<Text style={s.venue}>{opportunity.location.trim()}</Text>:null}

@@ -267,6 +267,8 @@ try:
     open_route('profissional-inicio');wait('Bartender',scroll=True);screenshot('45-professional-home-confirmed',True)
     wait('Voltaram a te chamar',scroll=True);wait('Ganhos desta semana',scroll=True);screenshot('47-professional-home-bottom',True)
     open_route('agenda');wait('Bartender');screenshot('46-professional-day-of-work',True)
+    # Oportunidade (Figura 1, profissional › 2): opened from the Início card, as a person would.
+    open_route('profissional-inicio');wait('Oportunidades para você',scroll=True);tap('Garçom',True);wait('QUERO TRABALHAR');wait('Sobre a empresa');screenshot('48-professional-opportunity',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')
     assert adb('shell','settings','get','system','font_scale').strip()=='1.3'
     adb('shell','am','force-stop',PACKAGE);open_route('ajuda-plataforma');wait('Ajuda à plataforma');screenshot('12-large-font')

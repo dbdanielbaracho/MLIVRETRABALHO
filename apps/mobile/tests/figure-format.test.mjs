@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
+import {durationLabel,companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
 
 const now=new Date(2025,4,22,9,41); // Quinta, 22 de Mai (as in Figura 1)
 
@@ -31,4 +31,9 @@ test('company card date and shift as in the drawing',()=>{
  assert.equal(companyDayLabel(new Date(2025,4,24,12).toISOString(),now),'Sáb, 24 Mai');
  assert.equal(shiftRange(new Date(2025,4,23,18).toISOString(),new Date(2025,4,24,1).toISOString()),'18h - 01h');
  assert.equal(shiftRange(new Date(2025,4,23,21).toISOString(),null),'21h');assert.equal(shiftRange(null,null),'');
+});
+test('shift length chip',()=>{
+ assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,24,1).toISOString()),'7h');
+ assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,23,22,30).toISOString()),'4h30');
+ assert.equal(durationLabel(null,null),null);assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,23,17).toISOString()),null);
 });

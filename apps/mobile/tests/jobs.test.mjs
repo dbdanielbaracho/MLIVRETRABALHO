@@ -23,3 +23,15 @@ test('failed interest stays unconfirmed and the existing idempotent endpoint can
 });
 test('missing job identity prevents interest POST instead of calling a malformed route',async()=>{let calls=0;for(const id of ['',' '])assert.equal(await sendInterest(async()=>{calls++;return response({})},id),'error');assert.equal(calls,0);});
 test('successful HTTP cannot confirm interest without the actual professional identifier',async()=>{for(const professionalId of ['',' ',null])assert.equal(await sendInterest(async()=>response({jobId:'j',professionalId,status:'interested'}),'j'),'error');});
+
+test('reads the current interest of one job for the Oportunidade screen',async()=>{
+ const {readInterest}=await import('../lib/jobs.ts');
+ const reply=(ok,body)=>async()=>({ok,json:async()=>body});
+ assert.equal(await readInterest(reply(true,null),'j1'),'none');
+ assert.equal(await readInterest(reply(true,{jobId:'j1',professionalId:'p',status:'interested'}),'j1'),'interested');
+ assert.equal(await readInterest(reply(true,{jobId:'j1',professionalId:'p',status:'confirmed'}),'j1'),'confirmed');
+ assert.equal(await readInterest(reply(true,{jobId:'j1',professionalId:'p',status:'withdrawn'}),'j1'),'none');
+ assert.equal(await readInterest(reply(true,{jobId:'other',status:'interested'}),'j1'),'error');
+ assert.equal(await readInterest(reply(false,null),'j1'),'error');
+ assert.equal(await readInterest(async()=>{throw Error('offline')},'j1'),'error');
+});
