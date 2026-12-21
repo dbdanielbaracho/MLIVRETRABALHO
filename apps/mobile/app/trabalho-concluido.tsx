@@ -1,8 +1,8 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
-import {Pressable,SafeAreaView,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FIG,Icon} from '../components/figure';
+import {FIG,Icon,FigScreen} from '../components/figure';
 import {authHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
 import {runForSession} from '../lib/session-context';
@@ -54,7 +54,7 @@ export default function TrabalhoConcluido(){
  const when=work?.startsAt?(()=>{const d=new Date(work.startsAt);return `${d.getDate()} ${MONTH[d.getMonth()]}, ${clockRange(work.startsAt,work.endsAt).replace(/ \(.*\)$/,'')}`;})():null;
  const worked=work?workedLabel(work):null;
  const finished=work?.status==='completed';
- return <SafeAreaView style={s.screen}>
+ return <FigScreen>
   <View style={s.top}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={back}><Icon name="chevron-left" size={30} color={FIG.ink}/></Pressable></View>
   <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
    {state.status==='loading'?<Text style={s.muted}>Carregando…</Text>:null}
@@ -90,7 +90,7 @@ export default function TrabalhoConcluido(){
    </>:null}
   </ScrollView>
   {work?<View style={[s.footer,{paddingBottom:Math.max(insets.bottom,12)}]}><Pressable accessibilityRole="button" style={s.button} onPress={()=>router.replace('/ganhos')}><Text style={s.buttonText}>VER MEUS GANHOS</Text></Pressable></View>:null}
- </SafeAreaView>;
+ </FigScreen>;
 }
 
 const s=StyleSheet.create({

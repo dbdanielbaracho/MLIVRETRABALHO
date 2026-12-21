@@ -14,7 +14,7 @@ const fixtureData=path=>path==='/assignments/mine'?[assignment]:path==='/company
 function screen(kind,pauseLoad=false){
  const file=kind==='agenda'?'agenda.tsx':'empresa-inicio.tsx',name=kind==='agenda'?'Agenda':'EmpresaInicio';
  const source=fs.readFileSync(new URL('../app/'+file,import.meta.url),'utf8');
- const start=source.indexOf('export default function '+name+'('),anchor=kind==='agenda'?'\n return <SafeAreaView':'\n  return (\n    <SafeAreaView',end=source.indexOf(anchor);
+ const start=source.indexOf('export default function '+name+'('),anchor=kind==='agenda'?'\n return <SafeAreaView':'\n  return (\n    <FigScreen',end=source.indexOf(anchor);
  assert.ok(start>=0&&end>start);
  const prefix=stripTypeScriptTypes(source.slice(start,end).replace('export default ','')+'\n return {load,action};\n}',{mode:'strip'});
  const keys=['useState','useRef','useCallback','useFocusEffect','authHeaders','authenticatedTenantHeaders','clearSessionForAuthorization','apiUrl','router','optionalCoordinates','loadAgenda','assignmentState','submitAgendaAction','loadCompanyDashboard','loadingCompany','sameCompanyContext','rateCompletedAssignment','preferProfessional','setTimeout','clearTimeout','fetch'];

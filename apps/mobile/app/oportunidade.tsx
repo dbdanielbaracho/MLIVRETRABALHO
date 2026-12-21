@@ -1,8 +1,8 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
-import {Pressable,SafeAreaView,ScrollView,Share,StyleSheet,Text,View} from 'react-native';
+import {Pressable,ScrollView,Share,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FIG,Icon,type IconName} from '../components/figure';
+import {FIG,Icon,type IconName,FigScreen} from '../components/figure';
 import {authHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
 import {runForSession} from '../lib/session-context';
@@ -59,7 +59,7 @@ export default function Oportunidade(){
  const interest=state.status==='ready'?state.interest:'none';
  const label=sending?'ENVIANDO…':interest==='confirmed'?'TRABALHO CONFIRMADO':interest==='interested'?'INTERESSE ENVIADO':'QUERO TRABALHAR';
 
- return <SafeAreaView style={s.screen}>
+ return <FigScreen>
   <View style={s.top}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={back}><Icon name="arrow-left" size={26} color={FIG.ink}/></Pressable>{job?<Pressable accessibilityRole="button" accessibilityLabel="Compartilhar oportunidade" hitSlop={12} onPress={share}><Icon name="share-variant-outline" size={24} color={FIG.ink}/></Pressable>:null}</View>
   <ScrollView contentContainerStyle={s.content}>
    {state.status==='loading'?<Text style={s.muted}>Carregando…</Text>:null}
@@ -86,7 +86,7 @@ export default function Oportunidade(){
   {job?<View style={[s.footer,{paddingBottom:Math.max(insets.bottom,12)}]}>
    <Pressable accessibilityRole="button" disabled={sending||interest==='interested'||interest==='confirmed'} accessibilityState={{disabled:sending||interest!=='none'&&interest!=='error',busy:sending}} onPress={()=>void want()} style={[s.button,(interest==='interested'||interest==='confirmed')&&s.buttonDone]}><Text style={s.buttonText}>{label}</Text></Pressable>
   </View>:null}
- </SafeAreaView>;
+ </FigScreen>;
 }
 
 const s=StyleSheet.create({

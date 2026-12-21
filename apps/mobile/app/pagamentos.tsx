@@ -1,13 +1,13 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect} from 'expo-router';
-import {Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {authenticatedTenantHeaders} from '../lib/session';
 import {runForSession} from '../lib/session-context';
 import {apiUrl} from '../lib/api';
 import {loadReconciliation,moneyOrMissing} from '../lib/company-readonly';
 import {InvoicesPanel} from '../components/InvoicesPanel';
 import {CompanyNav} from '../components/CompanyNav';
-import {FIG,Icon} from '../components/figure';
+import {FIG,Icon,FigScreen} from '../components/figure';
 import type {Reconciliation,ReadResult} from '../lib/company-readonly';
 const statusLabel: Record<Reconciliation['reconciliationStatus'], string> = {
   no_earning: 'Sem lançamento de ganho',
@@ -27,7 +27,7 @@ export default function Pagamentos(){
  },[retry]));
  const [tab,setTab]=useState<'faturas'|'historico'>('faturas');
   return (
-    <SafeAreaView style={s.screen}>
+    <FigScreen>
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-conta')}><Icon name="chevron-left" size={30} color={FIG.ink}/></Pressable>
@@ -55,7 +55,7 @@ export default function Pagamentos(){
         </>}
       </ScrollView>
       <CompanyNav current="/empresa-conta"/>
-    </SafeAreaView>
+    </FigScreen>
   );
 }
 

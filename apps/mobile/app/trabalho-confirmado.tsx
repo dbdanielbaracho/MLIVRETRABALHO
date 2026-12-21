@@ -1,8 +1,8 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
-import {Linking,Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Linking,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FIG,Icon} from '../components/figure';
+import {FIG,Icon,FigScreen} from '../components/figure';
 import {authHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
 import {runForSession} from '../lib/session-context';
@@ -47,7 +47,7 @@ export default function TrabalhoConfirmado(){
  const address=work?[work.location?.trim(),work.workCity?.trim()].filter(Boolean):[];
  function addToCalendar(){if(!work?.startsAt)return;void Linking.openURL(calendarUrl({title:work.title+(work.location?' — '+work.location:''),startsAt:work.startsAt,endsAt:work.endsAt,place:address.join(', '),details:'Trabalho confirmado pelo MLIVRETRABALHO.'}));}
 
- return <SafeAreaView style={s.screen}>
+ return <FigScreen>
   <View style={s.top}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={back}><Icon name="arrow-left" size={26} color={FIG.ink}/></Pressable></View>
   <ScrollView contentContainerStyle={s.content}>
    {state.status==='loading'?<Text style={s.muted}>Carregando…</Text>:null}
@@ -75,7 +75,7 @@ export default function TrabalhoConfirmado(){
    </>:null}
   </ScrollView>
   {work?<View style={[s.footer,{paddingBottom:Math.max(insets.bottom,12)}]}><Pressable accessibilityRole="button" style={s.button} onPress={()=>router.push({pathname:'/dia-do-trabalho',params:{id:work.id}})}><Text style={s.buttonText}>VER DETALHES</Text></Pressable></View>:null}
- </SafeAreaView>;
+ </FigScreen>;
 }
 
 const s=StyleSheet.create({

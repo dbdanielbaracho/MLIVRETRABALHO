@@ -1,7 +1,7 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
-import {Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View} from 'react-native';
-import {FIG,Icon,type IconName} from '../components/figure';
+import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {FIG,Icon,type IconName,FigScreen} from '../components/figure';
 import {ProfessionalNav} from '../components/ProfessionalNav';
 import {authHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
@@ -57,7 +57,7 @@ export default function DiaDoTrabalho(){
 
  const back=()=>router.canGoBack()?router.back():router.replace('/trabalhos');
  const work=state.status==='ready'?state.work:null,step=work?STEP[work.status]:undefined;
- return <SafeAreaView style={s.screen}>
+ return <FigScreen>
   <View style={s.top}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={back} style={s.backButton}><Icon name="chevron-left" size={30} color={FIG.ink}/></Pressable><Text style={s.topTitle}>Meu trabalho</Text><View style={s.backButton}/></View>
   <ScrollView contentContainerStyle={s.content}>
    {state.status==='loading'?<Text style={s.muted}>Carregando…</Text>:null}
@@ -85,7 +85,7 @@ export default function DiaDoTrabalho(){
    </>:null}
   </ScrollView>
   <ProfessionalNav current="/trabalhos"/>
- </SafeAreaView>;
+ </FigScreen>;
 }
 
 const s=StyleSheet.create({

@@ -1,7 +1,7 @@
 import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect,useLocalSearchParams} from 'expo-router';
-import {Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View} from 'react-native';
-import {FIG,Icon} from '../components/figure';
+import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {FIG,Icon,FigScreen} from '../components/figure';
 import {CompanyNav} from '../components/CompanyNav';
 import {authenticatedTenantHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
@@ -66,7 +66,7 @@ export default function Acompanhar(){
  const back=()=>router.canGoBack()?router.back():router.replace('/empresa-inicio');
  const c=shift?counters(shift):null,people=shift?ordered(shift):[];
  const visible=showAll?people:people.slice(0,5);
- return <SafeAreaView style={s.screen}>
+ return <FigScreen>
   <View style={s.top}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={back}><Icon name="arrow-left" size={26} color={FIG.ink}/></Pressable>
    <View style={s.topText}><Text style={s.topTitle}>{shift?shiftTitle(shift):'Acompanhar'}</Text>{shift?<Text style={s.topSub}>{shiftSubtitle(shift)}</Text>:null}</View><View style={s.topSpace}/></View>
   <ScrollView contentContainerStyle={s.content}>
@@ -95,7 +95,7 @@ export default function Acompanhar(){
    </View>:null}
   </ScrollView>
   <CompanyNav current="/empresa"/>
- </SafeAreaView>;
+ </FigScreen>;
 }
 
 const s=StyleSheet.create({

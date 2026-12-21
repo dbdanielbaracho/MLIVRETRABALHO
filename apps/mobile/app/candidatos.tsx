@@ -1,9 +1,9 @@
 import { useCallback,useRef,useState } from 'react';
 import { router,useFocusEffect,useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View } from 'react-native';
+import { Pressable,ScrollView,StyleSheet,Text,View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FIG,Icon } from '../components/figure';
+import {FIG,Icon,FigScreen} from '../components/figure';
 import { ratingLabel } from '../lib/figure-format';
 import { authenticatedTenantHeaders } from '../lib/session';
 import {runForSession} from '../lib/session-context';
@@ -87,7 +87,7 @@ export default function Candidatos(){
   );
 }
 
-function Screen({children}:{children:React.ReactNode}){return <SafeAreaView style={s.screen}>{children}</SafeAreaView>;}
+function Screen({children}:{children:React.ReactNode}){return <FigScreen>{children}</FigScreen>;}
 function Footer({children}:{children:React.ReactNode}){const insets=useSafeAreaInsets();return <View style={[s.footer,{paddingBottom:Math.max(insets.bottom,12)}]}>{children}</View>;}
 
 /** Opens the job passed by "COMPLETAR EQUIPE" (or the only open job), as in the drawing, without a job chooser. */

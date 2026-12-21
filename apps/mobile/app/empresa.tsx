@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { router,useFocusEffect } from 'expo-router';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { FIG, Icon } from '../components/figure';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import {FIG, Icon,FigScreen} from '../components/figure';
 import { plannedShifts, publishPlan, quantityLabel, QUANTITY_MAX, QUANTITY_MIN, REPEAT_WEEKS } from '../lib/publication-plan';
 import { authenticatedTenantHeaders } from '../lib/session';
 import { CompanyNav } from '../components/CompanyNav';
@@ -74,7 +74,7 @@ export default function Empresa(){
  }
  const editable=!submitting&&contextReady;
  // Company › Publicar trabalho exactly as the master document (Figura 1, empresa › 2. Criar trabalho).
- return <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+ return <FigScreen><ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
   <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-inicio')}><Icon name="arrow-left" size={26} color={FIG.ink}/></Pressable><Text style={s.headerTitle}>Publicar trabalho</Text><View style={s.headerSpace}/></View>
   {!contextReady?<Pressable accessibilityRole="button" disabled={submitting} onPress={()=>void loadContext()}><Text style={s.hint}>Atualizar empresa ativa</Text></Pressable>:null}
   <CityMemory onCity={city=>{setCityKnown(true);setWorkCity(previous=>previous||city);}}/>
@@ -94,7 +94,7 @@ export default function Empresa(){
   {message?<Text style={s.message} accessibilityLiveRegion="polite">{message}</Text>:null}
   <View style={s.smart}><Icon name="shield-star-outline" size={34}/><View style={s.grow}><Text style={s.smartTitle}>Publicação inteligente</Text><Text style={s.smartText}>Profissionais da função veem este trabalho primeiro.</Text></View></View>
   <Pressable accessibilityRole="button" disabled={submitting} onPress={()=>router.push('/planejamento')}><Text style={s.hint}>Conferir trabalhos no Planejamento</Text></Pressable>
- </ScrollView><CompanyNav current="/empresa"/></SafeAreaView>}
+ </ScrollView><CompanyNav current="/empresa"/></FigScreen>}
 
 /** "23052025" → "23/05/2025". */
 function maskDate(text:string){const d=text.replace(/\D/g,'').slice(0,8);return d.length>4?`${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`:d.length>2?`${d.slice(0,2)}/${d.slice(2)}`:d;}
