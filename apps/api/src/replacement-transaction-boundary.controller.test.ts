@@ -46,5 +46,5 @@ test('actual replacement select plus tenant transaction returns bound ACK only a
  assert.equal(f.connects(),1);assert.deepEqual(f.releases,[undefined]);
  assert.equal(f.queries.at(-1)!.sql,'COMMIT');assert.equal(f.queries.some(q=>q.sql==='ROLLBACK'),false);
  assert.deepEqual(f.queries.find(q=>q.sql.startsWith('INSERT INTO work_assignments'))!.values,[TENANT,JOB,PRO]);
- assert.deepEqual(f.queries.find(q=>q.sql.startsWith('INSERT INTO notifications'))!.values,[TENANT,'trusted-recipient']);
+ assert.deepEqual(f.queries.find(q=>q.sql.startsWith('INSERT INTO notifications'))!.values,[TENANT,'trusted-recipient','cccccccc-dddd-4eee-8fff-000000000000']);
 });

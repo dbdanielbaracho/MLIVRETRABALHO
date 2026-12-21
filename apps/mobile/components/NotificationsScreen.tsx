@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text } from 'react-native';
 import { CompanyNav } from './CompanyNav';
 import { ProfessionalNav } from './ProfessionalNav';
 import { authenticatedTenantHeaders, authHeaders } from '../lib/session';
 import { apiUrl } from '../lib/api';
 import { runForSession } from '../lib/session-context';
-import { loadNotifications,markNotificationRead,notificationContextHeaders,type Notification } from '../lib/notifications';
+import { loadNotifications,markNotificationRead,notificationContextHeaders,notificationTarget,type Notification } from '../lib/notifications';
 
 export function NotificationsScreen({company=false}:{company?:boolean}){
  const[items,setItems]=useState<Notification[]>([]),[status,setStatus]=useState<'loading'|'error'|'ready'>('loading'),[message,setMessage]=useState(''),[pending,setPending]=useState<string[]>([]);
@@ -52,7 +52,7 @@ export function NotificationsScreen({company=false}:{company?:boolean}){
  {status==='loading'?<Text>Carregando notificações…</Text>:null}
  <Pressable accessibilityRole="button" disabled={pending.length>0||status==='loading'} onPress={()=>{setMessage('');void load();}}><Text>{status==='error'?'Não foi possível carregar notificações. Toque para tentar novamente.':'Atualizar notificações'}</Text></Pressable>
  {status==='ready'&&items.length===0?<Text>Nenhuma novidade por enquanto.</Text>:null}
- {items.map(n=>{const busy=pending.includes(n.tenantId+':'+n.id);return <Pressable key={n.tenantId+':'+n.id} style={s.card} accessibilityRole="button" disabled={busy||!!n.readAt} accessibilityState={{disabled:busy||!!n.readAt,busy}} onPress={()=>void read(n)}><Text style={s.heading}>{n.readAt?'':'● '}{n.title}</Text><Text>{n.body}</Text>{busy?<Text>Marcando como lida…</Text>:null}</Pressable>;})}
+ {items.map(n=>{const busy=pending.includes(n.tenantId+':'+n.id);return <Pressable key={n.tenantId+':'+n.id} style={s.card} accessibilityRole="button" disabled={busy||(!!n.readAt&&!notificationTarget(n,company))} accessibilityState={{disabled:busy||(!!n.readAt&&!notificationTarget(n,company)),busy}} onPress={()=>{const target=notificationTarget(n,company);if(!n.readAt)void read(n);if(target)router.push(target as never);}}><Text style={s.heading}>{n.readAt?'':'● '}{n.title}</Text><Text>{n.body}</Text>{busy?<Text>Marcando como lida…</Text>:null}</Pressable>;})}
  {message?<Text accessibilityLiveRegion="polite">{message}</Text>:null}
  </ScrollView>{company?<CompanyNav/>:<ProfessionalNav/>}</SafeAreaView>;
 }

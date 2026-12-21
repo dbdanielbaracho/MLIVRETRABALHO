@@ -55,3 +55,13 @@ test('company switch during a read rejects acknowledgement even if Authorization
  const result=await runForSession(headers,async()=>{calls++;tenant='company-b';return {status:'confirmed',readAt:'2026-10-10T07:00:00Z'}},()=>true,'Bearer owner');
  assert.equal(result.status,'error');assert.equal(calls,1);assert.equal('data' in result,false);
 });
+
+test('a notification about a job opens that job, not the Home (Documento da Verdade 36.1)',async()=>{
+ const {notificationTarget}=await import('../lib/notifications.ts');
+ const n=(type,assignmentId)=>({id:'n',tenantId:'t',title:'',body:'',createdAt:'2026-12-21T00:00:00Z',type,assignmentId});
+ assert.deepEqual(notificationTarget(n('assignment_confirmed','a1'),false),{pathname:'/trabalho',params:{id:'a1'}});
+ assert.deepEqual(notificationTarget(n('replacement_confirmed','a1'),false),{pathname:'/trabalho',params:{id:'a1'}});
+ assert.deepEqual(notificationTarget(n('new_message','a1'),false),{pathname:'/conversa',params:{assignmentId:'a1',tenantId:'t'}});
+ assert.deepEqual(notificationTarget(n('new_message','a1'),true),{pathname:'/conversa',params:{assignmentId:'a1',tenantId:'t'}});
+ assert.equal(notificationTarget(n('assignment_confirmed',null),false),null);
+});

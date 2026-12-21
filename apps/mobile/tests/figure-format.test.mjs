@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dateWithWord,clockRange,arriveBy,seeYou,calendarUrl,durationLabel,companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
+import {workView,dateWithWord,clockRange,arriveBy,seeYou,calendarUrl,durationLabel,companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
 
 const now=new Date(2025,4,22,9,41); // Quinta, 22 de Mai (as in Figura 1)
 
@@ -46,4 +46,8 @@ test('Confirmado screen texts as in the drawing',()=>{
  const url=new URL(calendarUrl({title:'Garçom — Hotel Blue Tree',startsAt:start,endsAt:end,place:'Hotel Blue Tree, São Paulo'}));
  assert.equal(url.host,'calendar.google.com');assert.equal(url.searchParams.get('action'),'TEMPLATE');assert.equal(url.searchParams.get('text'),'Garçom — Hotel Blue Tree');
  assert.match(url.searchParams.get('dates'),/^\d{8}T\d{6}Z\/\d{8}T\d{6}Z$/);assert.equal(url.searchParams.get('location'),'Hotel Blue Tree, São Paulo');
+});
+test('one work context shows its current state (38.2)',()=>{
+ assert.equal(workView('confirmed'),'confirmado');for(const x of ['checked_in','in_progress','checked_out'])assert.equal(workView(x),'dia');
+ assert.equal(workView('completed'),'concluido');assert.equal(workView('cancelled'),'outro');
 });

@@ -32,7 +32,7 @@ export class NotificationsController {
   async mine(@Headers('authorization')a?:string,@Headers('x-tenant-id')t?:string){
     const identity=await this.identity(a);const tenants=await this.tenantIds(identity.id,t);const items:any[]=[];
     for(const tenantId of tenants){
-      const rows=await this.db.tenant(tenantId,async db=>(await db.query('SELECT id,type,title,body,read_at AS "readAt",created_at AS "createdAt" FROM notifications WHERE tenant_id=$2 AND identity_id=$1 ORDER BY created_at DESC LIMIT 100',[identity.id,tenantId])).rows);
+      const rows=await this.db.tenant(tenantId,async db=>(await db.query('SELECT id,type,title,body,assignment_id AS "assignmentId",read_at AS "readAt",created_at AS "createdAt" FROM notifications WHERE tenant_id=$2 AND identity_id=$1 ORDER BY created_at DESC LIMIT 100',[identity.id,tenantId])).rows);
       items.push(...rows.map((row:any)=>({...row,tenantId})));
     }
     return items.sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()).slice(0,100);

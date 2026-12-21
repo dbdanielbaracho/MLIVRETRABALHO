@@ -39,7 +39,7 @@ export default function ProfissionalInicio(){
  {failed&&<Pressable accessibilityRole="button" onPress={()=>setRetry(value=>value+1)} accessibilityLiveRegion="polite"><Text style={s.error}>Alguns dados não puderam ser carregados. Toque para tentar novamente.</Text></Pressable>}
 
  <Text style={s.section}>Próximo trabalho</Text>
- {data.assignments.status==='ready'?<Link href={next?{pathname:next.status==='confirmed'?'/trabalho-confirmado':'/dia-do-trabalho',params:{id:next.id}}:'/agenda'} asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={next?'Abrir próximo trabalho: '+next.title:'Abrir agenda'}>
+ {data.assignments.status==='ready'?<Link href={next?{pathname:'/trabalho',params:{id:next.id}}:'/agenda'} asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={next?'Abrir próximo trabalho: '+next.title:'Abrir agenda'}>
   {next?<>
    {chip?<View style={s.chip}><Text style={s.chipText}>{chip}</Text></View>:null}
    <Text style={s.jobTitle}>{next.title}</Text>

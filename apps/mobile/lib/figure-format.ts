@@ -115,3 +115,11 @@ export function reminderText(s:TrackedShift,now:Date){
  const w=dayWord(s.startsAt,now),when=w==='Hoje'||w==='Amanhã'?w.toLowerCase():w;
  return `Lembrete: seu trabalho de ${s.title} começa ${when} às ${hourLabel(s.startsAt)}. Chegue até ${arriveBy(s.startsAt)} e faça o check-in pelo app.`;
 }
+
+/** Documento da Verdade 38.2: which drawn state a confirmed work shows now. */
+export function workView(status:string):'confirmado'|'dia'|'concluido'|'outro'{
+ if(status==='confirmed')return 'confirmado';
+ if(status==='checked_in'||status==='in_progress'||status==='checked_out')return 'dia';
+ if(status==='completed')return 'concluido';
+ return 'outro';
+}

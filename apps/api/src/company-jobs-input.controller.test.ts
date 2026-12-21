@@ -38,7 +38,7 @@ test('company valid confirmation retains real ACK trusted tenant membership reci
   assert.deepEqual(row,{...h.assignment,tenantId:'trusted-tenant'});assert.deepEqual(h.tenants,['trusted-tenant']);
   assert.deepEqual(h.calls.filter(x=>x.sql.startsWith('INSERT INTO tenant_memberships')).map(x=>x.params),[['trusted-tenant','trusted-professional-identity']]);
   assert.deepEqual(h.calls.filter(x=>x.sql.startsWith('INSERT INTO work_assignments')).map(x=>x.params),[['trusted-tenant',JOB,PRO,'confirmed']]);
-  assert.equal(h.calls.filter(x=>x.sql.startsWith('INSERT INTO notifications')).length,1);assert.deepEqual(h.calls.find(x=>x.sql.startsWith('INSERT INTO notifications'))?.params,['trusted-tenant','trusted-professional-identity']);
+  assert.equal(h.calls.filter(x=>x.sql.startsWith('INSERT INTO notifications')).length,1);assert.deepEqual(h.calls.find(x=>x.sql.startsWith('INSERT INTO notifications'))?.params,['trusted-tenant','trusted-professional-identity','cccccccc-1111-2222-3333-444444444444']);
  }
 });
 test('company confirmation replay returns exact existing confirmed ACK without recreating assignment membership or notification',async()=>{
