@@ -19,8 +19,8 @@ function MoneyIcon({color,active}:{color:string;active:boolean}){return <View st
 
 type Tab={href:string;label:string;icon:IconName;activeIcon:IconName}|{href:string;label:string;money:true};
 /** Bottom bar: 4 areas, purple icon and label on the current one; stays above the Android buttons. */
-export function FigureTabBar({tabs,label}:{tabs:readonly Tab[];label:string}){
- const pathname=usePathname(),insets=useSafeAreaInsets();
+export function FigureTabBar({tabs,label,current}:{tabs:readonly Tab[];label:string;current?:string}){
+ const routePath=usePathname(),insets=useSafeAreaInsets(),pathname=current??routePath;
  return <View style={[s.bar,{paddingBottom:Math.max(insets.bottom,8)}]} accessibilityLabel={label}>
   {tabs.map(tab=>{const active=pathname===tab.href,color=active?FIG.purple:FIG.muted;
    return <Link key={tab.href} href={tab.href as never} asChild><Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{selected:active}} accessibilityLabel={tab.label}>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {durationLabel,companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
+import {dateWithWord,clockRange,arriveBy,seeYou,calendarUrl,durationLabel,companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
 
 const now=new Date(2025,4,22,9,41); // Quinta, 22 de Mai (as in Figura 1)
 
@@ -36,4 +36,14 @@ test('shift length chip',()=>{
  assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,24,1).toISOString()),'7h');
  assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,23,22,30).toISOString()),'4h30');
  assert.equal(durationLabel(null,null),null);assert.equal(durationLabel(new Date(2025,4,23,18).toISOString(),new Date(2025,4,23,17).toISOString()),null);
+});
+test('Confirmado screen texts as in the drawing',()=>{
+ const start=new Date(2025,4,23,18).toISOString(),end=new Date(2025,4,24,1).toISOString();
+ assert.equal(dateWithWord(start,now),'23 de Mai (Amanhã)');assert.equal(dateWithWord(new Date(2025,4,24,12).toISOString(),now),'24 de Mai');
+ assert.equal(clockRange(start,end),'18:00 - 01:00 (7h)');assert.equal(clockRange(start,null),'18:00');
+ assert.equal(arriveBy(start),'17:30');
+ assert.equal(seeYou(start,now),'Nos vemos amanhã.');assert.equal(seeYou(new Date(2025,4,22,20).toISOString(),now),'Nos vemos hoje.');assert.equal(seeYou(new Date(2025,4,24,12).toISOString(),now),'Nos vemos Sáb, 24 Mai.');
+ const url=new URL(calendarUrl({title:'Garçom — Hotel Blue Tree',startsAt:start,endsAt:end,place:'Hotel Blue Tree, São Paulo'}));
+ assert.equal(url.host,'calendar.google.com');assert.equal(url.searchParams.get('action'),'TEMPLATE');assert.equal(url.searchParams.get('text'),'Garçom — Hotel Blue Tree');
+ assert.match(url.searchParams.get('dates'),/^\d{8}T\d{6}Z\/\d{8}T\d{6}Z$/);assert.equal(url.searchParams.get('location'),'Hotel Blue Tree, São Paulo');
 });

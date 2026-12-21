@@ -6,4 +6,5 @@ const tabs=[
  {href:'/ganhos',label:'Ganhos',money:true},
  {href:'/perfil',label:'Perfil',icon:'account-outline',activeIcon:'account'},
 ] as const;
-export function ProfessionalNav(){return <FigureTabBar tabs={tabs} label="Navegação principal do profissional"/>;}
+/** `current` highlights an area from an inner screen (e.g. Dia do trabalho is inside Trabalhos). */
+export function ProfessionalNav({current}:{current?:string}={}){return <FigureTabBar tabs={tabs} label="Navegação principal do profissional" current={current}/>;}

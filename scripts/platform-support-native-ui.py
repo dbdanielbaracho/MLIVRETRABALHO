@@ -267,6 +267,12 @@ try:
     open_route('profissional-inicio');wait('Bartender',scroll=True);screenshot('45-professional-home-confirmed',True)
     wait('Voltaram a te chamar',scroll=True);wait('Ganhos desta semana',scroll=True);screenshot('47-professional-home-bottom',True)
     open_route('agenda');wait('Bartender');screenshot('46-professional-day-of-work',True)
+    # Confirmado and Dia do trabalho (Figura 1, profissional › 3 and 4): from the Próximo trabalho card.
+    open_route('profissional-inicio');wait('Bartender',scroll=True);tap('Bartender',True);wait('Trabalho confirmado!');wait('Adicionar ao calendário',scroll=True);screenshot('50-professional-confirmed',True)
+    tap('VER DETALHES',True);wait('Meu trabalho');wait('FAZER CHECK-IN');screenshot('51-professional-work-day',True)
+    # Concluído (Figura 1, profissional › 5): a work finished through the real API.
+    done=subprocess.run(['node','scripts/platform-support-native-api.cjs','command','seed-professional-completed'],check=True,timeout=60,capture_output=True,text=True).stdout.strip().splitlines()[-1]
+    open_route('trabalho-concluido?id='+done);wait('Trabalho concluído!');wait('Avalie a empresa',scroll=True);screenshot('52-professional-done',True)
     # Oportunidade (Figura 1, profissional › 2): opened from the Início card, as a person would.
     open_route('profissional-inicio');wait('Oportunidades para você',scroll=True);tap('Garçom',True);wait('QUERO TRABALHAR');wait('Sobre a empresa');screenshot('48-professional-opportunity',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')

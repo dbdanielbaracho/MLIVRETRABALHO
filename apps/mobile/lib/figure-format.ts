@@ -73,3 +73,21 @@ export function durationLabel(startsAt:string|null|undefined,endsAt:string|null|
  const minutes=Math.round((b-a)/60000),h=Math.floor(minutes/60),m=minutes%60;
  return h+'h'+(m?String(m).padStart(2,'0'):'');
 }
+
+const hhmm=(d:Date)=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+/** "23 de Mai (Amanhã)". */
+export function dateWithWord(iso:string,now:Date):string{const d=new Date(iso),w=dayWord(iso,now);return `${d.getDate()} de ${MONTH[d.getMonth()]}`+(w==='Hoje'||w==='Amanhã'?` (${w})`:'');}
+/** "18:00 - 01:00 (7h)". */
+export function clockRange(startsAt:string,endsAt?:string|null):string{const a=new Date(startsAt);if(!endsAt||!Number.isFinite(Date.parse(endsAt)))return hhmm(a);const len=durationLabel(startsAt,endsAt);return `${hhmm(a)} - ${hhmm(new Date(endsAt))}`+(len?` (${len})`:'');}
+/** Arrival time shown as "Chegue até": 30 minutes before the start. */
+export const ARRIVE_MINUTES_BEFORE=30;
+export function arriveBy(startsAt:string):string{return hhmm(new Date(Date.parse(startsAt)-ARRIVE_MINUTES_BEFORE*60000));}
+/** "Nos vemos amanhã." / "Nos vemos hoje." / "Nos vemos Sáb, 24 Mai." */
+export function seeYou(iso:string,now:Date):string{const w=dayWord(iso,now);return 'Nos vemos '+(w==='Hoje'||w==='Amanhã'?w.toLowerCase():w)+'.';}
+/** Google Calendar "add event" link (opens the calendar app or the browser). */
+export function calendarUrl(e:{title:string;startsAt:string;endsAt?:string|null;place?:string|null;details?:string}):string{
+ const utc=(iso:string)=>new Date(iso).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const end=e.endsAt&&Date.parse(e.endsAt)>Date.parse(e.startsAt)?e.endsAt:new Date(Date.parse(e.startsAt)+3600000).toISOString();
+ const q=new URLSearchParams({action:'TEMPLATE',text:e.title,dates:utc(e.startsAt)+'/'+utc(end)});if(e.place)q.set('location',e.place);if(e.details)q.set('details',e.details);
+ return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
