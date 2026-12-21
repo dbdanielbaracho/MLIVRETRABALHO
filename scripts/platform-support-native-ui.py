@@ -265,6 +265,7 @@ try:
     open_route('perfil');wait('sem vínculo com empresa',scroll=True);screenshot('44-professional-profile',True)
     command('seed-professional-assignment')
     open_route('profissional-inicio');wait('Bartender',scroll=True);screenshot('45-professional-home-confirmed',True)
+    wait('Voltaram a te chamar',scroll=True);wait('Ganhos desta semana',scroll=True);screenshot('47-professional-home-bottom',True)
     open_route('agenda');wait('Bartender');screenshot('46-professional-day-of-work',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')
     assert adb('shell','settings','get','system','font_scale').strip()=='1.3'

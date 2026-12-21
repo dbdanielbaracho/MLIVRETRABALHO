@@ -7673,6 +7673,17 @@
           },
           "status": {
             "type": "string"
+          },
+          "workCity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cidade do trabalho."
           }
         },
         "required": [
@@ -9443,6 +9454,29 @@
               ],
               "additionalProperties": true
             }
+          },
+          "companiesWorkedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Empresas com ao menos um trabalho concluído."
+          },
+          "companiesRehiredCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Empresas que chamaram o profissional de novo (2+ trabalhos concluídos)."
+          },
+          "rehirePercent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "% das empresas que chamaram de novo; null sem histórico."
           }
         },
         "required": [
@@ -10958,9 +10992,9 @@
       "trust-events.controller.ts": "ac760f24611da21d0b67f4b5ec5174915f07b73e",
       "verification.controller.ts": "e43b5f95d05a505b5146a0c0ea2281d5d0dee63f",
       "vertical-packs.controller.ts": "98a2b07f18f277c19220d588d1e44c945b11c8f4",
-      "work-assignments.controller.ts": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
+      "work-assignments.controller.ts": "c2946fc44960d5f6df09f37e761209b4e60bdc0b",
       "work-graph.controller.ts": "5bed24a5999a66290a3eb058b09d70948e8c17f6",
-      "work-passport.controller.ts": "af621fe5009ff08f37d51ef49257b16293ceb5b7"
+      "work-passport.controller.ts": "f13c0114ad8f355e91c67cc9a87539a3901f5daa"
     }
   }
 }
