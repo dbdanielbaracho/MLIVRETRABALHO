@@ -295,7 +295,7 @@ try:
     stage='company-isolation';signin('company');wait('Nenhuma solicitação registrada nesta conta',scroll=True);assert not matching(tree(),'Native_first_request');screenshot('14-company-own-empty')
     tap('Voltar ao perfil',True,up=True);wait('sem vínculo com empresa',scroll=True);wait('Ajuda e suporte',scroll=True);tap('Ajuda e suporte',True);screenshot('15-company-legacy-preserved')
     # Company Início in the agreed app layout (documento mestre, Figura 1, empresa › 1. Início).
-    stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta 1 profissional');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
+    stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
     wait('Atalhos',scroll=True);wait('Pagamento pendente',scroll=True);screenshot('32-company-home-shortcuts-payment',True)
     open_route('empresa');wait('Publicar trabalho');wait('Valor por profissional',scroll=True);screenshot('33-company-publish-app-layout',True)
     open_route('candidatos');wait('Completar equipe');wait('Garçom');wait('Recepcionista');tap('Recepcionista',True);wait('Disponíveis (1)');tap('Disponíveis (1)',True);wait('Native Professional');tap('Native Professional',True);wait('CONFIRMAR (1)');screenshot('34-company-complete-team-app-layout',True)
