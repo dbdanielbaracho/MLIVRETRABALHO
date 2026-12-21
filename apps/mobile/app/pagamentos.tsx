@@ -6,6 +6,8 @@ import {runForSession} from '../lib/session-context';
 import {apiUrl} from '../lib/api';
 import {loadReconciliation,moneyOrMissing} from '../lib/company-readonly';
 import {InvoicesPanel} from '../components/InvoicesPanel';
+import {CompanyNav} from '../components/CompanyNav';
+import {FIG,Icon} from '../components/figure';
 import type {Reconciliation,ReadResult} from '../lib/company-readonly';
 const statusLabel: Record<Reconciliation['reconciliationStatus'], string> = {
   no_earning: 'Sem lançamento de ganho',
@@ -28,7 +30,7 @@ export default function Pagamentos(){
     <SafeAreaView style={s.screen}>
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-conta')}><Text style={s.back}>‹</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-conta')}><Icon name="chevron-left" size={30} color={FIG.ink}/></Pressable>
           <Text style={s.title}>Pagamentos</Text>
           <View style={s.backSpace}/>
         </View>
@@ -52,24 +54,25 @@ export default function Pagamentos(){
         ))}
         </>}
       </ScrollView>
+      <CompanyNav current="/empresa-conta"/>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
-  content: { padding: 20, gap: 12 },
+  screen: { flex: 1, backgroundColor: FIG.screen },
+  content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 14 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   back: { fontSize: 30, color: '#111A35', width: 28 },
-  backSpace: { width: 28 },
-  title: { fontSize: 18, fontWeight: '900', color: '#111A35' },
-  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E7EAF0' },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 10 },
-  tabActive: { borderBottomWidth: 2, borderBottomColor: '#651FFF' },
-  tabText: { fontWeight: '700', color: '#788399' },
-  tabTextActive: { color: '#651FFF', fontWeight: '900' },
+  backSpace: { width: 30 },
+  title: { fontSize: 18, fontWeight: '800', color: FIG.ink },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: FIG.border },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  tabActive: { borderBottomColor: FIG.purple },
+  tabText: { fontSize: 15, fontWeight: '600', color: FIG.text },
+  tabTextActive: { color: FIG.purple, fontWeight: '800' },
   muted: { fontSize: 13, color: '#788399' },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 6 },
+  card: { borderWidth: 1, borderColor: FIG.border, borderRadius: 14, padding: 16, gap: 6, backgroundColor: FIG.card },
   name: { fontSize: 19, fontWeight: '800' },
   bold: { fontWeight: '800' },
   pix: { marginTop: 6, backgroundColor: '#111A35', borderRadius: 12, padding: 12, alignItems: 'center' },

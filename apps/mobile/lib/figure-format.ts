@@ -91,3 +91,27 @@ export function calendarUrl(e:{title:string;startsAt:string;endsAt?:string|null;
  const q=new URLSearchParams({action:'TEMPLATE',text:e.title,dates:utc(e.startsAt)+'/'+utc(end)});if(e.place)q.set('location',e.place);if(e.details)q.set('details',e.details);
  return 'https://calendar.google.com/calendar/render?'+q.toString();
 }
+
+// Company › Acompanhar (Figura 1, empresa › 4): one shift = same role and same start time.
+export type Tracked={id:string;professionalId:string;status:string;title:string;startsAt?:string|null;endsAt?:string|null;checkedInAt?:string|null;professionalName:string};
+export type TrackedShift={key:string;title:string;startsAt:string|null;endsAt:string|null;people:Tracked[]};
+const CHECKED=new Set(['checked_in','in_progress','checked_out']);
+export function shifts(rows:Tracked[]):TrackedShift[]{
+ const map=new Map<string,TrackedShift>();
+ for(const r of rows){const key=r.title+'|'+(r.startsAt??'');const s:TrackedShift=map.get(key)??{key,title:r.title,startsAt:r.startsAt??null,endsAt:r.endsAt??null,people:[]};s.people.push(r);map.set(key,s);}
+ return [...map.values()].sort((a,b)=>(a.startsAt?Date.parse(a.startsAt):Infinity)-(b.startsAt?Date.parse(b.startsAt):Infinity));
+}
+export function counters(s:TrackedShift){const checked=s.people.filter(p=>CHECKED.has(p.status)).length;return {confirmed:s.people.length,checkedIn:checked,pending:s.people.filter(p=>p.status==='confirmed').length};}
+/** Checked-in first (by time), then pending. */
+export function ordered(s:TrackedShift):Tracked[]{return [...s.people].sort((a,b)=>{const ca=CHECKED.has(a.status)?0:1,cb=CHECKED.has(b.status)?0:1;if(ca!==cb)return ca-cb;return (a.checkedInAt?Date.parse(a.checkedInAt):0)-(b.checkedInAt?Date.parse(b.checkedInAt):0)||a.professionalName.localeCompare(b.professionalName,'pt-BR');});}
+export function isCheckedIn(p:Tracked){return CHECKED.has(p.status);}
+/** "Trabalho • 23 Mai" and "Garçom • 18h - 01h". */
+export function shiftTitle(s:TrackedShift){if(!s.startsAt)return 'Trabalho';const d=new Date(s.startsAt);return `Trabalho • ${d.getDate()} ${MONTH[d.getMonth()]}`;}
+export function shiftSubtitle(s:TrackedShift){return s.startsAt?`${s.title} • ${shiftRange(s.startsAt,s.endsAt)}`:s.title;}
+export function checkInTime(iso:string){const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/** Message sent by "ENVIAR LEMBRETE" to each pending professional in the job conversation. */
+export function reminderText(s:TrackedShift,now:Date){
+ if(!s.startsAt)return `Lembrete: seu trabalho de ${s.title} está confirmado. Faça o check-in pelo app ao chegar.`;
+ const w=dayWord(s.startsAt,now),when=w==='Hoje'||w==='Amanhã'?w.toLowerCase():w;
+ return `Lembrete: seu trabalho de ${s.title} começa ${when} às ${hourLabel(s.startsAt)}. Chegue até ${arriveBy(s.startsAt)} e faça o check-in pelo app.`;
+}

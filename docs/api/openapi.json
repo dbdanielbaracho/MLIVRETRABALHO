@@ -7697,6 +7697,18 @@
               }
             ],
             "description": "Cidade do trabalho."
+          },
+          "checkedInAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Horário do check-in."
           }
         },
         "required": [
@@ -10986,7 +10998,7 @@
       "career-conversion.controller.ts": "b05d7094db192ec5613219dc4b9c64e4e8d8679b",
       "career.controller.ts": "fe8f6cadb28617c896883622be9fac305172ea1a",
       "company-analytics.controller.ts": "9d4aea6ba5f51260dd7b9f298837be9cb806b4ba",
-      "company-dashboard.controller.ts": "46e0a2847dcfe9655979a405b29cffdac2f8026e",
+      "company-dashboard.controller.ts": "358026c3d22615202fed66d197fbd52e1a83caab",
       "company-job-create.controller.ts": "50acee5e5f13731101bc77abcb29d5e21c946206",
       "company-jobs.controller.ts": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
       "company-members.controller.ts": "b63fedb082c0b8ed20b1b9f7daebe5045705ab4d",

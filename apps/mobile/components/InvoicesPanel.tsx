@@ -4,8 +4,10 @@ import {Image,Pressable,Share,StyleSheet,Text,View} from 'react-native';
 import {authenticatedTenantHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
 import {invoiceMessages,invoicesRequest,money,type Invoices,type InvoicesResult} from '../lib/invoices';
+import {FIG} from './figure';
 
-const PURPLE='#651FFF',INK='#111A35',MUTED='#788399',BORDER='#E7EAF0',GREEN='#12805C';
+// Colors of the master document (Figura 1, empresa › 5. Pagamento).
+const PURPLE=FIG.purple,INK=FIG.ink,MUTED=FIG.muted,BORDER=FIG.border,GREEN=FIG.greenText;
 const date=(iso:string)=>new Date(iso).toLocaleDateString('pt-BR');
 
 // "Faturas" tab of Pagamentos (layout: docs/referencias/baseline-mobile-original.png,
@@ -90,16 +92,16 @@ export function InvoicesPanel(){
 
 const s=StyleSheet.create({
  gap:{gap:10},muted:{fontSize:13,color:MUTED,lineHeight:19},link:{color:PURPLE,fontWeight:'800',fontSize:13},
- card:{borderWidth:1,borderColor:BORDER,borderRadius:14,padding:16,gap:8,backgroundColor:'#FFF'},
+ card:{borderWidth:1,borderColor:BORDER,borderRadius:16,padding:20,gap:10,backgroundColor:'#F8F7FD'},
  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
- cardLabel:{fontSize:14,fontWeight:'800',color:INK},number:{fontSize:14,fontWeight:'800',color:INK},
- badge:{fontSize:11,fontWeight:'800',paddingHorizontal:8,paddingVertical:3,borderRadius:8,overflow:'hidden'},
- badgeOpen:{color:GREEN,backgroundColor:'#E6F6EF'},badgeDue:{color:PURPLE,backgroundColor:'#F0EBFF'},badgePaid:{color:GREEN,backgroundColor:'#E6F6EF'},
- amount:{fontSize:28,fontWeight:'900',color:INK},
- primary:{backgroundColor:PURPLE,borderRadius:10,paddingVertical:13,alignItems:'center',marginTop:4},primaryText:{color:'#FFF',fontWeight:'900',letterSpacing:0.4},
- option:{borderWidth:1,borderColor:'#D8CCFF',backgroundColor:'#F6F3FF',borderRadius:12,padding:14,gap:4},optionOff:{opacity:0.55},optionTitle:{fontSize:15,fontWeight:'900',color:INK},
+ cardLabel:{fontSize:15,fontWeight:'700',color:INK},number:{fontSize:15,fontWeight:'800',color:INK,marginTop:6},
+ badge:{fontSize:12,fontWeight:'700',paddingHorizontal:10,paddingVertical:5,borderRadius:8,overflow:'hidden'},
+ badgeOpen:{color:GREEN,backgroundColor:FIG.greenBg},badgeDue:{color:PURPLE,backgroundColor:FIG.purpleSoft},badgePaid:{color:GREEN,backgroundColor:FIG.greenBg},
+ amount:{fontSize:28,fontWeight:'800',color:INK,marginTop:2},
+ primary:{backgroundColor:PURPLE,borderRadius:12,paddingVertical:16,alignItems:'center',marginTop:8},primaryText:{color:'#FFF',fontWeight:'800',fontSize:16,letterSpacing:0.3},
+ option:{borderWidth:1,borderColor:'#D6D1F2',backgroundColor:'#FFF',borderRadius:12,padding:14,gap:4},optionOff:{opacity:0.55},optionTitle:{fontSize:15,fontWeight:'900',color:INK},
  qr:{width:220,height:220,alignSelf:'center'},
  item:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:'#EEF0F4',paddingTop:10,gap:10},itemInfo:{flex:1},itemName:{fontWeight:'800',color:INK},itemRight:{alignItems:'flex-end',gap:4},itemAmount:{fontWeight:'800',color:INK},
- section:{fontSize:14,fontWeight:'900',color:INK,marginTop:6},
- historyRow:{flexDirection:'row',alignItems:'center',borderBottomWidth:1,borderBottomColor:'#EEF0F4',paddingVertical:10},historyNumber:{flex:1,fontWeight:'800',color:INK},historyAmount:{flex:1,fontWeight:'700',color:INK},
+ section:{fontSize:15,fontWeight:'800',color:INK,marginTop:10},
+ historyRow:{flexDirection:'row',alignItems:'center',borderTopWidth:1,borderTopColor:BORDER,paddingVertical:16},historyNumber:{flex:1,fontWeight:'700',fontSize:14,color:INK},historyAmount:{flex:1.4,fontWeight:'700',fontSize:14,color:INK,textAlign:'right',marginRight:16},
 });

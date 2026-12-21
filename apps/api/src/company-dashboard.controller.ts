@@ -46,6 +46,7 @@ export class CompanyDashboardController {
                 j.location,
                 j.starts_at AS "startsAt",
                 j.ends_at AS "endsAt",
+                wa.checked_in_at AS "checkedInAt",
                 p.display_name AS "professionalName",
                 EXISTS(
                   SELECT 1 FROM replacement_requests rr
