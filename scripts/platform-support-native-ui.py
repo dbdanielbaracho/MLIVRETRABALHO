@@ -296,7 +296,7 @@ try:
     stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta 1 profissional');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
     wait('Atalhos',scroll=True);wait('Pagamento pendente',scroll=True);screenshot('32-company-home-shortcuts-payment',True)
     open_route('empresa');wait('Publicar trabalho');wait('Valor por profissional',scroll=True);screenshot('33-company-publish-app-layout',True)
-    command('seed-garcom-interest');open_route('candidatos');wait('Completar equipe');wait('Garçom');tap('Garçom',True);wait('Disponíveis (1)');tap('Disponíveis (1)',True);wait('Native Professional');tap('Native Professional',True);wait('CONFIRMAR (1)');screenshot('34-company-complete-team-app-layout',True)
+    command('seed-garcom-interest');open_route('candidatos');wait('Completar equipe');wait('Garçom');wait('Recepcionista');tap('Recepcionista',True);wait('Disponíveis (1)');tap('Disponíveis (1)',True);wait('Native Professional');tap('Native Professional',True);wait('CONFIRMAR (1)');screenshot('34-company-complete-team-app-layout',True)
     # Acompanhar and Pagamento (Figura 1, empresa › 4 and 5).
     open_route('acompanhar');wait('Check-ins em tempo real');wait('Native Professional');wait('ENVIAR LEMBRETE',scroll=True);screenshot('36-company-follow-up',True)
     open_route('pagamentos');wait('Pagamentos');wait('Histórico');time.sleep(2);screenshot('37-company-payments',True)

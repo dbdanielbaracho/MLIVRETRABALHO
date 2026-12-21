@@ -45,9 +45,11 @@ async function command(name){
    }
   }
   else if(name==='seed-garcom-interest'){
-   // Completar equipe screenshot: the synthetic professional says "Quero trabalhar" for the open Garçom job (real API).
+   // Completar equipe screenshot: the synthetic professional says "Quero trabalhar" (real API) for an open job
+   // on another day, so it does not overlap the Bartender work already confirmed (schedule conflicts are refused).
    const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
-   const job=(await db.query("SELECT id FROM company_jobs WHERE tenant_id=$1 AND title='Garçom' AND status='open'",[tenant.tenant_id])).rows[0];assert.ok(job);
+   let job=(await db.query("SELECT id FROM company_jobs WHERE tenant_id=$1 AND title='Recepcionista' AND status='open'",[tenant.tenant_id])).rows[0];
+   if(!job)job=(await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) VALUES($1,'Recepcionista','open','Recepcionista','São Paulo','Native synthetic venue',date_trunc('day',now())+interval '4 days 9 hours',date_trunc('day',now())+interval '4 days 17 hours',22000) RETURNING id",[tenant.tenant_id])).rows[0];
    const already=(await db.query('SELECT 1 FROM marketplace_interests mi JOIN professional_profiles p ON p.id=mi.professional_id WHERE mi.job_id=$1 AND p.identity_id=$2',[job.id,info.accounts.pro.id])).rows[0];
    if(!already)await request(info.actual,info.accounts.pro,'POST','/v1/jobs/'+job.id+'/interest',undefined);
   }
