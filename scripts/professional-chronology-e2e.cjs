@@ -71,7 +71,7 @@ async function main(){
   const mine=await call('/v1/assignments/mine',{token:pro.token});
   const passport=await call('/v1/work-passport/mine',{token:pro.token});
   const earnings=await call('/v1/earnings/mine',{token:pro.token});
-  assert.equal(passport.completedWorkCount,2);assert.equal(passport.ratingCount,0);assert.equal(passport.averageRating,null);
+  assert.equal(passport.completedWorkCount,2);assert.equal(passport.companiesWorkedCount,2);assert.equal(passport.companiesRehiredCount,0);assert.equal(passport.rehirePercent,0);assert.equal(passport.ratingCount,0);assert.equal(passport.averageRating,null);
   assert.deepEqual(earnings.map(r=>r.amountCents).sort((a,b)=>a-b),[25000,26000]);
   for(const [index,f]of fixtures.entries()){
    const scoped=await call('/v1/assignments/mine',{token:pro.token,tenant:f.tenant});assert.deepEqual(scoped.map(r=>r.id),[f.assignment]);

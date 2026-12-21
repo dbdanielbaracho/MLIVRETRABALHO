@@ -435,7 +435,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -459,7 +459,7 @@
       "implementation": [
         {
           "path": "apps/api/src/work-assignments.controller.ts",
-          "sha": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
+          "sha": "c2946fc44960d5f6df09f37e761209b4e60bdc0b",
           "mode": "100644"
         },
         {
@@ -469,7 +469,7 @@
         },
         {
           "path": "apps/api/src/work-passport.controller.ts",
-          "sha": "af621fe5009ff08f37d51ef49257b16293ceb5b7",
+          "sha": "f13c0114ad8f355e91c67cc9a87539a3901f5daa",
           "mode": "100644"
         },
         {
@@ -481,7 +481,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -773,7 +773,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -840,7 +840,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -874,14 +874,14 @@
         },
         {
           "path": "apps/api/src/work-assignments.controller.ts",
-          "sha": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
+          "sha": "c2946fc44960d5f6df09f37e761209b4e60bdc0b",
           "mode": "100644"
         }
       ],
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -912,7 +912,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -977,7 +977,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/empresa-inicio.tsx",
-          "sha": "f191b34ff936415fb680180b5d9393bbd82f312c",
+          "sha": "be33fe3eb8b3f898dc76c360ae29db51b2815a71",
           "mode": "100644"
         },
         {
@@ -989,7 +989,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -1018,14 +1018,14 @@
         },
         {
           "path": "apps/api/src/work-passport.controller.ts",
-          "sha": "af621fe5009ff08f37d51ef49257b16293ceb5b7",
+          "sha": "f13c0114ad8f355e91c67cc9a87539a3901f5daa",
           "mode": "100644"
         }
       ],
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -1102,14 +1102,14 @@
         },
         {
           "path": "apps/api/src/work-assignments.controller.ts",
-          "sha": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
+          "sha": "c2946fc44960d5f6df09f37e761209b4e60bdc0b",
           "mode": "100644"
         }
       ],
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -1231,7 +1231,7 @@
       "implementation": [
         {
           "path": "apps/mobile/package.json",
-          "sha": "e1646b540a738daa81828a71f00617a7714fad6f",
+          "sha": "f91bb7d0b5700b6f62aeeb2ac10b79a75d9f1d29",
           "mode": "100644"
         },
         {
@@ -1241,7 +1241,7 @@
         },
         {
           "path": "pnpm-lock.yaml",
-          "sha": "65704c51a193623fb59a6dd57c1cb16cef7041d9",
+          "sha": "cc9cc5499dc52f17d29430bdb77c787a5790ffb1",
           "mode": "100644"
         }
       ],
@@ -1413,7 +1413,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "c7f0c9c29c8118106f69a480e9dc74678e62d98c",
+          "sha": "025dd5328fee0c45e0cae8e3e05c943b7d60c165",
           "mode": "100644"
         }
       ],
@@ -2179,7 +2179,7 @@
         },
         {
           "path": "apps/api/src/work-assignments.controller.ts",
-          "sha": "3c4c1c7023fb9fcbdfd84a4e594a67bbb491a6a8",
+          "sha": "c2946fc44960d5f6df09f37e761209b4e60bdc0b",
           "mode": "100644"
         },
         {
@@ -2191,7 +2191,7 @@
       "tests": [
         {
           "path": "scripts/professional-chronology-e2e.cjs",
-          "sha": "a32c84e93ed91b9749f629a98df5cc9fcdfef4b5",
+          "sha": "28f9d5af8a888bd81d0daa74e1cdb8bcb4d3007d",
           "mode": "100644"
         },
         {
@@ -3391,7 +3391,7 @@
     },
     {
       "path": "apps/mobile/app/empresa-inicio.tsx",
-      "sha": "f191b34ff936415fb680180b5d9393bbd82f312c",
+      "sha": "be33fe3eb8b3f898dc76c360ae29db51b2815a71",
       "mode": "100644"
     },
     {
@@ -3456,7 +3456,7 @@
     },
     {
       "path": "apps/mobile/app/profissional-inicio.tsx",
-      "sha": "ba48f29d971bd6c7392ab31359946717dd565a09",
+      "sha": "4e808f1b617db30875b84f817fc0de8c27667bc8",
       "mode": "100644"
     },
     {
@@ -3481,7 +3481,7 @@
     },
     {
       "path": "apps/mobile/components/CompanyNav.tsx",
-      "sha": "8f54ab81505b317b8d64a7d1ea301d4c8ee2cc12",
+      "sha": "b83441fe66dcbeed5cb28f77f23ff36fb4bbfa85",
       "mode": "100644"
     },
     {
@@ -3501,7 +3501,7 @@
     },
     {
       "path": "apps/mobile/components/ProfessionalNav.tsx",
-      "sha": "5c09010eea757e92c7dfc42bd7adeff1119c7380",
+      "sha": "f1d579631ce70c76cd59568109358fc35adc187a",
       "mode": "100644"
     },
     {
@@ -3616,7 +3616,7 @@
     },
     {
       "path": "apps/mobile/lib/home-cards.ts",
-      "sha": "d6e4ccf9d71ab072e01e3b2915558a6586edec36",
+      "sha": "7a4b7bc7868af65f9dabe4a54ab9399168733593",
       "mode": "100644"
     },
     {
@@ -3651,7 +3651,7 @@
     },
     {
       "path": "apps/mobile/lib/professional-home.ts",
-      "sha": "9a4f4105276f834913d92bd16f70b1e655cafe97",
+      "sha": "25d8478facef8429aae2cf96ce2159c7656dd67a",
       "mode": "100644"
     },
     {
@@ -3731,7 +3731,7 @@
     },
     {
       "path": "apps/mobile/package.json",
-      "sha": "e1646b540a738daa81828a71f00617a7714fad6f",
+      "sha": "f91bb7d0b5700b6f62aeeb2ac10b79a75d9f1d29",
       "mode": "100644"
     },
     {
@@ -4216,7 +4216,7 @@
     },
     {
       "path": "pnpm-lock.yaml",
-      "sha": "65704c51a193623fb59a6dd57c1cb16cef7041d9",
+      "sha": "cc9cc5499dc52f17d29430bdb77c787a5790ffb1",
       "mode": "100644"
     },
     {
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "b285a418fc95d77375eb896635cdfff0649ec6a5",
+            "sha": "9b99393bde53cfd48f79d19c4c82934fffeff3f7",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "c7f0c9c29c8118106f69a480e9dc74678e62d98c",
+            "sha": "025dd5328fee0c45e0cae8e3e05c943b7d60c165",
             "mode": "100644",
             "type": "blob"
           },

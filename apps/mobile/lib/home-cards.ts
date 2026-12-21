@@ -1,6 +1,6 @@
 import type {Section} from './professional-home';
 export type HomeOpportunity={id:string;title:string;location?:string|null;workCity?:string|null;startsAt?:string|null;endsAt?:string|null;payCents?:number|null};
-export type HomePassport={completedWorkCount:number;ratingCount:number;averageRating:number|null};
+export type HomePassport={completedWorkCount:number;ratingCount:number;averageRating:number|null;rehirePercent?:number|null};
 export type HomeCards={opportunities:Section<HomeOpportunity[]>;passport:Section<HomePassport|null>};
 type Request=(path:string)=>Promise<{ok:boolean;status?:number;json():Promise<unknown>}>;
 export const loadingHomeCards=():HomeCards=>({opportunities:{status:'loading'},passport:{status:'loading'}});

@@ -5,6 +5,7 @@ import { authenticatedTenantHeaders, clearSessionForAuthorization } from '../lib
 import { apiUrl } from '../lib/api';
 import { CompanyNav } from '../components/CompanyNav';
 import { CompanyHomeCards } from '../components/CompanyHomeCards';
+import { FIG } from '../components/figure';
 
 import { loadCompanyDashboard,loadingCompany } from '../lib/company-dashboard';
 import {sameCompanyContext,rateCompletedAssignment,preferProfessional} from '../lib/company-dashboard-actions';
@@ -84,91 +85,18 @@ export default function EmpresaInicio() {
     router.push({ pathname: '/conversa', params: { assignmentId, tenantId } });
   }
 
+  // Company › Início shows only what the master document shows (Figura 1, empresa › 1. Início).
+  // The rating and conversation handlers above stay tested here and move to "Acompanhar".
   return (
     <SafeAreaView style={s.screen}>
       <ScrollView contentContainerStyle={s.content}>
         <CompanyHomeCards/>
-        <Text style={s.heading}>Resumo da operação</Text>
-        <Pressable accessibilityRole="button" disabled={signingOut||pending.length>0} onPress={()=>void load()}><Text>{[data.dashboard,data.active,data.completed].some(section=>section.status==='error')?'Falha ao carregar parte do painel. Toque para tentar novamente.':'Atualizar painel'}</Text></Pressable>
-        <View style={s.metricsRow}>
-          <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.confirmedWorkers ?? '—'}</Text><Text style={s.metricLabel}>Confirmados</Text></View>
-          <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.activeWorkers ?? '—'}</Text><Text style={s.metricLabel}>Agora</Text></View>
-          <View style={s.metricCard}><Text style={s.metricValue}>{dashboard?.completedAssignments ?? '—'}</Text><Text style={s.metricLabel}>Concluídos</Text></View>
-        </View>
-
-        <View style={s.primaryActions}>
-          <Link href="/candidatos" style={s.secondaryAction}>Ver interessados</Link>
-          <Link href="/copilot" style={s.secondaryAction}>Assistente</Link>
-        </View>
-
-        <Text style={s.heading}>Trabalhos ativos</Text>
-        {data.active.status==='loading'?<Text>Carregando trabalhos ativos…</Text>:data.active.status==='error'?<Text>Não foi possível carregar trabalhos ativos.</Text>:active.length===0?<Text>Nenhum profissional confirmado ou trabalhando agora.</Text>:null}
-        {active.map(item => (
-          <View key={item.id} style={s.card}>
-            <Text style={s.bold}>{item.professionalName}</Text>
-            <Text>{item.title}</Text>
-            <Text>{item.location ?? 'Local não informado'}</Text>
-            <Text>Status: {statusLabel[item.status] ?? item.status}</Text>
-            {item.startsAt ? <Text>Início: {new Date(item.startsAt).toLocaleString()}</Text> : null}
-            <Pressable style={s.inlineButton} onPress={() => void openConversation(item.id)}>
-              <Text style={s.bold}>Abrir conversa</Text>
-            </Pressable>
-          </View>
-        ))}
-
-        <Text style={s.heading}>Trabalhos concluídos</Text>
-        {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
-        {data.completed.status==='loading'?<Text>Carregando trabalhos concluídos…</Text>:data.completed.status==='error'?<Text>Não foi possível carregar trabalhos concluídos.</Text>:completed.length===0?<Text>Nenhum trabalho concluído.</Text>:null}
-        {completed.map(item => (
-          <View key={item.id} style={s.card}>
-            <Text style={s.bold}>{item.professionalName}</Text>
-            <Text>{item.title}</Text>
-            <Text>{item.location ?? 'Local não informado'}</Text>
-            <Text>{item.ratingScore ? `Sua avaliação: ${item.ratingScore} ★` : 'Ainda não avaliado'}</Text>
-            <View style={s.ratingRow}>
-              {[1, 2, 3, 4, 5].map(score => (
-                <Pressable key={score} style={s.ratingButton} accessibilityRole="button" disabled={!tenantId||pending.includes('rating:'+item.id)||signingOut} accessibilityState={{disabled:!tenantId||pending.includes('rating:'+item.id)||signingOut,busy:pending.includes('rating:'+item.id)}} onPress={()=>void action('rating',item.id,score)}>
-                  <Text style={s.bold}>{score} ★</Text>
-                </Pressable>
-              ))}
-            </View>
-            <Pressable style={s.preferredButton} accessibilityRole="button" disabled={!tenantId||pending.includes('preferred:'+item.professionalId)||signingOut} accessibilityState={{disabled:!tenantId||pending.includes('preferred:'+item.professionalId)||signingOut,busy:pending.includes('preferred:'+item.professionalId)}} onPress={()=>void action('preferred',item.professionalId)}>
-              <Text style={s.bold}>Adicionar aos preferidos</Text>
-            </Pressable>
-          </View>
-        ))}
-        <Pressable style={s.signout} accessibilityRole="button" disabled={signingOut||pending.length>0} accessibilityState={{disabled:signingOut||pending.length>0,busy:signingOut}} onPress={() => void signout()}>
-          <Text style={s.bold}>{signingOut?'Saindo…':'Sair da conta'}</Text>
-        </Pressable>
       </ScrollView><CompanyNav/>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFFFFF' },
-  content: { padding: 20, gap: 12, paddingBottom: 24 },
-  eyebrow: { fontSize: 13, fontWeight: '800', color: '#651FFF', letterSpacing: 0.8 }, brand:{fontSize:19,fontWeight:'900',color:'#111A35'},purple:{color:'#651FFF'},
-  title: { fontSize: 30, fontWeight: '800', color: '#111A35' },
-  subtitle: { fontSize: 16, lineHeight: 23, color: '#62616B' },
-  summaryCard: { backgroundColor: '#651FFF', borderRadius: 20, padding: 20, gap: 6, marginVertical: 4 },
-  summaryLabel: { color: '#EDE8FF', fontSize: 12, fontWeight: '800', letterSpacing: 0.7 },
-  summaryValue: { color: '#FFFFFF', fontSize: 38, fontWeight: '800' },
-  summaryText: { color: '#FFFFFF', fontSize: 15, lineHeight: 21 },
-  metricsRow: { flexDirection: 'row', gap: 10 },
-  metricCard: { flex: 1, borderWidth: 1, borderColor: '#E9E6F2', backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, gap: 4 },
-  metricValue: { fontSize: 24, fontWeight: '800', color: '#651FFF' },
-  metricLabel: { fontSize: 12, color: '#62616B' },
-  primaryActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 4 },
-  primaryAction: { backgroundColor: '#651FFF', color: '#FFFFFF', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, fontSize: 16, fontWeight: '800' },
-  secondaryAction: { borderWidth: 1, borderColor: '#D8CCFF', backgroundColor: '#F6F3FF', color: '#651FFF', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, fontSize: 16, fontWeight: '800' },
-  heading: { fontSize: 22, fontWeight: '800', marginTop: 10, color: '#111A35' },
-  card: { borderWidth: 1, borderColor: '#E9E6F2', backgroundColor: '#FFFFFF', borderRadius: 14, padding: 18, gap: 6 },
-  value: { fontSize: 28, fontWeight: '800', color: '#651FFF' },
-  bold: { fontWeight: '800' },
-  inlineButton: { backgroundColor: '#F6F3FF', borderRadius: 10, padding: 10, alignItems: 'center', marginTop: 4 },
-  ratingRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  ratingButton: { borderWidth: 1, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
-  preferredButton: { borderWidth: 1, borderColor: '#D8CCFF', backgroundColor: '#F6F3FF', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, marginTop: 6, alignItems: 'center' },
-  signout: { padding: 14, alignItems: 'center', marginTop: 10 }
+  screen: { flex: 1, backgroundColor: FIG.screen },
+  content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 },
 });

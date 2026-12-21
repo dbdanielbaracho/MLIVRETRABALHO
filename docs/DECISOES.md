@@ -21,3 +21,7 @@ Uma linha por decisão, mais recente no topo. Formato: data — decisão — mot
 - 2026-12-18 — Emuladores Android do CI rodam com aceleração KVM. — Emulação por software (TCG) saturava a CPU e travava o SystemUI; isso bloqueou o PR #632 por dois meses.
 - 2026-12-18 — Produção restaurada: Postgres religado no volume existente (dados preservados) e domínios apontados para a porta 8080. — O banco estava parado desde 14/10/2026, derrubando a API.
 - 2026-12-17 — Desenvolvimento assumido pelo Claude (antes: ChatGPT).
+- 2026-12-20 — Telas do app copiam a Figura 1 do documento mestre, tela a tela; referências recortadas em `docs/referencias/figura1/`. Cada tela só é dada como pronta depois de comparada lado a lado (desenho x print do emulador) e aprovada pelo dono. — As telas anteriores tinham as mesmas seções, mas não o mesmo desenho.
+- 2026-12-20 — Nos indicadores do Início do profissional, os números são reais (o documento diz que "Nível Prata" e "96%" são ilustração): Work Passport = trabalhos concluídos; nota = média real; terceiro indicador = % das empresas que chamaram de novo (2+ trabalhos concluídos), rótulo "Voltaram a te chamar". — Não inventar nível nem percentual.
+- 2026-12-20 — Distância em km e o nome da pessoa da empresa ("Olá, Carlos!") só aparecem quando existirem de verdade (endereço do trabalho e nome no cadastro); até lá, mostra local/cidade e "Olá!". — Não inventar dado.
+

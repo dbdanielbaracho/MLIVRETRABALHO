@@ -1,5 +1,5 @@
 export type Profile = { displayName?: string | null };
-export type Assignment = { id: string; title: string; status: string; startsAt?: string | null; endsAt?: string | null; location?: string | null; payCents?: number | null };
+export type Assignment = { id: string; title: string; status: string; startsAt?: string | null; endsAt?: string | null; location?: string | null; workCity?: string | null; payCents?: number | null };
 export type Earning = { amountCents: number; status: string; createdAt: string };
 export type Availability = { startsAt: string; endsAt: string };
 export type Section<T> = { status: 'loading' | 'error'; data?: never } | { status: 'ready'; data: T };

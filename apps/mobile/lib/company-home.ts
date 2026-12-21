@@ -1,5 +1,5 @@
 // Company › Início rules (app), same as apps/web/app/inicio.ts.
-export type PlannerRow={id:string;title:string;jobStatus:string;workCity?:string|null;startsAt?:string|null;confirmedCount:number;activeCount:number};
+export type PlannerRow={id:string;title:string;jobStatus:string;workCity?:string|null;startsAt?:string|null;endsAt?:string|null;confirmedCount:number;activeCount:number};
 const dayKey=(d:Date)=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
 export function dayLabel(iso:string,now=Date.now()){
   const d=new Date(iso),today=new Date(now),tomorrow=new Date(now+86400000);
