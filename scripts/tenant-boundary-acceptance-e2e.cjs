@@ -14,9 +14,9 @@ const otherScopes={
  tenants:'PLATFORM',identities:'PLATFORM',sessions:'PLATFORM',auth_signin_limits:'PLATFORM',password_reset_codes:'PLATFORM',terms_acceptances:'PLATFORM',taxonomy_roles:'PLATFORM',schema_migrations:'PLATFORM',
  privacy_legal_holds:'PLATFORM',privacy_requests:'PLATFORM',privacy_retention_runs:'PLATFORM',privacy_legal_hold_reviews:'PLATFORM',
  professional_profiles:'PROFESSIONAL_OWNED',professional_preferences:'PROFESSIONAL_OWNED',professional_pix_keys:'PROFESSIONAL_OWNED',professional_capabilities:'PROFESSIONAL_OWNED',professional_availability_network:'PROFESSIONAL_OWNED',
- marketplace_jobs:'NETWORK_SHARED',marketplace_interests:'NETWORK_SHARED',marketplace_company_reputation:'NETWORK_SHARED',marketplace_company_return:'NETWORK_SHARED'
+ marketplace_jobs:'NETWORK_SHARED',marketplace_interests:'NETWORK_SHARED',marketplace_company_reputation:'NETWORK_SHARED',marketplace_company_return:'NETWORK_SHARED',marketplace_professional_reputation:'NETWORK_SHARED'
 };
-const readable=new Set(['professional_profiles','professional_capabilities','professional_availability_network','marketplace_jobs','marketplace_interests','marketplace_company_reputation','marketplace_company_return','taxonomy_roles']);
+const readable=new Set(['professional_profiles','professional_capabilities','professional_availability_network','marketplace_jobs','marketplace_interests','marketplace_company_reputation','marketplace_company_return','marketplace_professional_reputation','taxonomy_roles']);
 let stage='local-configuration';
 function check(value,label){if(!value)throw Error(label);}
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
@@ -83,7 +83,7 @@ async function main(){
    check(beforeSecurity.policies.some(x=>x.tablename===table&&x.qual&&x.with_check),'read_and_write_policy_'+table);
   }
   const callable=['active_marketplace_professional','active_marketplace_professional_identity','active_tenant_professional','active_tenant_professional_identity','confirm_marketplace_interest','list_company_members'];
-  const triggerOnly=['refresh_marketplace_company_reputation','refresh_marketplace_company_return','sync_marketplace_job_projection'];
+  const triggerOnly=['refresh_marketplace_company_reputation','refresh_marketplace_company_return','refresh_marketplace_professional_reputation','sync_marketplace_job_projection'];
   const supportLocks={platform_support_lock_owner_identity:'',platform_support_intake_available:'boolean',platform_support_lock_operator:'',platform_support_lock_assigned_case:'uuid, boolean',platform_support_lock_administrator:'',platform_support_lock_role_target:'uuid, boolean',platform_support_lock_role_cases:'uuid',platform_support_lock_dispatch_operator:'uuid',platform_support_lock_dispatch_case:'uuid',platform_support_dispatch_case_allowed:'uuid, uuid, boolean'};
   assert.deepEqual(beforeSecurity.privilegedFunctions.map(x=>x.proname),[...callable,...triggerOnly,...Object.keys(supportLocks)].sort(),'Every privileged project function must be explicitly audited');
   for(const f of beforeSecurity.privilegedFunctions){

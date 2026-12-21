@@ -9268,6 +9268,28 @@
           "professionalId": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "completedWorkCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Trabalhos concluídos na plataforma (agregado compartilhado)."
+          },
+          "averageRating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Média das avaliações recebidas das empresas."
+          },
+          "ratingCount": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -10966,7 +10988,7 @@
       "company-analytics.controller.ts": "9d4aea6ba5f51260dd7b9f298837be9cb806b4ba",
       "company-dashboard.controller.ts": "46e0a2847dcfe9655979a405b29cffdac2f8026e",
       "company-job-create.controller.ts": "50acee5e5f13731101bc77abcb29d5e21c946206",
-      "company-jobs.controller.ts": "e888c6a6db28bd3f48223f150a5895ffc6c26d9c",
+      "company-jobs.controller.ts": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
       "company-members.controller.ts": "b63fedb082c0b8ed20b1b9f7daebe5045705ab4d",
       "conversations.controller.ts": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
       "copilot.controller.ts": "a78315b38e7b9d018a6d47e0f300a377a5d84071",

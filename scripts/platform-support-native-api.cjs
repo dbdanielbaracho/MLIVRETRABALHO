@@ -44,6 +44,13 @@ async function command(name){
     assert.ok(r.status===200||r.status===201,'company_confirm_'+r.status);
    }
   }
+  else if(name==='seed-garcom-interest'){
+   // Completar equipe screenshot: the synthetic professional says "Quero trabalhar" for the open Garçom job (real API).
+   const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
+   const job=(await db.query("SELECT id FROM company_jobs WHERE tenant_id=$1 AND title='Garçom' AND status='open'",[tenant.tenant_id])).rows[0];assert.ok(job);
+   const already=(await db.query('SELECT 1 FROM marketplace_interests mi JOIN professional_profiles p ON p.id=mi.professional_id WHERE mi.job_id=$1 AND p.identity_id=$2',[job.id,info.accounts.pro.id])).rows[0];
+   if(!already)await request(info.actual,info.accounts.pro,'POST','/v1/jobs/'+job.id+'/interest',undefined);
+  }
   else if(name==='seed-professional-completed'){
    // Concluído screenshot: one finished work through the real API (interest, confirmation, check-in, start, check-out, complete). Prints its id.
    const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);

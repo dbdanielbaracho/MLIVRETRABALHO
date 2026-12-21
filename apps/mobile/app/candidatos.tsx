@@ -1,15 +1,20 @@
 import { useCallback,useRef,useState } from 'react';
-import { router,useFocusEffect } from 'expo-router';
+import { router,useFocusEffect,useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable,SafeAreaView,ScrollView,StyleSheet,Text,View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FIG,Icon } from '../components/figure';
+import { ratingLabel } from '../lib/figure-format';
 import { authenticatedTenantHeaders } from '../lib/session';
 import {runForSession} from '../lib/session-context';
 import { apiUrl } from '../lib/api';
-import { loadCompanyJobs,loadCandidates,loadingCandidates,orderedCandidates,sameCompanyContext,confirmCandidate } from '../lib/company-candidates';
+import { loadCompanyJobs,loadCandidates,loadingCandidates,orderedCandidates,sameCompanyContext,confirmCandidate,teamTabs } from '../lib/company-candidates';
 import type {CompanyJob,Result} from '../lib/company-candidates';
 export default function Candidatos(){
  const [jobsState,setJobsState]=useState<Result<CompanyJob[]>>({status:'loading'}),[retry,setRetry]=useState(0),[jobId,setJobId]=useState(''),[data,setData]=useState(loadingCandidates),[message,setMessage]=useState(''),[pendingId,setPendingId]=useState('');
  const generation=useRef(0),selection=useRef({version:0,id:''}),context=useRef<Record<string,string>|null>(null),pending=useRef(false),controllers=useRef(new Set<AbortController>()),selectionController=useRef<AbortController|null>(null);
  const confirmController=useRef<AbortController|null>(null);
+ const [selected,setSelected]=useState<string[]>([]),[tab,setTab]=useState<'recommended'|'available'>('recommended'),[batch,setBatch]=useState(false);
  const jobs=jobsState.status==='ready'?jobsState.data:[],items=orderedCandidates(data),recommendations=new Map(data.recommendations.status==='ready'?data.recommendations.data.map(x=>[x.professionalId,x] as const):[]);
  useFocusEffect(useCallback(()=>{
   const version=++generation.current,controller=new AbortController();controllers.current.add(controller);const timer=setTimeout(()=>{controller.abort();if(version===generation.current){context.current=null;setJobsState({status:'error'});}},15000);
@@ -51,72 +56,75 @@ export default function Candidatos(){
   }catch{if(current())setMessage('Falha de conexão. Atualize os interessados para conferir o resultado.');}
   finally{finish();}
  }
+  // "CONFIRMAR (N)": confirms the selected professionals one by one through the protected confirm above.
+  async function confirmSelected(){
+   if(batch||!selected.length)return;setBatch(true);
+   let done=0;for(const id of selected){if(!items.some(x=>x.professionalId===id&&x.status==='interested'))continue;await confirm(id);done++;}
+   setSelected([]);setBatch(false);if(done>1)setMessage(done+' profissionais confirmados. Eles são avisados na hora.');
+  }
   return (
-    <SafeAreaView style={s.screen}>
+    <Screen>
+      <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" hitSlop={12} onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-inicio')}><Icon name="arrow-left" size={26} color={FIG.ink}/></Pressable><Text style={s.title}>Completar equipe</Text><View style={s.headerSpace}/></View>
+      <AutoSelectJob ready={jobsState.status==='ready'} jobs={jobs.map(j=>j.id)} current={jobId} onSelect={id=>void selectJob(id)}/>
       <ScrollView contentContainerStyle={s.content}>
-        <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Voltar" onPress={()=>router.canGoBack()?router.back():router.replace('/empresa-inicio')}><Text style={s.back}>‹</Text></Pressable><Text style={s.title}>Completar equipe</Text><View style={s.headerSpace}/></View>
-        <Text style={s.intro}>A plataforma ordena os interessados pela compatibilidade com o trabalho. Você confirma.</Text>
-        <Text style={s.heading}>Escolha um trabalho</Text>
-        {jobsState.status==='loading'?<Text style={s.muted}>Carregando trabalhos…</Text>:jobsState.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Não foi possível carregar trabalhos. Tentar novamente.</Text></Pressable>:jobs.length === 0 ? <Text style={s.muted}>Nenhum trabalho aberto.</Text> : jobs.map(job => (
-          <Pressable key={job.id} style={[s.jobCard, jobId === job.id && s.selected]} disabled={!!pendingId} accessibilityRole="button" accessibilityState={{selected:jobId===job.id,disabled:!!pendingId}} onPress={() => void selectJob(job.id)}>
-            <Text style={s.name}>{job.title}</Text>
-            <Text style={s.muted}>{job.workCity ?? job.location ?? 'Local não informado'}</Text>
-          </Pressable>
-        ))}
-        <Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Atualizar trabalhos</Text></Pressable>
-
-        {jobId ? (
-          <>
-            {data.recommendations.status==='loading'?<Text style={s.muted}>Carregando recomendações…</Text>:data.recommendations.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text style={s.action}>Não foi possível carregar recomendações. Tentar novamente.</Text></Pressable>:null}
-            {data.candidates.status==='loading'?<Text style={s.muted}>Carregando interessados…</Text>:data.candidates.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text style={s.action}>Não foi possível carregar interessados. Tentar novamente.</Text></Pressable>:items.length === 0 ? <Text style={s.muted}>Nenhum interessado ainda.</Text> : <>
-              {(()=>{const recommendedItems=items.filter(x=>recommendations.has(x.professionalId)),otherItems=items.filter(x=>!recommendations.has(x.professionalId));const row=(item:typeof items[number])=><CandidateRow key={item.professionalId} name={item.displayName} city={item.homeCity??null} status={item.status} recommendation={recommendations.get(item.professionalId)} pending={pendingId===item.professionalId} disabled={!!pendingId||item.status!=='interested'} onConfirm={()=>void confirm(item.professionalId)}/>;return <>
-              <Text style={s.heading}>Recomendados ({recommendedItems.length})</Text>
-              {recommendedItems.length===0?<Text style={s.muted}>{data.recommendations.status==='ready'?'Sem recomendação automática para este trabalho.':'Recomendação indisponível no momento.'}</Text>:recommendedItems.map(row)}
-              {otherItems.length>0?<><Text style={s.heading}>Outros disponíveis ({otherItems.length})</Text>{otherItems.map(row)}</>:null}
-              </>;})()}
-            </>}
-          </>
-        ) : null}
+        <Text style={s.intro}>Selecionamos os melhores interessados para você.</Text>
+        {jobsState.status==='loading'?<Text style={s.muted}>Carregando trabalhos…</Text>:jobsState.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>setRetry(x=>x+1)}><Text style={s.action}>Não foi possível carregar trabalhos. Tentar novamente.</Text></Pressable>:jobs.length===0?<Text style={s.muted}>Nenhum trabalho aberto.</Text>
+         :jobId&&jobs.length===1?<Text style={s.jobLine}>{jobs[0].title}</Text>:<View style={s.jobs}>{jobs.map(job=><Pressable key={job.id} style={[s.jobChip,jobId===job.id&&s.jobChipOn]} disabled={!!pendingId||batch} accessibilityRole="button" accessibilityState={{selected:jobId===job.id}} onPress={()=>{setSelected([]);void selectJob(job.id);}}><Text style={[s.jobChipText,jobId===job.id&&s.jobChipTextOn]}>{job.title}</Text></Pressable>)}</View>}
+        {jobId?(()=>{const {recommended,available}=teamTabs(data),list=tab==='recommended'?recommended:available;return <>
+          <View style={s.tabs}>{([['recommended','Recomendados',recommended.length],['available','Disponíveis',available.length]] as const).map(([key,label,n])=><Pressable key={key} accessibilityRole="tab" accessibilityState={{selected:tab===key}} style={[s.tab,tab===key&&s.tabOn]} onPress={()=>setTab(key)}><Text style={[s.tabText,tab===key&&s.tabTextOn]}>{label} ({n})</Text></Pressable>)}</View>
+          {data.candidates.status==='loading'?<Text style={s.muted}>Carregando interessados…</Text>:data.candidates.status==='error'?<Pressable disabled={!!pendingId} accessibilityRole="button" onPress={()=>void selectJob(jobId)}><Text style={s.action}>Não foi possível carregar interessados. Tentar novamente.</Text></Pressable>
+           :list.length===0?<Text style={s.muted}>{tab==='recommended'&&available.length?'Sem recomendação para este trabalho. Veja em Disponíveis.':'Nenhum interessado ainda.'}</Text>
+           :list.map(item=><CandidateRow key={item.professionalId} name={item.displayName} role={item.primaryRole??null} jobs={item.completedWorkCount??0} rating={item.ratingCount?item.averageRating??null:null} status={item.status} checked={selected.includes(item.professionalId)} busy={pendingId===item.professionalId} disabled={batch||!!pendingId||item.status!=='interested'} onToggle={()=>setSelected(list=>list.includes(item.professionalId)?list.filter(x=>x!==item.professionalId):[...list,item.professionalId])}/>)}
+        </>;})():null}
         {message ? <Text style={s.message} accessibilityLiveRegion="polite">{message}</Text> : null}
       </ScrollView>
-    </SafeAreaView>
+      {jobId?<Footer>
+        <Text style={s.count}>{selected.length===1?'1 selecionado':selected.length+' selecionados'}</Text>
+        <Pressable accessibilityRole="button" disabled={!selected.length||batch} accessibilityState={{disabled:!selected.length||batch,busy:batch}} style={[s.button,(!selected.length||batch)&&s.buttonOff]} onPress={()=>void confirmSelected()}><Text style={s.buttonText}>{batch?'CONFIRMANDO…':`CONFIRMAR (${selected.length})`}</Text></Pressable>
+        <Text style={s.note}>Os profissionais confirmados são avisados na hora.</Text>
+      </Footer>:null}
+    </Screen>
   );
 }
 
+function Screen({children}:{children:React.ReactNode}){return <SafeAreaView style={s.screen}>{children}</SafeAreaView>;}
+function Footer({children}:{children:React.ReactNode}){const insets=useSafeAreaInsets();return <View style={[s.footer,{paddingBottom:Math.max(insets.bottom,12)}]}>{children}</View>;}
+
+/** Opens the job passed by "COMPLETAR EQUIPE" (or the only open job), as in the drawing, without a job chooser. */
+function AutoSelectJob({ready,jobs,current,onSelect}:{ready:boolean;jobs:string[];current:string;onSelect:(id:string)=>void}){
+ const params=useLocalSearchParams<{jobId?:string}>();
+ const wanted=typeof params.jobId==='string'&&jobs.includes(params.jobId)?params.jobId:jobs.length===1?jobs[0]:'';
+ useEffect(()=>{if(ready&&wanted&&!current)onSelect(wanted);},[ready,wanted,current,onSelect]);
+ return null;
+}
+
 const initials=(n:string)=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
-function CandidateRow({name,city,status,recommendation,pending,disabled,onConfirm}:{name:string;city:string|null;status:string;recommendation?:{score:number;reasons:string[]};pending:boolean;disabled:boolean;onConfirm:()=>void}){
-  return <View style={s.person}>
+function CandidateRow({name,role,jobs,rating,status,checked,busy,disabled,onToggle}:{name:string;role:string|null;jobs:number;rating:number|null;status:string;checked:boolean;busy:boolean;disabled:boolean;onToggle:()=>void}){
+  const confirmed=status==='confirmed';
+  return <Pressable style={s.person} disabled={disabled} accessibilityRole="checkbox" accessibilityState={{checked:confirmed||checked,disabled,busy}} accessibilityLabel={name+(confirmed?', confirmado':'')} onPress={onToggle}>
     <View style={s.avatar}><Text style={s.avatarText}>{initials(name)}</Text></View>
-    <View style={s.personInfo}><Text style={s.name}>{name}</Text><Text style={s.muted}>{city ?? 'Cidade não informada'}{status==='confirmed'?' · Confirmado':''}</Text>
-      {recommendation?<Text style={s.score}>Compatibilidade {recommendation.score}/100{recommendation.reasons.length>0?' · '+recommendation.reasons.join(' • '):''}</Text>:null}
-    </View>
-    <Pressable style={[s.confirm,disabled&&s.confirmOff]} disabled={disabled} accessibilityRole="button" accessibilityLabel={status==='interested'?'Confirmar profissional':'Confirmação indisponível'} accessibilityState={{disabled,busy:pending}} onPress={onConfirm}>
-      <Text style={s.confirmText}>{pending?'…':status==='confirmed'?'✓':'CONFIRMAR'}</Text>
-    </Pressable>
-  </View>;
+    <View style={s.personInfo}><Text style={s.name}>{name}</Text>{role?<Text style={s.muted}>{role}</Text>:null}
+      <View style={s.jobsLine}><Icon name="clock-outline" size={13} color={FIG.muted}/><Text style={s.small}>{jobs===1?'1 trabalho':jobs+' trabalhos'}</Text></View></View>
+    {rating!=null?<View style={s.rating}><Icon name="star" size={16} color={FIG.star}/><Text style={s.ratingText}>{ratingLabel(rating).replace(/0$/,'')}</Text></View>:null}
+    {confirmed?<View style={s.badge}><Text style={s.badgeText}>Confirmado</Text></View>
+     :<View style={[s.check,checked&&s.checkOn]}>{busy?<Text style={s.checkBusy}>…</Text>:checked?<Icon name="check-bold" size={18} color="#FFF"/>:null}</View>}
+  </Pressable>;
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
-  content: { padding: 20, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  back: { fontSize: 30, color: '#111A35', width: 28 },
-  headerSpace: { width: 28 },
-  title: { fontSize: 18, fontWeight: '900', color: '#111A35' },
-  intro: { fontSize: 13, color: '#5B6475', textAlign: 'center' },
-  heading: { fontSize: 15, fontWeight: '900', color: '#111A35', marginTop: 6 },
-  jobCard: { borderWidth: 1, borderColor: '#E7EAF0', borderRadius: 14, padding: 14, gap: 3 },
-  selected: { borderWidth: 2, borderColor: '#651FFF', backgroundColor: '#F6F3FF' },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EEF0F4', paddingVertical: 10 },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#F0EBFF', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#651FFF', fontWeight: '900' },
-  personInfo: { flex: 1, gap: 2 },
-  name: { fontSize: 16, fontWeight: '800', color: '#111A35' },
-  score: { fontSize: 12, fontWeight: '800', color: '#B7791F' },
-  muted: { fontSize: 13, color: '#788399' },
-  confirm: { backgroundColor: '#651FFF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
-  confirmOff: { opacity: 0.45 },
-  confirmText: { color: '#FFF', fontWeight: '900', fontSize: 12 },
-  action: { fontSize: 14, fontWeight: '800', color: '#651FFF' },
-  message: { fontWeight: '700', color: '#111A35' }
+  screen:{flex:1,backgroundColor:FIG.screen},content:{paddingHorizontal:20,paddingBottom:20,gap:10},
+  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,paddingTop:14,paddingBottom:6},headerSpace:{width:26},title:{fontSize:18,fontWeight:'800',color:FIG.ink},
+  intro:{fontSize:15,color:FIG.text,textAlign:'center',lineHeight:22,paddingHorizontal:20,marginVertical:8},
+  jobLine:{fontSize:14,fontWeight:'700',color:FIG.purple,textAlign:'center'},
+  jobs:{flexDirection:'row',flexWrap:'wrap',gap:8,justifyContent:'center'},jobChip:{borderWidth:1,borderColor:FIG.border,borderRadius:20,paddingHorizontal:14,paddingVertical:7,backgroundColor:FIG.card},jobChipOn:{borderColor:FIG.purple,backgroundColor:FIG.purpleSoft},jobChipText:{fontSize:13,fontWeight:'700',color:FIG.text},jobChipTextOn:{color:FIG.purple},
+  tabs:{flexDirection:'row',borderBottomWidth:1,borderBottomColor:FIG.border,marginTop:4},tab:{flex:1,alignItems:'center',paddingVertical:12,borderBottomWidth:2,borderBottomColor:'transparent'},tabOn:{borderBottomColor:FIG.purple},tabText:{fontSize:14,fontWeight:'600',color:FIG.text},tabTextOn:{color:FIG.purple,fontWeight:'800'},
+  person:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:14},
+  avatar:{width:52,height:52,borderRadius:26,backgroundColor:FIG.purpleSoft,alignItems:'center',justifyContent:'center'},avatarText:{color:FIG.purple,fontWeight:'800',fontSize:17},
+  personInfo:{flex:1,gap:2},name:{fontSize:15,fontWeight:'800',color:FIG.ink},muted:{fontSize:13,color:FIG.muted},small:{fontSize:12,color:FIG.muted},jobsLine:{flexDirection:'row',alignItems:'center',gap:4},
+  rating:{flexDirection:'row',alignItems:'center',gap:4,marginRight:6},ratingText:{fontSize:15,fontWeight:'700',color:FIG.ink},
+  check:{width:30,height:30,borderRadius:7,borderWidth:2,borderColor:'#C9C5E6',alignItems:'center',justifyContent:'center'},checkOn:{backgroundColor:FIG.purple,borderColor:FIG.purple},checkBusy:{color:FIG.purple,fontWeight:'800'},
+  badge:{backgroundColor:FIG.greenBg,borderRadius:8,paddingHorizontal:8,paddingVertical:4},badgeText:{fontSize:11,fontWeight:'800',color:FIG.greenText},
+  action:{fontSize:14,fontWeight:'800',color:FIG.purple,textAlign:'center'},message:{fontSize:14,fontWeight:'700',color:FIG.ink,textAlign:'center',marginTop:6},
+  footer:{paddingHorizontal:20,paddingTop:10,gap:10,backgroundColor:FIG.screen},count:{fontSize:15,fontWeight:'700',color:FIG.ink,textAlign:'center'},
+  button:{backgroundColor:FIG.purple,borderRadius:12,paddingVertical:16,alignItems:'center'},buttonOff:{opacity:0.5},buttonText:{color:'#FFF',fontSize:16,fontWeight:'800',letterSpacing:0.3},note:{fontSize:13,color:FIG.text,textAlign:'center'},
 });

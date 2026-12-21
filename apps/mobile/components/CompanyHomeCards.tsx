@@ -58,7 +58,7 @@ export function CompanyHomeCards(){
   {missing?<View style={s.card}>
    <Text style={s.cardTitle}>{summary!.missing.length===1?'Falta 1 profissional':`Faltam ${summary!.missing.length} profissionais`}</Text>
    <Text style={s.muted}>{missing.title}{missing.startsAt?' • '+shiftRange(missing.startsAt,missing.endsAt):''}</Text>
-   <Pressable accessibilityRole="button" style={s.primary} onPress={()=>router.push('/candidatos')}><Text style={s.primaryText}>COMPLETAR EQUIPE</Text></Pressable>
+   <Pressable accessibilityRole="button" style={s.primary} onPress={()=>router.push({pathname:'/candidatos',params:{jobId:missing.id}})}><Text style={s.primaryText}>COMPLETAR EQUIPE</Text></Pressable>
   </View>:null}
 
   <Text style={s.section}>Atalhos</Text>

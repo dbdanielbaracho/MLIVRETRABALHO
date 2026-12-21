@@ -296,7 +296,7 @@ try:
     stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta 1 profissional');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
     wait('Atalhos',scroll=True);wait('Pagamento pendente',scroll=True);screenshot('32-company-home-shortcuts-payment',True)
     open_route('empresa');wait('Publicar trabalho');wait('Valor por profissional',scroll=True);screenshot('33-company-publish-app-layout',True)
-    open_route('candidatos');wait('Completar equipe');wait('Garçom');tap('Garçom',True);wait('Nenhum interessado ainda.');screenshot('34-company-complete-team-app-layout',True)
+    command('seed-garcom-interest');open_route('candidatos');wait('Completar equipe');wait('Garçom');tap('Garçom',True);wait('Disponíveis (1)');tap('Disponíveis (1)',True);wait('Native Professional');tap('Native Professional',True);wait('CONFIRMAR (1)');screenshot('34-company-complete-team-app-layout',True)
     open_route('esqueci-senha');wait('Esqueci minha senha');wait('ENVIAR CÓDIGO');screenshot('35-forgot-password',True)
     fatal=adb('logcat','-d');assert not re.search(r'FATAL EXCEPTION|Fatal signal|ReactNativeJS.*(?:TypeError|ReferenceError|Invariant Violation)',fatal)
     (OUT/'native-logcat.txt').write_text(fatal);(OUT/'traffic.json').write_text(json.dumps(traffic(),indent=2))
