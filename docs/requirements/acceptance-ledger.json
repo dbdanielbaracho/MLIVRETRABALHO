@@ -361,7 +361,7 @@
       "implementation": [
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         }
       ],
@@ -474,7 +474,7 @@
         },
         {
           "path": "apps/api/src/notifications.controller.ts",
-          "sha": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+          "sha": "6a167242f343d7d1ec1e3ca594855a297111e0de",
           "mode": "100644"
         }
       ],
@@ -505,7 +505,7 @@
       "implementation": [
         {
           "path": "apps/api/src/notifications.controller.ts",
-          "sha": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+          "sha": "6a167242f343d7d1ec1e3ca594855a297111e0de",
           "mode": "100644"
         },
         {
@@ -546,7 +546,7 @@
         },
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         }
       ],
@@ -694,7 +694,7 @@
         },
         {
           "path": "apps/api/src/replacement.controller.ts",
-          "sha": "809c27f1551c103adc9e6950f79555eb42d3b7db",
+          "sha": "4a1963eabddc8ee2528f1a720d123b7f7ae9f61b",
           "mode": "100644"
         }
       ],
@@ -905,7 +905,7 @@
       "implementation": [
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         }
       ],
@@ -941,12 +941,12 @@
         },
         {
           "path": "apps/api/src/conversations.controller.ts",
-          "sha": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
+          "sha": "870f13ad91c234f17fc1ad5c5774d1d73f34635a",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/notifications.controller.ts",
-          "sha": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+          "sha": "6a167242f343d7d1ec1e3ca594855a297111e0de",
           "mode": "100644"
         }
       ],
@@ -1133,7 +1133,7 @@
       "implementation": [
         {
           "path": "apps/api/src/replacement.controller.ts",
-          "sha": "809c27f1551c103adc9e6950f79555eb42d3b7db",
+          "sha": "4a1963eabddc8ee2528f1a720d123b7f7ae9f61b",
           "mode": "100644"
         },
         {
@@ -1169,7 +1169,7 @@
       "implementation": [
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         }
       ],
@@ -1370,7 +1370,7 @@
       "implementation": [
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         },
         {
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "62f361ec0e1488136aa69c03a93731dc131c2205",
+          "sha": "33e67ca022a5782f12a87317464dd0bc17935487",
           "mode": "100644"
         }
       ],
@@ -1556,12 +1556,12 @@
       "implementation": [
         {
           "path": "apps/api/src/conversations.controller.ts",
-          "sha": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
+          "sha": "870f13ad91c234f17fc1ad5c5774d1d73f34635a",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/notifications.controller.ts",
-          "sha": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+          "sha": "6a167242f343d7d1ec1e3ca594855a297111e0de",
           "mode": "100644"
         }
       ],
@@ -2294,7 +2294,7 @@
       "implementation": [
         {
           "path": "apps/api/src/company-jobs.controller.ts",
-          "sha": "f9aa73f8435f635c61c2cc832a984e15f3ab8e45",
+          "sha": "0b9a24662f2f74fe0f07dfbc234b0510aa23d419",
           "mode": "100644"
         },
         {
@@ -2409,7 +2409,7 @@
       "implementation": [
         {
           "path": "apps/api/src/replacement.controller.ts",
-          "sha": "809c27f1551c103adc9e6950f79555eb42d3b7db",
+          "sha": "4a1963eabddc8ee2528f1a720d123b7f7ae9f61b",
           "mode": "100644"
         },
         {
@@ -3084,12 +3084,12 @@
       "implementation": [
         {
           "path": "apps/api/src/conversations.controller.ts",
-          "sha": "05f479c1ab3a2350c8bcd1fd32b1bdd574e62ec3",
+          "sha": "870f13ad91c234f17fc1ad5c5774d1d73f34635a",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/notifications.controller.ts",
-          "sha": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
+          "sha": "6a167242f343d7d1ec1e3ca594855a297111e0de",
           "mode": "100644"
         },
         {
@@ -3456,7 +3456,7 @@
     },
     {
       "path": "apps/mobile/app/profissional-inicio.tsx",
-      "sha": "5f76d1ac240275a80e6790fc55479199bc2258da",
+      "sha": "a53846c6917fff5bdc7dcd47b85f4097e64986ec",
       "mode": "100644"
     },
     {
@@ -3496,7 +3496,7 @@
     },
     {
       "path": "apps/mobile/components/NotificationsScreen.tsx",
-      "sha": "ea7dd8efc958c28730675ad8d6cc2bddc45067f2",
+      "sha": "2199e53c9eb7292321f888bfbc03a034cb1255a1",
       "mode": "100644"
     },
     {
@@ -3626,7 +3626,7 @@
     },
     {
       "path": "apps/mobile/lib/notifications.ts",
-      "sha": "3928db3607370a459eca506a1610671d6c655bee",
+      "sha": "01a99344412b69b85c98000d1576ca83ae418bb1",
       "mode": "100644"
     },
     {
@@ -3956,7 +3956,7 @@
     },
     {
       "path": "apps/mobile/tests/notifications.test.mjs",
-      "sha": "bd21ae0efa3fa6c8f99a1e573490f745de48b98e",
+      "sha": "8381cb344b7d06cf0d506ab7e7bbcfe70a966c25",
       "mode": "100644"
     },
     {
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "9f81f860a8e4d6726028aa10ee6199170659b2c7",
+            "sha": "aa10cd9aa73222d46645d8d928b3eb4c3c0ce7e1",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "62f361ec0e1488136aa69c03a93731dc131c2205",
+            "sha": "33e67ca022a5782f12a87317464dd0bc17935487",
             "mode": "100644",
             "type": "blob"
           },
