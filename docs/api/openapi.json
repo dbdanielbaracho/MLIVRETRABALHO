@@ -7639,6 +7639,19 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
+          },
+          "companyReturnPercent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "% dos profissionais que voltaram a trabalhar para a empresa (2+ trabalhos concluídos); null sem histórico."
           }
         },
         "required": [
@@ -10960,7 +10973,7 @@
       "earnings.controller.ts": "2020b392f195f3b8e813399971c6e22ee88dc984",
       "health.controller.ts": "35afec02ee6dcf41c6d9bc7809f91e660cff44ff",
       "integrity.controller.ts": "6004fa00460b9fc9466b343400371e07adaeaefb",
-      "jobs.controller.ts": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
+      "jobs.controller.ts": "c178c5b61c61fb0c515e633185e6660f53765d2b",
       "me.controller.ts": "5e655898870718c4644998d76e1524c4af6d2c15",
       "notifications.controller.ts": "dfe072e660b41060ff809eeefc489ae9aeb3981a",
       "password-reset.controller.ts": "8bb83f3101a745204432e8ec333db1a286bd108f",

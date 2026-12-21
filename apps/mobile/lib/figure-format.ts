@@ -65,3 +65,11 @@ export function weekEarnings(earnings:{amountCents:number;status:string;createdA
  }
  return {totalCents,receivableCents};
 }
+
+/** Shift length chip: "7h", "7h30". */
+export function durationLabel(startsAt:string|null|undefined,endsAt:string|null|undefined):string|null{
+ const a=startsAt?Date.parse(startsAt):NaN,b=endsAt?Date.parse(endsAt):NaN;
+ if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return null;
+ const minutes=Math.round((b-a)/60000),h=Math.floor(minutes/60),m=minutes%60;
+ return h+'h'+(m?String(m).padStart(2,'0'):'');
+}
