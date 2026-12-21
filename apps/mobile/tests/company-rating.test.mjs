@@ -17,4 +17,6 @@ test('hours worked use real check-in and check-out when present',()=>{
  assert.equal(workedLabel({checkedInAt:'2025-05-22T21:00:00Z',checkedOutAt:'2025-05-23T01:30:00Z'}),'4h30 trabalhadas');
  assert.equal(workedLabel({startsAt:'2025-05-22T21:00:00Z',endsAt:'2025-05-22T21:45:00Z'}),'45min trabalhadas');
  assert.equal(workedLabel({}),null);
+ assert.equal(workedLabel({checkedInAt:'2025-05-22T21:00:00Z',checkedOutAt:'2025-05-22T21:00:20Z',startsAt:'2025-05-22T21:00:00Z',endsAt:'2025-05-23T04:00:00Z'}),'7h trabalhadas','seconds of real time fall back to the shift');
+ assert.equal(workedLabel({checkedInAt:'2025-05-22T21:00:00Z',checkedOutAt:'2025-05-22T21:00:20Z'}),null,'never an empty duration');
 });

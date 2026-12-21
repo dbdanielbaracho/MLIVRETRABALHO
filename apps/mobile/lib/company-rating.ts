@@ -15,8 +15,8 @@ export async function submitCompanyRating(request:Request,assignmentId:string,sc
 }
 /** "7h trabalhadas": real check-in→check-out when both exist, otherwise the scheduled shift. */
 export function workedLabel(w:{checkedInAt?:string|null;checkedOutAt?:string|null;startsAt?:string|null;endsAt?:string|null}):string|null{
- const pick=(a?:string|null,b?:string|null)=>a&&b&&Date.parse(b)>Date.parse(a)?Date.parse(b)-Date.parse(a):null;
+ const pick=(a?:string|null,b?:string|null)=>a&&b&&Date.parse(b)-Date.parse(a)>=60000?Date.parse(b)-Date.parse(a):null;
  const ms=pick(w.checkedInAt,w.checkedOutAt)??pick(w.startsAt,w.endsAt);if(ms==null)return null;
- const minutes=Math.round(ms/60000),h=Math.floor(minutes/60),m=minutes%60;
+ const minutes=Math.round(ms/60000),h=Math.floor(minutes/60),m=minutes%60;if(!minutes)return null;
  return (h?h+'h':'')+(m?String(m).padStart(h?2:1,'0')+(h?'':'min'):'')+' trabalhadas';
 }
