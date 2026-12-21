@@ -1,7 +1,7 @@
 // Shared look of the master document screens (Figura 1): colors, bottom bar and bell.
 import {useCallback,useState} from 'react';
 import {Link,router,useFocusEffect,usePathname} from 'expo-router';
-import {Pressable,StyleSheet,Text,View} from 'react-native';
+import {Pressable,StyleSheet,Text,View,type ViewStyle} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {apiUrl} from '../lib/api';
@@ -11,6 +11,8 @@ export const FIG={
  purple:'#4B3BC4',purpleSoft:'#EEECFB',ink:'#14152B',text:'#3B3D52',muted:'#8A8C9C',border:'#ECECF3',card:'#FFFFFF',screen:'#FCFCFE',
  greenBg:'#E7F5EA',greenText:'#2F8A4A',green:'#3BA55C',starBg:'#FFF6DC',star:'#F2A73B',orange:'#E8833A',red:'#E5484D',
 };
+/** Screen root: keeps content below the status bar on Android (edge-to-edge) and iPhone. */
+export function FigScreen({children,style}:{children:React.ReactNode;style?:ViewStyle}){const insets=useSafeAreaInsets();return <View style={[{flex:1,backgroundColor:FIG.screen,paddingTop:insets.top},style]}>{children}</View>;}
 export type IconName=React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 export function Icon({name,size=22,color=FIG.purple}:{name:IconName;size?:number;color?:string}){return <MaterialCommunityIcons name={name} size={size} color={color}/>;}
 
@@ -19,8 +21,8 @@ function MoneyIcon({color,active}:{color:string;active:boolean}){return <View st
 
 type Tab={href:string;label:string;icon:IconName;activeIcon:IconName}|{href:string;label:string;money:true};
 /** Bottom bar: 4 areas, purple icon and label on the current one; stays above the Android buttons. */
-export function FigureTabBar({tabs,label}:{tabs:readonly Tab[];label:string}){
- const pathname=usePathname(),insets=useSafeAreaInsets();
+export function FigureTabBar({tabs,label,current}:{tabs:readonly Tab[];label:string;current?:string}){
+ const routePath=usePathname(),insets=useSafeAreaInsets(),pathname=current??routePath;
  return <View style={[s.bar,{paddingBottom:Math.max(insets.bottom,8)}]} accessibilityLabel={label}>
   {tabs.map(tab=>{const active=pathname===tab.href,color=active?FIG.purple:FIG.muted;
    return <Link key={tab.href} href={tab.href as never} asChild><Pressable style={s.tab} accessibilityRole="tab" accessibilityState={{selected:active}} accessibilityLabel={tab.label}>

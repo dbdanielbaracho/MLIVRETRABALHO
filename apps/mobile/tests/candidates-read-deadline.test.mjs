@@ -57,3 +57,11 @@ test('candidate selection cannot apply people from a different identity or compa
 test('candidate jobs cannot authorize the list after the company changes during transport',async()=>{
  const t=screen('fetch');await t.pump();t.changeOwner();t.resume();await t.pump();assert.deepEqual(t.state[0],{status:'error'});assert.equal(t.refs[2].current,null);t.blur();
 });
+
+test('Completar equipe tabs: recommended are a subset of everyone available, in recommendation order',async()=>{
+ const {teamTabs}=await import('../lib/company-candidates.ts');
+ const c=(id,extra={})=>({professionalId:id,displayName:id,status:'interested',...extra});
+ const data={candidates:{status:'ready',data:[c('a'),c('b',{completedWorkCount:12,averageRating:4.9,ratingCount:10}),c('c')]},recommendations:{status:'ready',data:[{professionalId:'c',score:50,reasons:[]},{professionalId:'b',score:90,reasons:[]}]}};
+ const t=teamTabs(data);assert.deepEqual(t.recommended.map(x=>x.professionalId),['b','c']);assert.deepEqual(t.available.map(x=>x.professionalId),['b','c','a']);
+ assert.deepEqual(teamTabs({candidates:{status:'ready',data:[c('a')]},recommendations:{status:'error'}}).recommended,[]);
+});

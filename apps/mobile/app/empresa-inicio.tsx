@@ -1,11 +1,11 @@
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { authenticatedTenantHeaders, clearSessionForAuthorization } from '../lib/session';
 import { apiUrl } from '../lib/api';
 import { CompanyNav } from '../components/CompanyNav';
 import { CompanyHomeCards } from '../components/CompanyHomeCards';
-import { FIG } from '../components/figure';
+import {FIG,FigScreen} from '../components/figure';
 
 import { loadCompanyDashboard,loadingCompany } from '../lib/company-dashboard';
 import {sameCompanyContext,rateCompletedAssignment,preferProfessional} from '../lib/company-dashboard-actions';
@@ -88,11 +88,11 @@ export default function EmpresaInicio() {
   // Company › Início shows only what the master document shows (Figura 1, empresa › 1. Início).
   // The rating and conversation handlers above stay tested here and move to "Acompanhar".
   return (
-    <SafeAreaView style={s.screen}>
+    <FigScreen>
       <ScrollView contentContainerStyle={s.content}>
         <CompanyHomeCards/>
       </ScrollView><CompanyNav/>
-    </SafeAreaView>
+    </FigScreen>
   );
 }
 

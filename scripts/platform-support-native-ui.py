@@ -267,6 +267,14 @@ try:
     open_route('profissional-inicio');wait('Bartender',scroll=True);screenshot('45-professional-home-confirmed',True)
     wait('Voltaram a te chamar',scroll=True);wait('Ganhos desta semana',scroll=True);screenshot('47-professional-home-bottom',True)
     open_route('agenda');wait('Bartender');screenshot('46-professional-day-of-work',True)
+    # Confirmado and Dia do trabalho (Figura 1, profissional › 3 and 4): from the Próximo trabalho card.
+    open_route('profissional-inicio');wait('Bartender',scroll=True);tap('Bartender',True);wait('Trabalho confirmado!');wait('Adicionar ao calendário',scroll=True);screenshot('50-professional-confirmed',True)
+    tap('VER DETALHES',True);wait('Meu trabalho');wait('FAZER CHECK-IN');screenshot('51-professional-work-day',True)
+    # Concluído (Figura 1, profissional › 5): a work finished through the real API.
+    done=next(x for x in subprocess.run(['node','scripts/platform-support-native-api.cjs','command','seed-professional-completed'],check=True,timeout=60,capture_output=True,text=True).stdout.split() if re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',x))
+    open_route('trabalho-concluido?id='+done);wait('Trabalho concluído!');wait('Avalie a empresa',scroll=True);screenshot('52-professional-done',True)
+    # Interest for Completar equipe is sent now, while the professional session is still the active one (company sign-in ends it).
+    command('seed-garcom-interest')
     # Oportunidade (Figura 1, profissional › 2): opened from the Início card, as a person would.
     open_route('profissional-inicio');wait('Oportunidades para você',scroll=True);tap('Garçom',True);wait('QUERO TRABALHAR');wait('Sobre a empresa');screenshot('48-professional-opportunity',True)
     stage='large-font';adb('shell','settings','put','system','font_scale','1.3')
@@ -287,10 +295,13 @@ try:
     stage='company-isolation';signin('company');wait('Nenhuma solicitação registrada nesta conta',scroll=True);assert not matching(tree(),'Native_first_request');screenshot('14-company-own-empty')
     tap('Voltar ao perfil',True,up=True);wait('sem vínculo com empresa',scroll=True);wait('Ajuda e suporte',scroll=True);tap('Ajuda e suporte',True);screenshot('15-company-legacy-preserved')
     # Company Início in the agreed app layout (documento mestre, Figura 1, empresa › 1. Início).
-    stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta 1 profissional');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
+    stage='company-home-layout';command('seed-company-job');open_route('empresa-inicio');wait('Próximos trabalhos');wait('Falta');wait('Native synthetic company');screenshot('31-company-home-app-layout',True)
     wait('Atalhos',scroll=True);wait('Pagamento pendente',scroll=True);screenshot('32-company-home-shortcuts-payment',True)
     open_route('empresa');wait('Publicar trabalho');wait('Valor por profissional',scroll=True);screenshot('33-company-publish-app-layout',True)
-    open_route('candidatos');wait('Completar equipe');wait('Garçom');tap('Garçom',True);wait('Nenhum interessado ainda.');screenshot('34-company-complete-team-app-layout',True)
+    open_route('candidatos');wait('Completar equipe');wait('Garçom');wait('Recepcionista');tap('Recepcionista',True);wait('Disponíveis (1)');tap('Disponíveis (1)',True);wait('Native Professional');tap('Native Professional',True);wait('CONFIRMAR (1)');screenshot('34-company-complete-team-app-layout',True)
+    # Acompanhar and Pagamento (Figura 1, empresa › 4 and 5).
+    open_route('acompanhar');wait('Check-ins em tempo real');wait('Native Professional');wait('ENVIAR LEMBRETE',scroll=True);screenshot('36-company-follow-up',True)
+    open_route('pagamentos');wait('Pagamentos');wait('Histórico');time.sleep(2);screenshot('37-company-payments',True)
     open_route('esqueci-senha');wait('Esqueci minha senha');wait('ENVIAR CÓDIGO');screenshot('35-forgot-password',True)
     fatal=adb('logcat','-d');assert not re.search(r'FATAL EXCEPTION|Fatal signal|ReactNativeJS.*(?:TypeError|ReferenceError|Invariant Violation)',fatal)
     (OUT/'native-logcat.txt').write_text(fatal);(OUT/'traffic.json').write_text(json.dumps(traffic(),indent=2))

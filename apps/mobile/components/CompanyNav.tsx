@@ -6,4 +6,5 @@ const tabs=[
  {href:'/equipes',label:'Equipe',icon:'account-group-outline',activeIcon:'account-group'},
  {href:'/empresa-conta',label:'Conta',icon:'database-outline',activeIcon:'database'},
 ] as const;
-export function CompanyNav(){return <FigureTabBar tabs={tabs} label="Navegação principal da empresa"/>;}
+/** `current` highlights an area from an inner screen. */
+export function CompanyNav({current}:{current?:string}={}){return <FigureTabBar tabs={tabs} label="Navegação principal da empresa" current={current}/>;}

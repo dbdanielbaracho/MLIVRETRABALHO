@@ -73,7 +73,7 @@ test('replacement select keeps actual assignment ACK, tenant parameters and DB-r
  assert.deepEqual(h.queries.find(q=>q.sql.startsWith('INSERT INTO work_assignments'))?.params,['trusted-tenant',NEW,PRO]);
  assert.deepEqual(h.queries.find(q=>q.sql.startsWith('UPDATE work_assignments'))?.params,[ID,'trusted-tenant']);
  assert.deepEqual(h.queries.find(q=>q.sql.startsWith('UPDATE replacement_requests'))?.params,[ID,PRO,'trusted-tenant']);
- const notices=h.queries.filter(q=>q.sql.startsWith('INSERT INTO notifications'));assert.equal(notices.length,recipient?1:0);if(recipient)assert.deepEqual(notices[0]?.params,['trusted-tenant','trusted-recipient']);
+ const notices=h.queries.filter(q=>q.sql.startsWith('INSERT INTO notifications'));assert.equal(notices.length,recipient?1:0);if(recipient)assert.deepEqual(notices[0]?.params,['trusted-tenant','trusted-recipient','99999999-8888-7777-6666-555555555555']);
  }
 });
 test('replacement create preserves missing assignment and replaceable status scope',async()=>{
@@ -138,7 +138,7 @@ const replacementSelectFailureStages=[
  {prefix:'UPDATE work_assignments',params:[ID,'trusted-tenant']},
  {prefix:'UPDATE replacement_requests',params:[ID,PRO,'trusted-tenant']},
  {prefix:'SELECT active_tenant_professional_identity',params:[PRO]},
- {prefix:'INSERT INTO notifications',params:['trusted-tenant','trusted-recipient']},
+ {prefix:'INSERT INTO notifications',params:['trusted-tenant','trusted-recipient','99999999-8888-7777-6666-555555555555']},
 ] as const;
 for(const [stageIndex,stage]of replacementSelectFailureStages.entries())test('replacement select propagates '+stage.prefix+' failure without matched ACK retry or later SQL',async()=>{
  const failure=new Error('explicit select failure at '+stage.prefix);

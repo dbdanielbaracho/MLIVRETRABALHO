@@ -1,4 +1,4 @@
-export type Notification = { id: string; tenantId: string; title: string; body: string; readAt?: string | null; createdAt: string };
+export type Notification = { id: string; tenantId: string; title: string; body: string; readAt?: string | null; createdAt: string; type?: string; assignmentId?: string | null };
 export type NotificationResult = {status:'ready';data:Notification[]} | {status:'error'};
 type Headers=Record<string,string>;
 type Response = {ok:boolean;status?:number;json():Promise<unknown>};
@@ -34,4 +34,13 @@ export async function markNotificationRead(request:(path:string,tenantId:string)
   const data:unknown=await response.json();
   return record(data)&&data.id===notification.id&&date(data.readAt)?{status:'confirmed',readAt:data.readAt as string}:{status:'unknown'};
  }catch{return {status:'unknown'};}
+}
+
+/** Where a notification leads (Documento da Verdade 36.1: straight to the relevant action, not the Home). */
+export function notificationTarget(n:Notification,company:boolean):{pathname:string;params:Record<string,string>}|null{
+ const id=typeof n.assignmentId==='string'&&n.assignmentId.trim()?n.assignmentId:null;
+ if(!id)return null;
+ if(n.type==='new_message')return {pathname:'/conversa',params:{assignmentId:id,tenantId:n.tenantId}};
+ if(!company&&(n.type==='assignment_confirmed'||n.type==='replacement_confirmed'))return {pathname:'/trabalho',params:{id}};
+ return company?{pathname:'/acompanhar',params:{}}:{pathname:'/trabalho',params:{id}};
 }

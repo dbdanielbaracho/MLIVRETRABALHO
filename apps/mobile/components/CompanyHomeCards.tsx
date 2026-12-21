@@ -52,13 +52,13 @@ export function CompanyHomeCards(){
     <Text style={s.nextValue}>{summary.next.confirmed}</Text>
     <Text style={s.nextText}>{summary.next.confirmed===1?'Profissional confirmado':'Profissionais confirmados'}</Text>
    </>:<><Text style={s.nextDate}>Nenhum trabalho agendado</Text><Text style={s.nextText}>Publique um trabalho para começar.</Text></>}
-   <Pressable accessibilityRole="button" style={s.nextButton} onPress={()=>router.push(summary?.next?'/planejamento':'/empresa')}><Text style={s.nextButtonText}>{summary&&!summary.next?'Publicar trabalho':'Ver detalhes'}</Text><Icon name="chevron-right" size={16} color={FIG.purple}/></Pressable>
+   <Pressable accessibilityRole="button" style={s.nextButton} onPress={()=>router.push(summary?.next?'/acompanhar':'/empresa')}><Text style={s.nextButtonText}>{summary&&!summary.next?'Publicar trabalho':'Ver detalhes'}</Text><Icon name="chevron-right" size={16} color={FIG.purple}/></Pressable>
   </View>
 
   {missing?<View style={s.card}>
    <Text style={s.cardTitle}>{summary!.missing.length===1?'Falta 1 profissional':`Faltam ${summary!.missing.length} profissionais`}</Text>
    <Text style={s.muted}>{missing.title}{missing.startsAt?' • '+shiftRange(missing.startsAt,missing.endsAt):''}</Text>
-   <Pressable accessibilityRole="button" style={s.primary} onPress={()=>router.push('/candidatos')}><Text style={s.primaryText}>COMPLETAR EQUIPE</Text></Pressable>
+   <Pressable accessibilityRole="button" style={s.primary} onPress={()=>router.push({pathname:'/candidatos',params:{jobId:missing.id}})}><Text style={s.primaryText}>COMPLETAR EQUIPE</Text></Pressable>
   </View>:null}
 
   <Text style={s.section}>Atalhos</Text>

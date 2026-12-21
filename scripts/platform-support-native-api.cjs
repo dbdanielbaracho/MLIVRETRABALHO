@@ -44,6 +44,31 @@ async function command(name){
     assert.ok(r.status===200||r.status===201,'company_confirm_'+r.status);
    }
   }
+  else if(name==='seed-garcom-interest'){
+   // Completar equipe screenshot: the synthetic professional says "Quero trabalhar" (real API) for an open job
+   // on another day, so it does not overlap the Bartender work already confirmed (schedule conflicts are refused).
+   const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
+   let job=(await db.query("SELECT id FROM company_jobs WHERE tenant_id=$1 AND title='Recepcionista' AND status='open'",[tenant.tenant_id])).rows[0];
+   if(!job)job=(await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) VALUES($1,'Recepcionista','open','Recepcionista','São Paulo','Native synthetic venue',date_trunc('day',now())+interval '4 days 9 hours',date_trunc('day',now())+interval '4 days 17 hours',22000) RETURNING id",[tenant.tenant_id])).rows[0];
+   const already=(await db.query('SELECT 1 FROM marketplace_interests mi JOIN professional_profiles p ON p.id=mi.professional_id WHERE mi.job_id=$1 AND p.identity_id=$2',[job.id,info.accounts.pro.id])).rows[0];
+   if(!already)await request(info.actual,info.accounts.pro,'POST','/v1/jobs/'+job.id+'/interest',undefined);
+  }
+  else if(name==='seed-professional-completed'){
+   // Concluído screenshot: one finished work through the real API (interest, confirmation, check-in, start, check-out, complete). Prints its id.
+   const tenant=(await db.query('SELECT tenant_id FROM tenant_memberships WHERE identity_id=$1',[info.accounts.company.id])).rows[0];assert.ok(tenant);
+   const headers=(token,extra={})=>({authorization:'Bearer '+token,'x-tenant-id':tenant.tenant_id,'content-type':'application/json',...extra});
+   const call=async(token,path,body)=>{const r=await fetch(info.actual+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:headers(token),body:JSON.stringify(body??{})});assert.ok(r.status===200||r.status===201,path+'_'+r.status);return r.json();};
+   let row=(await db.query("SELECT wa.id FROM work_assignments wa JOIN company_jobs j ON j.id=wa.job_id WHERE j.tenant_id=$1 AND j.title='Cozinheiro' AND wa.status='completed'",[tenant.tenant_id])).rows[0];
+   if(!row){
+    const job=(await db.query("INSERT INTO company_jobs(tenant_id,title,status,required_role,work_city,location,starts_at,ends_at,pay_cents) VALUES($1,'Cozinheiro','open','Cozinheiro','São Paulo','Native synthetic venue',date_trunc('day',now())-interval '1 day'+interval '18 hours',date_trunc('day',now())+interval '1 hour',28000) RETURNING id",[tenant.tenant_id])).rows[0];
+    await request(info.actual,info.accounts.pro,'POST','/v1/jobs/'+job.id+'/interest',undefined);
+    const profile=(await db.query('SELECT id FROM professional_profiles WHERE identity_id=$1',[info.accounts.pro.id])).rows[0];assert.ok(profile);
+    await call(info.accounts.company.token,'/v1/company/jobs/'+job.id+'/confirm',{professionalId:profile.id});
+    row=(await db.query('SELECT id FROM work_assignments WHERE job_id=$1',[job.id])).rows[0];assert.ok(row);
+    for(const step of ['check-in','start','check-out','complete'])await call(info.accounts.pro.token,'/v1/assignments/'+row.id+'/'+step,{});
+   }
+   console.log(row.id);
+  }
   else if(name==='seed-history'){
    for(let i=0;i<21;i++){const body={category:'other',description:'Native_history_'+i},intent=await request(info.actual,info.accounts.pro,'POST','/v1/me/platform-support/intent',body);const r=await fetch(info.actual+'/v1/me/platform-support',{method:'POST',headers:{authorization:'Bearer '+info.accounts.pro.token,'content-type':'application/json','idempotency-key':intent.requestKey},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});assert.equal(r.status,201);}
   }else if(name==='check-recovery'){

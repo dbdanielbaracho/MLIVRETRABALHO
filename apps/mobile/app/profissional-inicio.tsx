@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Link, useFocusEffect } from 'expo-router';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ProfessionalNav } from '../components/ProfessionalNav';
-import { FIG, Icon, NotificationBell } from '../components/figure';
+import {FIG, Icon, NotificationBell,FigScreen} from '../components/figure';
 import { moneyFull, moneyShort, nextJobChip, opportunityWhen, ratingLabel, todayTitle, weekEarnings } from '../lib/figure-format';
 import { authHeaders } from '../lib/session';
 import { apiUrl } from '../lib/api';
@@ -34,12 +34,12 @@ export default function ProfissionalInicio(){
  const passport=cards.passport.status==='ready'?cards.passport.data:null;
  const week=data.earnings.status==='ready'?weekEarnings(data.earnings.data,now):null;
  const chip=next?nextJobChip(next.startsAt,now):null;
- return <SafeAreaView style={s.screen}><ScrollView contentContainerStyle={s.content}>
+ return <FigScreen><ScrollView contentContainerStyle={s.content}>
  <View style={s.header}><View style={s.headerText}><Text style={s.greeting}>{name?'Olá, '+name+'! 👋':'Olá! 👋'}</Text><Text style={s.date}>{todayTitle(now)}</Text></View><NotificationBell href="/notificacoes" headers={authHeaders}/></View>
  {failed&&<Pressable accessibilityRole="button" onPress={()=>setRetry(value=>value+1)} accessibilityLiveRegion="polite"><Text style={s.error}>Alguns dados não puderam ser carregados. Toque para tentar novamente.</Text></Pressable>}
 
  <Text style={s.section}>Próximo trabalho</Text>
- {data.assignments.status==='ready'?<Link href="/agenda" asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={next?'Abrir próximo trabalho: '+next.title:'Abrir agenda'}>
+ {data.assignments.status==='ready'?<Link href={next?{pathname:'/trabalho',params:{id:next.id}}:'/agenda'} asChild><Pressable style={s.card} accessibilityRole="button" accessibilityLabel={next?'Abrir próximo trabalho: '+next.title:'Abrir agenda'}>
   {next?<>
    {chip?<View style={s.chip}><Text style={s.chipText}>{chip}</Text></View>:null}
    <Text style={s.jobTitle}>{next.title}</Text>
@@ -69,7 +69,7 @@ export default function ProfissionalInicio(){
   <View style={s.earningsText}><Text style={s.earningsLabel}>Ganhos desta semana</Text><Text style={s.earningsValue}>{week?moneyFull(week.totalCents):data.earnings.status==='loading'?'Carregando…':'—'}</Text><Text style={s.earningsLabel}>{week&&week.totalCents>0&&week.receivableCents===0?'Recebido':'A receber'}</Text></View>
   <Icon name="chevron-right" size={26} color="#FFF"/>
  </Pressable></Link>
- </ScrollView><ProfessionalNav/></SafeAreaView>
+ </ScrollView><ProfessionalNav/></FigScreen>
 }
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:FIG.screen},content:{paddingHorizontal:20,paddingTop:18,paddingBottom:20,gap:12},

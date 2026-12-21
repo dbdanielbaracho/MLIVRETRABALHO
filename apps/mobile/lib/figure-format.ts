@@ -73,3 +73,53 @@ export function durationLabel(startsAt:string|null|undefined,endsAt:string|null|
  const minutes=Math.round((b-a)/60000),h=Math.floor(minutes/60),m=minutes%60;
  return h+'h'+(m?String(m).padStart(2,'0'):'');
 }
+
+const hhmm=(d:Date)=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+/** "23 de Mai (Amanhã)". */
+export function dateWithWord(iso:string,now:Date):string{const d=new Date(iso),w=dayWord(iso,now);return `${d.getDate()} de ${MONTH[d.getMonth()]}`+(w==='Hoje'||w==='Amanhã'?` (${w})`:'');}
+/** "18:00 - 01:00 (7h)". */
+export function clockRange(startsAt:string,endsAt?:string|null):string{const a=new Date(startsAt);if(!endsAt||!Number.isFinite(Date.parse(endsAt)))return hhmm(a);const len=durationLabel(startsAt,endsAt);return `${hhmm(a)} - ${hhmm(new Date(endsAt))}`+(len?` (${len})`:'');}
+/** Arrival time shown as "Chegue até": 30 minutes before the start. */
+export const ARRIVE_MINUTES_BEFORE=30;
+export function arriveBy(startsAt:string):string{return hhmm(new Date(Date.parse(startsAt)-ARRIVE_MINUTES_BEFORE*60000));}
+/** "Nos vemos amanhã." / "Nos vemos hoje." / "Nos vemos Sáb, 24 Mai." */
+export function seeYou(iso:string,now:Date):string{const w=dayWord(iso,now);return 'Nos vemos '+(w==='Hoje'||w==='Amanhã'?w.toLowerCase():w)+'.';}
+/** Google Calendar "add event" link (opens the calendar app or the browser). */
+export function calendarUrl(e:{title:string;startsAt:string;endsAt?:string|null;place?:string|null;details?:string}):string{
+ const utc=(iso:string)=>new Date(iso).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const end=e.endsAt&&Date.parse(e.endsAt)>Date.parse(e.startsAt)?e.endsAt:new Date(Date.parse(e.startsAt)+3600000).toISOString();
+ const q=new URLSearchParams({action:'TEMPLATE',text:e.title,dates:utc(e.startsAt)+'/'+utc(end)});if(e.place)q.set('location',e.place);if(e.details)q.set('details',e.details);
+ return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
+
+// Company › Acompanhar (Figura 1, empresa › 4): one shift = same role and same start time.
+export type Tracked={id:string;professionalId:string;status:string;title:string;startsAt?:string|null;endsAt?:string|null;checkedInAt?:string|null;professionalName:string};
+export type TrackedShift={key:string;title:string;startsAt:string|null;endsAt:string|null;people:Tracked[]};
+const CHECKED=new Set(['checked_in','in_progress','checked_out']);
+export function shifts(rows:Tracked[]):TrackedShift[]{
+ const map=new Map<string,TrackedShift>();
+ for(const r of rows){const key=r.title+'|'+(r.startsAt??'');const s:TrackedShift=map.get(key)??{key,title:r.title,startsAt:r.startsAt??null,endsAt:r.endsAt??null,people:[]};s.people.push(r);map.set(key,s);}
+ return [...map.values()].sort((a,b)=>(a.startsAt?Date.parse(a.startsAt):Infinity)-(b.startsAt?Date.parse(b.startsAt):Infinity));
+}
+export function counters(s:TrackedShift){const checked=s.people.filter(p=>CHECKED.has(p.status)).length;return {confirmed:s.people.length,checkedIn:checked,pending:s.people.filter(p=>p.status==='confirmed').length};}
+/** Checked-in first (by time), then pending. */
+export function ordered(s:TrackedShift):Tracked[]{return [...s.people].sort((a,b)=>{const ca=CHECKED.has(a.status)?0:1,cb=CHECKED.has(b.status)?0:1;if(ca!==cb)return ca-cb;return (a.checkedInAt?Date.parse(a.checkedInAt):0)-(b.checkedInAt?Date.parse(b.checkedInAt):0)||a.professionalName.localeCompare(b.professionalName,'pt-BR');});}
+export function isCheckedIn(p:Tracked){return CHECKED.has(p.status);}
+/** "Trabalho • 23 Mai" and "Garçom • 18h - 01h". */
+export function shiftTitle(s:TrackedShift){if(!s.startsAt)return 'Trabalho';const d=new Date(s.startsAt);return `Trabalho • ${d.getDate()} ${MONTH[d.getMonth()]}`;}
+export function shiftSubtitle(s:TrackedShift){return s.startsAt?`${s.title} • ${shiftRange(s.startsAt,s.endsAt)}`:s.title;}
+export function checkInTime(iso:string){const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/** Message sent by "ENVIAR LEMBRETE" to each pending professional in the job conversation. */
+export function reminderText(s:TrackedShift,now:Date){
+ if(!s.startsAt)return `Lembrete: seu trabalho de ${s.title} está confirmado. Faça o check-in pelo app ao chegar.`;
+ const w=dayWord(s.startsAt,now),when=w==='Hoje'||w==='Amanhã'?w.toLowerCase():w;
+ return `Lembrete: seu trabalho de ${s.title} começa ${when} às ${hourLabel(s.startsAt)}. Chegue até ${arriveBy(s.startsAt)} e faça o check-in pelo app.`;
+}
+
+/** Documento da Verdade 38.2: which drawn state a confirmed work shows now. */
+export function workView(status:string):'confirmado'|'dia'|'concluido'|'outro'{
+ if(status==='confirmed')return 'confirmado';
+ if(status==='checked_in'||status==='in_progress'||status==='checked_out')return 'dia';
+ if(status==='completed')return 'concluido';
+ return 'outro';
+}
