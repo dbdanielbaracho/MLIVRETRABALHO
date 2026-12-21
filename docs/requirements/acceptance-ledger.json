@@ -232,7 +232,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "91c50a360ab4ab91b70cec3a306bcd9aafcfcbcb",
+          "sha": "a0ffd700215c08d675de788f64e53e2b22752887",
           "mode": "100644"
         }
       ],
@@ -263,7 +263,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "91c50a360ab4ab91b70cec3a306bcd9aafcfcbcb",
+          "sha": "a0ffd700215c08d675de788f64e53e2b22752887",
           "mode": "100644"
         }
       ],
@@ -423,7 +423,7 @@
       "implementation": [
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
+          "sha": "c178c5b61c61fb0c515e633185e6660f53765d2b",
           "mode": "100644"
         },
         {
@@ -761,12 +761,12 @@
       "implementation": [
         {
           "path": "apps/mobile/app/trabalhos.tsx",
-          "sha": "65c0de5b1b9a390eb403a1a01695038c30180928",
+          "sha": "c26c91b79fa3f1ee489fc2d42a78922e0dc9de28",
           "mode": "100644"
         },
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
+          "sha": "c178c5b61c61fb0c515e633185e6660f53765d2b",
           "mode": "100644"
         }
       ],
@@ -1506,7 +1506,7 @@
         },
         {
           "path": "scripts/backend-contract-acceptance-e2e.cjs",
-          "sha": "025dd5328fee0c45e0cae8e3e05c943b7d60c165",
+          "sha": "8e039f67812a065d107c5ac2b634f228a24b998a",
           "mode": "100644"
         }
       ],
@@ -1537,7 +1537,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "91c50a360ab4ab91b70cec3a306bcd9aafcfcbcb",
+          "sha": "a0ffd700215c08d675de788f64e53e2b22752887",
           "mode": "100644"
         }
       ],
@@ -2174,7 +2174,7 @@
       "implementation": [
         {
           "path": "apps/api/src/jobs.controller.ts",
-          "sha": "6d817d1c138105d09c4fbfb565b24118b12aea9a",
+          "sha": "c178c5b61c61fb0c515e633185e6660f53765d2b",
           "mode": "100644"
         },
         {
@@ -2719,7 +2719,7 @@
       "tests": [
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "91c50a360ab4ab91b70cec3a306bcd9aafcfcbcb",
+          "sha": "a0ffd700215c08d675de788f64e53e2b22752887",
           "mode": "100644"
         }
       ],
@@ -3456,7 +3456,7 @@
     },
     {
       "path": "apps/mobile/app/profissional-inicio.tsx",
-      "sha": "4e808f1b617db30875b84f817fc0de8c27667bc8",
+      "sha": "6ce28f9aa4e3a516705c9713be0b80d57a9b0b04",
       "mode": "100644"
     },
     {
@@ -3476,7 +3476,7 @@
     },
     {
       "path": "apps/mobile/app/trabalhos.tsx",
-      "sha": "65c0de5b1b9a390eb403a1a01695038c30180928",
+      "sha": "c26c91b79fa3f1ee489fc2d42a78922e0dc9de28",
       "mode": "100644"
     },
     {
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "apps/mobile/lib/jobs.ts",
-      "sha": "54d0814ace6e91565e0fa9c8722ea734594b015f",
+      "sha": "e00d283782dc95fae459731511aa4e4b02fa9662",
       "mode": "100644"
     },
     {
@@ -3936,7 +3936,7 @@
     },
     {
       "path": "apps/mobile/tests/jobs.test.mjs",
-      "sha": "5ed8e51d785af4c54de11e3a61bca09426b7a95e",
+      "sha": "6e000cfa27f145bcdda366448985105418613ac9",
       "mode": "100644"
     },
     {
@@ -6279,7 +6279,7 @@
         },
         {
           "path": "scripts/tenant-boundary-acceptance-e2e.cjs",
-          "sha": "91c50a360ab4ab91b70cec3a306bcd9aafcfcbcb",
+          "sha": "a0ffd700215c08d675de788f64e53e2b22752887",
           "mode": "100644",
           "type": "blob"
         },
@@ -6616,7 +6616,7 @@
           },
           {
             "path": "docs/api/openapi.json",
-            "sha": "9b99393bde53cfd48f79d19c4c82934fffeff3f7",
+            "sha": "8396d0e224ba45fdfdc41d3e1487b664118f83fa",
             "mode": "100644",
             "type": "blob"
           },
@@ -6693,7 +6693,7 @@
         "sources": [
           {
             "path": "scripts/backend-contract-acceptance-e2e.cjs",
-            "sha": "025dd5328fee0c45e0cae8e3e05c943b7d60c165",
+            "sha": "8e039f67812a065d107c5ac2b634f228a24b998a",
             "mode": "100644",
             "type": "blob"
           },
