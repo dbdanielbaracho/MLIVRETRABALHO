@@ -541,7 +541,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/candidatos.tsx",
-          "sha": "7d58daa376665071bebf4b6763190db4a71aee83",
+          "sha": "51aad7ebb31ffb91c6a9962065134c10404d729f",
           "mode": "100644"
         },
         {
@@ -572,7 +572,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/empresa.tsx",
-          "sha": "430dd78044bdbeff44f2049463ac5a088976f7d3",
+          "sha": "cf8fee104d4c2d4a33581f882ddd05f48869dcb2",
           "mode": "100644"
         },
         {
@@ -977,7 +977,7 @@
       "implementation": [
         {
           "path": "apps/mobile/app/empresa-inicio.tsx",
-          "sha": "be33fe3eb8b3f898dc76c360ae29db51b2815a71",
+          "sha": "1c747a4364ef1faf7a6001b56d3056614d8145ca",
           "mode": "100644"
         },
         {
@@ -2304,7 +2304,7 @@
         },
         {
           "path": "apps/mobile/app/empresa.tsx",
-          "sha": "430dd78044bdbeff44f2049463ac5a088976f7d3",
+          "sha": "cf8fee104d4c2d4a33581f882ddd05f48869dcb2",
           "mode": "100644"
         }
       ],
@@ -2419,7 +2419,7 @@
         },
         {
           "path": "apps/mobile/app/candidatos.tsx",
-          "sha": "7d58daa376665071bebf4b6763190db4a71aee83",
+          "sha": "51aad7ebb31ffb91c6a9962065134c10404d729f",
           "mode": "100644"
         }
       ],
@@ -3356,7 +3356,7 @@
     },
     {
       "path": "apps/mobile/app/candidatos.tsx",
-      "sha": "7d58daa376665071bebf4b6763190db4a71aee83",
+      "sha": "51aad7ebb31ffb91c6a9962065134c10404d729f",
       "mode": "100644"
     },
     {
@@ -3391,7 +3391,7 @@
     },
     {
       "path": "apps/mobile/app/empresa-inicio.tsx",
-      "sha": "be33fe3eb8b3f898dc76c360ae29db51b2815a71",
+      "sha": "1c747a4364ef1faf7a6001b56d3056614d8145ca",
       "mode": "100644"
     },
     {
@@ -3401,7 +3401,7 @@
     },
     {
       "path": "apps/mobile/app/empresa.tsx",
-      "sha": "430dd78044bdbeff44f2049463ac5a088976f7d3",
+      "sha": "cf8fee104d4c2d4a33581f882ddd05f48869dcb2",
       "mode": "100644"
     },
     {
@@ -3436,7 +3436,7 @@
     },
     {
       "path": "apps/mobile/app/pagamentos.tsx",
-      "sha": "64dcbd18b4190370baf7b2ff1d746cabf4940377",
+      "sha": "a851697aaba161022fe035aefa3eec6bf1d0b0f2",
       "mode": "100644"
     },
     {
@@ -3456,7 +3456,7 @@
     },
     {
       "path": "apps/mobile/app/profissional-inicio.tsx",
-      "sha": "d4d5b1c71c98c6b9ed7748c203e61e261fb3e92e",
+      "sha": "5f76d1ac240275a80e6790fc55479199bc2258da",
       "mode": "100644"
     },
     {
@@ -3961,7 +3961,7 @@
     },
     {
       "path": "apps/mobile/tests/operations-deadline-screen.test.mjs",
-      "sha": "ddadf21ddd0895fe35d9c4df9d6ccfe8d3b53710",
+      "sha": "6343af932b6b0fe1743ec3404ed84d925fe0fbaf",
       "mode": "100644"
     },
     {
