@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
+import {companyDayLabel,shiftRange,todayTitle,nextJobChip,opportunityWhen,moneyFull,moneyShort,ratingLabel,weekEarnings,dayWord} from '../lib/figure-format.ts';
 
 const now=new Date(2025,4,22,9,41); // Quinta, 22 de Mai (as in Figura 1)
 
@@ -24,4 +24,11 @@ test('week earnings separate what is still to be received',()=>{
  const at=(d,h)=>new Date(2025,4,d,h).toISOString();
  const r=weekEarnings([{amountCents:28000,status:'payable',createdAt:at(21,10)},{amountCents:10000,status:'paid',createdAt:at(19,10)},{amountCents:5000,status:'payable',createdAt:at(17,10)},{amountCents:900,status:'cancelled',createdAt:at(21,11)}],now);
  assert.deepEqual(r,{totalCents:38000,receivableCents:28000});
+});
+test('company card date and shift as in the drawing',()=>{
+ assert.equal(companyDayLabel(new Date(2025,4,23,18).toISOString(),now),'Amanhã, 23 Mai');
+ assert.equal(companyDayLabel(new Date(2025,4,22,18).toISOString(),now),'Hoje, 22 Mai');
+ assert.equal(companyDayLabel(new Date(2025,4,24,12).toISOString(),now),'Sáb, 24 Mai');
+ assert.equal(shiftRange(new Date(2025,4,23,18).toISOString(),new Date(2025,4,24,1).toISOString()),'18h - 01h');
+ assert.equal(shiftRange(new Date(2025,4,23,21).toISOString(),null),'21h');assert.equal(shiftRange(null,null),'');
 });

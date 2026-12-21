@@ -2,10 +2,10 @@ import {useCallback,useRef,useState} from 'react';
 import {router,useFocusEffect} from 'expo-router';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {FIG,Icon,NotificationBell,type IconName} from './figure';
-import {moneyFull} from '../lib/figure-format';
+import {companyDayLabel,moneyFull,shiftRange} from '../lib/figure-format';
 import {authenticatedTenantHeaders} from '../lib/session';
 import {apiUrl} from '../lib/api';
-import {dayLabel,homeSummary,readCompanyName,readPlannerRows,timeRange,type PlannerRow} from '../lib/company-home';
+import {homeSummary,readCompanyName,readPlannerRows,type PlannerRow} from '../lib/company-home';
 import {invoicesRequest} from '../lib/invoices';
 
 type Payment={amountCents:number;openInvoice:boolean;count:number;invoices:number};
@@ -48,7 +48,7 @@ export function CompanyHomeCards(){
   <View style={s.next}>
    <Text style={s.nextLabel}>Próximos trabalhos</Text>
    {!summary?<Text style={s.nextDate}>{plannerFailed?'Não foi possível carregar.':'Carregando…'}</Text>:summary.next?<>
-    <Text style={s.nextDate}>{dayLabel(summary.next.startsAt)}</Text>
+    <Text style={s.nextDate}>{companyDayLabel(summary.next.startsAt,new Date())}</Text>
     <Text style={s.nextValue}>{summary.next.confirmed}</Text>
     <Text style={s.nextText}>{summary.next.confirmed===1?'Profissional confirmado':'Profissionais confirmados'}</Text>
    </>:<><Text style={s.nextDate}>Nenhum trabalho agendado</Text><Text style={s.nextText}>Publique um trabalho para começar.</Text></>}
@@ -57,7 +57,7 @@ export function CompanyHomeCards(){
 
   {missing?<View style={s.card}>
    <Text style={s.cardTitle}>{summary!.missing.length===1?'Falta 1 profissional':`Faltam ${summary!.missing.length} profissionais`}</Text>
-   <Text style={s.muted}>{missing.title}{missing.startsAt?' • '+timeRange(missing.startsAt,null):''}</Text>
+   <Text style={s.muted}>{missing.title}{missing.startsAt?' • '+shiftRange(missing.startsAt,missing.endsAt):''}</Text>
    <Pressable accessibilityRole="button" style={s.primary} onPress={()=>router.push('/candidatos')}><Text style={s.primaryText}>COMPLETAR EQUIPE</Text></Pressable>
   </View>:null}
 

@@ -17,6 +17,20 @@ export function dayWord(iso:string,now:Date):string{
  return `${WEEKDAY_SHORT[d.getDay()]}, ${d.getDate()} ${MONTH[d.getMonth()]}`;
 }
 
+/** Company "Próximos trabalhos" date: "Amanhã, 23 Mai", "Hoje, 22 Mai", "Sáb, 24 Mai". */
+export function companyDayLabel(iso:string,now:Date):string{
+ const d=new Date(iso),word=dayWord(iso,now),date=`${d.getDate()} ${MONTH[d.getMonth()]}`;
+ return word==='Hoje'||word==='Amanhã'?`${word}, ${date}`:word;
+}
+
+/** "18h - 01h": hours with two digits after midnight-crossing as in the drawing. */
+export function shiftRange(startsAt:string|null|undefined,endsAt:string|null|undefined):string{
+ if(!startsAt||!Number.isFinite(Date.parse(startsAt)))return '';
+ const two=(iso:string)=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');};
+ const start=hourLabel(startsAt);
+ return endsAt&&Number.isFinite(Date.parse(endsAt))?`${start} - ${two(endsAt)}`:start;
+}
+
 /** Green chip of the next job: "Amanhã • 18h". */
 export function nextJobChip(startsAt:string|null|undefined,now:Date):string|null{
  if(!startsAt||!Number.isFinite(Date.parse(startsAt)))return null;
