@@ -271,7 +271,7 @@ try:
     open_route('profissional-inicio');wait('Bartender',scroll=True);tap('Bartender',True);wait('Trabalho confirmado!');wait('Adicionar ao calendário',scroll=True);screenshot('50-professional-confirmed',True)
     tap('VER DETALHES',True);wait('Meu trabalho');wait('FAZER CHECK-IN');screenshot('51-professional-work-day',True)
     # Concluído (Figura 1, profissional › 5): a work finished through the real API.
-    done=subprocess.run(['node','scripts/platform-support-native-api.cjs','command','seed-professional-completed'],check=True,timeout=60,capture_output=True,text=True).stdout.strip().splitlines()[-1]
+    done=next(x for x in subprocess.run(['node','scripts/platform-support-native-api.cjs','command','seed-professional-completed'],check=True,timeout=60,capture_output=True,text=True).stdout.split() if re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',x))
     open_route('trabalho-concluido?id='+done);wait('Trabalho concluído!');wait('Avalie a empresa',scroll=True);screenshot('52-professional-done',True)
     # Oportunidade (Figura 1, profissional › 2): opened from the Início card, as a person would.
     open_route('profissional-inicio');wait('Oportunidades para você',scroll=True);tap('Garçom',True);wait('QUERO TRABALHAR');wait('Sobre a empresa');screenshot('48-professional-opportunity',True)
